@@ -178,6 +178,250 @@
   color: #6e6e73;
 }
 
+/* Hero reveal, the one 3D scene on the page. The lead card starts on its
+   input side, turns over into the finished ad, and the side ads fan out
+   from behind it. Plain CSS 3D: no library and nothing to download. */
+.hero-ads {
+  perspective: 1400px;
+}
+.hero-ads li.is-lead {
+  perspective: 1200px;
+}
+.hero-flip {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.95s cubic-bezier(0.3, 0.7, 0.15, 1);
+}
+.hero-ads:not(.is-done) .hero-flip {
+  transform: rotateY(180deg);
+}
+.hero-flip > .hero-ad,
+.hero-input {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.hero-input {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 0.8vw, 12px);
+  padding: clamp(12px, 1.3vw, 20px);
+  border: 1px solid #e3e3e8;
+  border-radius: clamp(12px, 1.2vw, 18px);
+  background: #fff;
+  box-shadow: 0 28px 60px -34px rgb(0 0 0 / 45%);
+  color: #1d1d1f;
+  font-size: clamp(12px, 0.95vw, 14px);
+  line-height: 1.3;
+  text-align: left;
+  transform: rotateY(180deg);
+  cursor: pointer;
+}
+.hero-input-brand {
+  align-self: flex-start;
+  padding: 0.15em 0.45em 0.2em;
+  border-radius: 0.3em;
+  background: #1d1e25;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.hero-input-brand > span {
+  color: #e8722a;
+}
+.hero-input-photo {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  border: 1.5px dashed #c7c7cc;
+  border-radius: 12px;
+  background: #f5f5f7;
+  color: #6e6e73;
+}
+.hero-ads.is-making .hero-input-photo:not(.has-photo) {
+  border-color: #e8722a;
+  color: #e8722a;
+  background: linear-gradient(100deg, #f5f5f7 35%, #fff 50%, #f5f5f7 65%)
+    0 0 / 250% 100%;
+  animation: hero-scan 1.1s linear infinite;
+}
+.hero-input-photo.has-photo {
+  position: relative;
+  overflow: hidden;
+  align-content: end;
+  justify-items: start;
+  padding: 8px;
+  border: 1px solid #e3e3e8;
+  background: #f3f3f3 center / cover no-repeat;
+  animation: none;
+}
+.hero-input-photo.has-photo > small {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(29 30 37 / 82%);
+  color: #fff;
+  font-size: 11px;
+}
+/* While the ad is being made, a light band sweeps across the photo. */
+.hero-ads.is-making .hero-input-photo.has-photo {
+  border-color: #e8722a;
+}
+.hero-ads.is-making .hero-input-photo.has-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 35%,
+    rgb(255 255 255 / 55%) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+  animation: hero-scan 1.1s linear infinite;
+}
+@keyframes hero-scan {
+  to {
+    background-position: -250% 0;
+  }
+}
+.hero-input-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f5f5f7;
+}
+.hero-input-field small {
+  flex: none;
+  color: #6e6e73;
+  font-size: inherit;
+}
+.hero-input-field strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero-input-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: #ececf0;
+  overflow: hidden;
+}
+.hero-input-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #e8722a;
+}
+.hero-input-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  color: #515154;
+}
+.hero-input-status > strong {
+  color: #e8722a;
+  font-size: 1.5em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.hero-ads li.is-side {
+  transition:
+    transform 0.9s var(--ease) 0.15s,
+    opacity 0.6s ease 0.15s;
+}
+.hero-ads li.is-side:first-child {
+  transform: rotateY(10deg);
+}
+.hero-ads li.is-side:last-child {
+  transform: rotateY(-10deg);
+}
+.hero-ads:not(.is-done) li.is-side:first-child {
+  transform: translateX(45%) translateZ(-180px) rotateY(32deg);
+  opacity: 0;
+}
+.hero-ads:not(.is-done) li.is-side:last-child {
+  transform: translateX(-45%) translateZ(-180px) rotateY(-32deg);
+  opacity: 0;
+}
+.hero-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-left: 10px;
+  padding: 0 4px;
+  color: #0066cc;
+  font-size: inherit;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.hero-replay:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hero-replay:focus-visible {
+  outline: 3px solid #0071e3;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Galleries: a light touch of depth. Cards turn slightly as they slide in
+   from one edge and out the other, and lie flat while fully in view. It is
+   driven by the scroll itself, so no script runs; browsers without
+   scroll-driven animations simply show the flat rail. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* rail-out has no backwards fill, so it only takes over once the
+       card starts to leave; until then rail-in (flat by then) applies. */
+    .single-rail > li > .rail-card,
+    .packaging-rail > li > .rail-card {
+      animation:
+        rail-in linear both,
+        rail-out linear forwards;
+      animation-timeline: view(inline), view(inline);
+      animation-range: entry, exit;
+    }
+  }
+}
+@keyframes rail-in {
+  from {
+    transform: perspective(900px) rotateY(26deg) scale(0.92);
+    transform-origin: left center;
+    opacity: 0.7;
+  }
+  to {
+    transform: none;
+    transform-origin: left center;
+    opacity: 1;
+  }
+}
+@keyframes rail-out {
+  from {
+    transform: none;
+    transform-origin: right center;
+    opacity: 1;
+  }
+  to {
+    transform: perspective(900px) rotateY(-26deg) scale(0.92);
+    transform-origin: right center;
+    opacity: 0.7;
+  }
+}
+
 /* Sub navigation band marks the change from the hero to the examples. */
 .format-links {
   display: flex;
@@ -651,10 +895,21 @@
   .hero-ads li:not(.is-lead) .hero-ad {
     box-shadow: none;
   }
-  .hero-ads li.is-lead .hero-ad {
+  .hero-ads li.is-lead .hero-ad,
+  .hero-input {
     box-shadow:
       0 0 0 3px #fff,
       0 24px 50px -24px rgb(0 0 0 / 50%);
+  }
+  .hero-input {
+    gap: 7px;
+    padding: 10px;
+  }
+  .hero-input-field {
+    padding: 6px 8px;
+  }
+  .hero-replay {
+    margin-left: 6px;
   }
   .hero-caption {
     font-size: 13px;
@@ -703,7 +958,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-ad {
+  .hero-ad,
+  .hero-flip,
+  .hero-ads li.is-side {
     transition: none;
   }
   .hero-ad:hover {
