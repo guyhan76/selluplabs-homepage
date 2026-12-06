@@ -178,7 +178,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
       <section id="home" className="campaign-hero" aria-labelledby="hero-title">
         <div className="wrap campaign-intro">
           <p className="product-signature" lang="en">
-            aiadcast
+            <span>ai</span>adcast
           </p>
           <h1 id="hero-title">{t("사진을 광고로 바꾸세요.")}</h1>
           <p className="campaign-description">

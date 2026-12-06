@@ -58,10 +58,19 @@
   overflow: hidden;
 }
 .product-signature {
+  display: inline-block;
+  margin: 0;
+  padding: 0.15em 0.4em 0.2em;
+  border-radius: 0.2em;
+  background: #1d1e25;
+  color: #fff;
   font-size: clamp(19px, 1.65vw, 24px);
-  color: #6e6e73;
+  line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.045em;
+}
+.product-signature > span {
+  color: #e8722a;
 }
 .campaign-intro h1 {
   margin: 8px auto 0;
