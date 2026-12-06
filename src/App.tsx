@@ -1,10 +1,8 @@
 import { useI18n } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Check,
   Mail,
   Menu,
   Plus,
@@ -12,36 +10,32 @@ import {
 } from "lucide-react";
 import { company } from "./config";
 import { ContactDialog, AppPreview } from "./Dialogs";
-import { GeneratedShowcase } from "./GeneratedShowcase";
+import { CampaignShowcase } from "./CampaignShowcase";
 import { Applications, AppInstall } from "./Applications";
 
 const navigationCopy = [
-  { label: "서비스", href: "#service" },
-  { label: "생성 사례", href: "#cases" },
+  { label: "원페이지", href: "#onepage" },
+  { label: "캐러셀", href: "#carousel" },
   { label: "활용 방법", href: "#applications" },
   { label: "기술", href: "#technology" },
   { label: "회사 소개", href: "#about" },
 ];
 const faqCopy = [
   {
-    question: "aiadcast는 어떤 서비스를 제공하나요?",
-    answer:
-      "상품 규격과 참조 이미지를 결합해 상품 이미지, 홍보 문구, 회사 정보가 포함된 마케팅 이미지를 생성하는 모바일 서비스입니다. 박스, 쇼핑백, 스티커·라벨, 비닐·파우치, 용기 등 포장재에 특화되어 있으며 다른 제품에 적용한 생성 사례도 확인하실 수 있습니다.",
+    question: "원페이지와 캐러셀은 어떻게 다른가요?",
+    answer: "원페이지는 상품과 혜택을 한 장에 담습니다. 캐러셀은 여러 장을 넘기면서 관심을 끌고, 특징을 설명하고, 구매나 상담으로 안내할 때 적합합니다.",
   },
   {
     question: "어떤 정보를 준비하면 되나요?",
-    answer:
-      "상품명, 회사명, 연락처, 이메일 또는 홈페이지 주소, 상품 카테고리, 규격, 상세 설명과 참조 이미지 최대 10장을 준비해주세요. 앱의 안내에 따라 정보를 입력하고 원하는 이미지 비율을 선택하면 됩니다.",
+    answer: "상품이나 서비스의 제목, 상세 설명, 강조할 내용과 참고 사진을 준비하세요. 광고에 넣을 가격이나 연락처가 있으면 함께 입력하세요.",
   },
   {
-    question: "릴스 영상도 만들어주나요?",
-    answer:
-      "현재 제공하는 결과물은 9:16 카드뉴스·원페이지 릴스용 이미지와 2:3 홍보 포스터 이미지입니다. 동영상 자동 생성 기능을 의미하지 않습니다. 생성 이미지와 함께 제작 의도, 추천 매체, 검색 키워드를 확인할 수 있습니다.",
+    question: "어떤 이미지 비율로 만들 수 있나요?",
+    answer: "정사각형 1:1, 세로 피드 4:5, 스토리 9:16 중 게시할 채널에 맞는 비율을 고를 수 있습니다.",
   },
   {
     question: "서비스는 어디에서 이용할 수 있나요?",
-    answer:
-      "Google Play에서 aiadcast 앱을 설치해 이용할 수 있습니다. 홈페이지의 ‘Google Play에서 시작하기’ 버튼이 공식 앱 페이지로 연결됩니다. 서비스 도입과 비즈니스·기술 협력은 selluplabs@gmail.com으로 문의해주세요.",
+    answer: "이 페이지의 ‘광고 만들기’를 누르면 aiadcast 웹이 열립니다. 기업 도입과 제작 협업은 문의하기를 이용해주세요.",
   },
 ];
 function Brand() {
@@ -52,14 +46,6 @@ function Brand() {
         sell<span className="brand-up">up</span>labs
         <span className="brand-period">.</span>
       </span>
-    </span>
-  );
-}
-function AiadcastMark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`aiadcast-mark ${className}`} aria-label="aiadcast">
-      <span>ai</span>adcast
-      <i aria-hidden="true" />
     </span>
   );
 }
@@ -173,269 +159,7 @@ export default function App() {
         </nav>
       </header>
       <main id="main">
-        <section className="hero" id="home" aria-labelledby="hero-title">
-          <div className="wrap hero-grid">
-            <div className="hero-copy">
-              <div className="eyebrow hero-eyebrow">
-                <span className="accent-line" /> AI MARKETING TECHNOLOGY
-              </div>
-              <h1 id="hero-title">
-                {t("상품 정보로 만드는")}
-                <br />
-                <span>{t("AI 마케팅 콘텐츠.")}</span>
-              </h1>
-              <p className="hero-description">
-                {t("셀업랩스는 상품 규격과 이미지를 결합해")}
-                <br className="desktop-break" />
-                {t(" 마케팅 콘텐츠를 자동 생성하는")}
-                <br className="desktop-break" />
-                {t(" AI 서비스를 개발·운영합니다.")}
-              </p>
-              <div className="hero-actions">
-                <a
-                  className="button button-white"
-                  href={company.appUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("aiadcast 앱 설치 ")}
-                  <ArrowUpRight size={18} />
-                </a>
-                <a className="button button-outline" href="#cases">
-                  {t("실제 생성 사례 ")}
-                  <ArrowRight size={18} />
-                </a>
-              </div>
-              <div className="hero-domain">
-                <span />
-                {t(" 포장재 특화 AI · 모바일 서비스")}
-              </div>
-            </div>
-            <div
-              className="hero-product"
-              aria-label={t("aiadcast 실제 마케팅 콘텐츠 생성 결과")}
-            >
-              <div className="product-window-top">
-                <AiadcastMark />
-                <span>
-                  GENERATED CONTENTS <span className="status-dot" />
-                </span>
-              </div>
-              <div className="hero-results">
-                <a href="#cases" className="hero-result">
-                  <img
-                    src="/images/examples/previews/box-19-20261008.webp"
-                    width="1008"
-                    height="1792"
-                    alt={t(
-                      "aiadcast가 생성한 크라프트 택배박스 홍보 이미지. 상품 규격과 설명 문구가 함께 구성되어 있습니다.",
-                    )}
-                    fetchPriority="high"
-                  />
-                  <div>
-                    <span>{t("택배박스")}</span>
-                    <span>9:16</span>
-                  </div>
-                </a>
-                <a href="#cases" className="hero-result">
-                  <img
-                    src="/images/examples/previews/bag-1.webp"
-                    width="1008"
-                    height="1792"
-                    alt={t(
-                      "aiadcast가 생성한 오렌지 쇼핑백 홍보 이미지. 제품 특징과 회사 정보가 함께 구성되어 있습니다.",
-                    )}
-                  />
-                  <div>
-                    <span>{t("쇼핑백")}</span>
-                    <span>9:16</span>
-                  </div>
-                </a>
-              </div>
-              <div className="product-window-bottom">
-                <span>
-                  <Check size={13} />
-                  {t(" 실제 앱 생성 결과")}
-                </span>
-                <span>PRODUCT DATA → MARKETING CONTENT</span>
-              </div>
-            </div>
-          </div>
-          <div className="hero-base wrap">
-            <a href="#service" className="scroll-link">
-              EXPLORE SELLUPLABS <ArrowDown size={14} />
-            </a>
-            <div className="hero-credentials">
-              <span>{t("특허 1건 출원")}</span>
-              <span>{t("연구개발전담부서 운영")}</span>
-              <span>{t("Google Play 서비스")}</span>
-            </div>
-          </div>
-        </section>
-        <section
-          className="service-section section-space"
-          id="service"
-          aria-labelledby="service-title"
-        >
-          <div className="wrap">
-            <div className="section-eyebrow">
-              <span>01 — OUR SERVICE</span>
-              <span>PRODUCT INFORMATION. TRANSFORMED.</span>
-            </div>
-            <div className="service-intro">
-              <div>
-                <AiadcastMark className="service-wordmark" />
-                <h2 id="service-title">
-                  {t("포장재를 위한")}
-                  <br />
-                  {t("AI 마케팅 콘텐츠 서비스.")}
-                </h2>
-              </div>
-              <div className="service-intro-copy">
-                <p>
-                  {t("제품을 가장 잘 아는 사람의 정보가")}
-                  <br />
-                  {t("좋은 마케팅 콘텐츠의 출발점이 됩니다.")}
-                </p>
-                <p>
-                  {t("aiadcast는 상품 규격과 참조 이미지를 바탕으로")}
-                  <br className="desktop-break" />
-                  {t(" 제품 이미지, 홍보 문구, 기업 정보를 하나로 구성합니다.")}
-                </p>
-                <div className="service-actions">
-                  <a
-                    className="text-link"
-                    href={company.appUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t("Google Play에서 시작하기 ")}
-                    <ArrowUpRight size={17} />
-                  </a>
-                  <button
-                    className="text-link secondary-link"
-                    type="button"
-                    onClick={() => previewRef.current?.showModal()}
-                  >
-                    {t("모바일 앱 살펴보기 ")}
-                    <ArrowUpRight size={17} />
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div className="workflow" aria-label={t("aiadcast 사용 방법")}>
-              <article className="workflow-step">
-                <div className="step-top">
-                  <span>01</span>
-                  <span>PRODUCT DATA</span>
-                </div>
-                <h3>{t("상품 정보를 입력합니다.")}</h3>
-                <p>
-                  {t("상품명과 규격, 소재와 상세 설명.")}
-                  <br />
-                  {t("기업 정보와 함께 입력합니다.")}
-                </p>
-                <div className="step-example">
-                  <div>
-                    <span>{t("상품명")}</span>
-                    <strong>{t("택배박스")}</strong>
-                  </div>
-                  <div>
-                    <span>{t("규격")}</span>
-                    <strong>
-                      300 × 200 × 100 <small>mm</small>
-                    </strong>
-                  </div>
-                </div>
-              </article>
-              <article className="workflow-step">
-                <div className="step-top">
-                  <span>02</span>
-                  <span>REFERENCE IMAGES</span>
-                </div>
-                <h3>{t("참조 이미지를 더합니다.")}</h3>
-                <p>
-                  {t("상품의 형태와 특징을 알 수 있는")}
-                  <br />
-                  {t("이미지를 최대 10장 업로드합니다.")}
-                </p>
-                <div className="step-example upload-example">
-                  <span className="upload-line">
-                    <Plus size={20} />
-                    {t(" 상품 참조 이미지")}
-                  </span>
-                  <span className="upload-limit">
-                    {t("최대 ")}
-                    <strong>10</strong>
-                    {t("장")}
-                  </span>
-                </div>
-              </article>
-              <article className="workflow-step">
-                <div className="step-top">
-                  <span>03</span>
-                  <span>MARKETING CONTENT</span>
-                </div>
-                <h3>{t("형식을 선택하고 생성합니다.")}</h3>
-                <p>
-                  {t("카드뉴스·릴스용 이미지 또는 포스터.")}
-                  <br />
-                  {t("활용 목적에 맞는 비율을 선택합니다.")}
-                </p>
-                <div className="step-example format-example">
-                  <div>
-                    <span className="format-shape shape-916" />
-                    <span>
-                      <strong>9:16</strong>
-                      <small>{t("카드뉴스·릴스용 이미지")}</small>
-                    </span>
-                  </div>
-                  <div>
-                    <span className="format-shape shape-23" />
-                    <span>
-                      <strong>2:3</strong>
-                      <small>{t("마케팅 포스터")}</small>
-                    </span>
-                  </div>
-                </div>
-              </article>
-            </div>
-            <div className="service-output">
-              <span>{t("함께 제공되는 콘텐츠")}</span>
-              <div>
-                <span>{t("마케팅 이미지")}</span>
-                <span>{t("제작 의도")}</span>
-                <span>{t("추천 매체")}</span>
-                <span>{t("검색 키워드")}</span>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section
-          className="cases-section section-space"
-          id="cases"
-          aria-labelledby="cases-title"
-        >
-          <div className="wrap">
-            <div className="section-eyebrow">
-              <span>02 — GENERATED WITH AIADCAST</span>
-              <span>ACTUAL RESULTS</span>
-            </div>
-            <div className="section-heading">
-              <h2 id="cases-title">
-                {t("내 상품과 닮은 사례,")}
-                <br />
-                {t("여기서 찾아보세요.")}
-              </h2>
-              <p>
-                {t("박스부터 쇼핑백, 라벨과 용기까지.")}
-                <br />
-                {t("aiadcast 앱에서 실제 생성한 마케팅 이미지입니다.")}
-              </p>
-            </div>
-            <GeneratedShowcase />
-          </div>
-        </section>
+        <CampaignShowcase onPreview={() => previewRef.current?.showModal()} />
         <Applications />
         <section
           className="technology-section section-space"
@@ -443,10 +167,6 @@ export default function App() {
           aria-labelledby="technology-title"
         >
           <div className="wrap">
-            <div className="section-eyebrow">
-              <span>04 — OUR TECHNOLOGY</span>
-              <span>BUILT ON PRODUCT INTELLIGENCE</span>
-            </div>
             <div className="section-heading">
               <h2 id="technology-title">
                 {t("상품의 규격과 이미지.")}
@@ -499,8 +219,9 @@ export default function App() {
                   {t("+ 기업 정보")}
                 </p>
                 <div>
+                  <span>1:1</span>
+                  <span>4:5</span>
                   <span>9:16</span>
-                  <span>2:3</span>
                 </div>
               </div>
             </div>
@@ -533,19 +254,19 @@ export default function App() {
               </article>
               <article>
                 <span className="evidence-label">TECHNOLOGY TO PRODUCT</span>
-                <h3>{t("모바일 앱 MVP 개발")}</h3>
+                <h3>{t("aiadcast 광고 이미지 제작")}</h3>
                 <p>
                   {t("출원 기술을 모바일 서비스로 구현했습니다.")}
                   <br />
-                  {t("Google Play에서 aiadcast를 만나보세요.")}
+                  {t("원페이지 또는 캐러셀로 제작해 보세요.")}
                 </p>
                 <a
                   className="evidence-detail"
-                  href={company.appUrl}
+                  href={company.studioUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  {t("aiadcast 앱 보기 ")}
+                  {t("aiadcast에서 시작하기 ")}
                   <ArrowUpRight size={16} />
                 </a>
               </article>
@@ -558,10 +279,6 @@ export default function App() {
           aria-labelledby="about-title"
         >
           <div className="wrap">
-            <div className="section-eyebrow">
-              <span>05 — ABOUT SELLUPLABS</span>
-              <span>FROM INDUSTRY TO TECHNOLOGY</span>
-            </div>
             <div className="about-grid">
               <div>
                 <h2 id="about-title">
@@ -674,7 +391,6 @@ export default function App() {
         >
           <div className="wrap contact-grid">
             <div>
-              <span className="eyebrow">LET’S WORK TOGETHER</span>
               <h2 id="contact-title">
                 {t("비즈니스에 필요한 AI,")}
                 <br />
@@ -710,7 +426,6 @@ export default function App() {
             <a href="#home" aria-label={t("셀업랩스 홈")}>
               <Brand />
             </a>
-            <span>AI TECHNOLOGY FOR REAL BUSINESS.</span>
             <a href="#home" className="back-top">
               {t("맨 위로 ")}
               <ArrowUpRight size={15} />

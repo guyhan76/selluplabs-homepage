@@ -383,10 +383,6 @@ export function Applications() {
       aria-labelledby="applications-title"
     >
       <div className="wrap">
-        <div className="section-eyebrow">
-          <span>03 — MADE TO BE USED</span>
-          <span>FROM CONTENT TO CUSTOMER</span>
-        </div>
         <div className="section-heading">
           <h2 id="applications-title">
             {t("한 장의 상품 이미지,")}
@@ -568,7 +564,6 @@ export function AppInstall() {
     >
       <div className="wrap install-grid">
         <div className="install-copy">
-          <span className="eyebrow">YOUR NEXT PRODUCT STORY</span>
           <h2 id="install-title">
             {t("다음에 소개할 상품은,")}
             <br />
@@ -644,7 +639,7 @@ export function AppInstall() {
               <span>03</span>
               <p>
                 {t("원하는 비율로 생성")}
-                <small>{t("9:16 카드뉴스 · 2:3 포스터")}</small>
+                <small>{t("1:1 정사각형 · 4:5 피드 · 9:16 스토리")}</small>
               </p>
               <Check size={17} />
             </li>

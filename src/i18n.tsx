@@ -96,12 +96,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
     document.title =
       language === "en"
-        ? "selluplabs | AI Marketing Content Technology"
-        : "셀업랩스 | AI 마케팅 콘텐츠 기술 기업 · selluplabs";
+        ? "selluplabs | aiadcast One-page and Carousel Ads"
+        : "셀업랩스 | aiadcast 원페이지·캐러셀 광고 이미지";
     const description =
       language === "en"
-        ? "selluplabs develops AI services that combine product specifications and images to create marketing content. Explore aiadcast, our packaging-focused mobile service, and 71 real generated examples."
-        : "셀업랩스는 상품 규격과 이미지를 결합해 마케팅 콘텐츠를 자동 생성하는 AI 서비스를 개발·운영합니다. 포장재 특화 모바일 서비스 aiadcast와 실제 생성 사례를 만나보세요.";
+        ? "Create one-page and carousel ads from product and service photos with aiadcast by Sellup Labs. Browse real examples, explore each campaign and start your own ad."
+        : "셀업랩스 aiadcast로 상품과 서비스 사진을 원페이지·캐러셀 광고 이미지로 만드세요. 실제 제작 사례를 한 장씩 살펴보고 내 광고를 시작하세요.";
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute("content", description);
@@ -119,8 +119,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       ?.setAttribute(
         "content",
         language === "en"
-          ? "selluplabs — AI marketing content from product data, with actual aiadcast outputs"
-          : "셀업랩스 — 상품 정보로 만드는 AI 마케팅 콘텐츠와 aiadcast 실제 생성 결과",
+          ? "selluplabs aiadcast — one-page and carousel ads, featuring a perfume carousel"
+          : "셀업랩스 aiadcast 원페이지·캐러셀 광고 이미지와 향수 캐러셀 제작 사례",
       );
     document
       .querySelector('meta[property="og:locale:alternate"]')

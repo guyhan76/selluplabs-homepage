@@ -1,0 +1,122 @@
+[
+  {
+    "id": "smart-tv",
+    "title": ["스마트 TV", "Smart TV"],
+    "kind": "product"
+  },
+  {
+    "id": "moving-service",
+    "title": ["이사 서비스", "Moving service"],
+    "kind": "service"
+  },
+  {
+    "id": "bakery",
+    "title": ["베이커리", "Bakery"],
+    "kind": "product"
+  },
+  {
+    "id": "down-coat",
+    "title": ["다운 코트", "Down coat"],
+    "kind": "product"
+  },
+  {
+    "id": "boracay",
+    "title": ["보라카이 여행", "Boracay travel"],
+    "kind": "service"
+  },
+  {
+    "id": "smart-glasses",
+    "title": ["스마트 안경", "Smart glasses"],
+    "kind": "product"
+  },
+  {
+    "id": "warehouse-recruitment",
+    "title": ["물류 채용", "Warehouse recruitment"],
+    "kind": "service"
+  },
+  {
+    "id": "running-shoe",
+    "title": ["러닝화", "Running shoe"],
+    "kind": "product"
+  },
+  {
+    "id": "workstation",
+    "title": ["워크스테이션", "Workstation"],
+    "kind": "product"
+  },
+  {
+    "id": "gift-bag",
+    "title": ["선물 쇼핑백", "Gift bag"],
+    "kind": "product"
+  },
+  {
+    "id": "curved-monitor",
+    "title": ["커브드 모니터", "Curved monitor"],
+    "kind": "product"
+  },
+  {
+    "id": "air-purifier",
+    "title": ["공기청정기", "Air purifier"],
+    "kind": "product"
+  },
+  {
+    "id": "vacuum",
+    "title": ["무선 청소기", "Cordless vacuum"],
+    "kind": "product"
+  },
+  {
+    "id": "mini-pc",
+    "title": ["미니 PC", "Mini PC"],
+    "kind": "product"
+  },
+  {
+    "id": "office-chair",
+    "title": ["사무용 의자", "Office chair"],
+    "kind": "product"
+  },
+  {
+    "id": "produce-box",
+    "title": ["토마토 포장 박스", "Tomato carton"],
+    "kind": "product"
+  },
+  {
+    "id": "smile-stickers",
+    "title": ["스마일 스티커", "Smiley stickers"],
+    "kind": "product"
+  },
+  {
+    "id": "beef-soup",
+    "title": ["순살 갈비탕", "Boneless beef soup"],
+    "kind": "product"
+  },
+  {
+    "id": "red-crab",
+    "title": ["박달홍게", "Red snow crab"],
+    "kind": "product"
+  },
+  {
+    "id": "sundae-soup",
+    "title": ["순대국밥", "Sundae soup"],
+    "kind": "product"
+  },
+  {
+    "id": "drone-training",
+    "title": ["드론 직업교육", "Drone training"],
+    "kind": "service"
+  },
+  {
+    "id": "debt-counseling",
+    "title": ["채무 상담", "Debt counseling"],
+    "kind": "service"
+  },
+  {
+    "id": "mobile-car-wash",
+    "title": ["출장 세차", "Mobile car wash"],
+    "kind": "service"
+  },
+  {
+    "id": "rental-app",
+    "title": ["렌탈 관리 앱", "Rental tracking app"],
+    "kind": "service"
+  }
+]

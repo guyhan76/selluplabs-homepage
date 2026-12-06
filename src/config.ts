@@ -11,6 +11,7 @@ export const company = {
   phoneHref: "tel:+821056356211",
   businessNumber: "849-81-03487",
   email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || "selluplabs@gmail.com",
+  studioUrl: "https://aiadcast-next.onrender.com/",
   appUrl:
     import.meta.env.VITE_APP_URL?.trim() ||
     "https://play.google.com/store/apps/details?id=kr.co.beehivecorp.aiadcast",

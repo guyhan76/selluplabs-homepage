@@ -19,8 +19,8 @@ export default {
       !response.headers.get("content-type")?.includes("text/html")
     ) return response;
 
-    const title = "selluplabs | AI Marketing Content Technology";
-    const description = "selluplabs develops AI services that combine product specifications and images to create marketing content. Explore aiadcast, our packaging-focused mobile service, and 71 real generated examples.";
+    const title = "selluplabs | aiadcast One-page and Carousel Ads";
+    const description = "Create one-page and carousel ads from product and service photos with aiadcast by Sellup Labs. Browse real examples, explore each campaign and start your own ad.";
     const attribute = (name, value) => ({
       element(element) { element.setAttribute(name, value); },
     });
@@ -34,7 +34,7 @@ export default {
       .on('meta[property="og:description"]', attribute("content", description))
       .on('meta[property="og:locale"]', attribute("content", "en_US"))
       .on('meta[property="og:locale:alternate"]', attribute("content", "ko_KR"))
-      .on('meta[property="og:image:alt"]', attribute("content", "selluplabs — AI marketing content from product data, with actual aiadcast outputs"))
+      .on('meta[property="og:image:alt"]', attribute("content", "selluplabs aiadcast — one-page and carousel ads, featuring a perfume carousel"))
       .transform(response);
   },
 };
