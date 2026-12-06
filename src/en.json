@@ -464,5 +464,11 @@
   "이전 포장재 광고": "Previous packaging ad",
   "다음 포장재 광고": "Next packaging ad",
   "{count}장 모두 보기": "See all {count}",
-  "포장재 광고 이미지": "Packaging ad image"
+  "포장재 광고 이미지": "Packaging ad image",
+  "포장재 3D 미리보기": "Packaging in 3D",
+  "{name} 3D 모형. 드래그해서 돌려볼 수 있습니다.": "3D model: {name}. Drag to turn it.",
+  "드래그해서 돌려보세요": "Drag to turn",
+  "포장재 종류 선택": "Choose a packaging type",
+  "{title} 광고 보기": "View the {title} ad",
+  "이 포장재로 만든 실제 광고": "Real ad made for this packaging"
 }

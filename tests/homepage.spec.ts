@@ -917,6 +917,36 @@ test("packaging ads have their own section with featured picks and the full arch
   ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#create");
 });
 
+test("the packaging stage turns a 3D model and pairs it with the real ad", async ({
+  page,
+}) => {
+  await page.goto("/#packaging");
+  const stage = page.getByRole("group", { name: "포장재 3D 미리보기" });
+  await stage.scrollIntoViewIfNeeded();
+  // three.js loads on demand; without WebGL the ad image stands in.
+  await expect(stage).toHaveAttribute("data-status", /ready|failed/, {
+    timeout: 20000,
+  });
+  const kinds = stage.getByRole("group", { name: "포장재 종류 선택" });
+  await expect(kinds.getByRole("button")).toHaveCount(5);
+  await expect(kinds.getByRole("button", { name: "박스" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await kinds.getByRole("button", { name: "쇼핑백" }).click();
+  await expect(kinds.getByRole("button", { name: "쇼핑백" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  if ((await stage.getAttribute("data-status")) === "ready")
+    await expect(stage.locator("canvas")).toHaveAccessibleName(
+      "쇼핑백 3D 모형. 드래그해서 돌려볼 수 있습니다.",
+    );
+  await stage.getByRole("button", { name: "브랜드 쇼핑백 광고 보기" }).click();
+  await expect(page.getByRole("dialog", { name: "브랜드 쇼핑백" })).toBeVisible();
+  await page.keyboard.press("Escape");
+});
+
 test("direct links open each format and English replaces the new copy", async ({
   page,
 }) => {

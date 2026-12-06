@@ -12,6 +12,7 @@ import {
 import { useI18n } from "./i18n";
 import { company } from "./config";
 import { GeneratedShowcase } from "./GeneratedShowcase";
+import { PackagingStage } from "./PackagingStage";
 import {
   allExamples,
   generatedCategories,
@@ -557,6 +558,10 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               {t("포장재 광고 만들기")} <ArrowUpRight size={17} />
             </a>
           </header>
+
+          <PackagingStage
+            onOpen={(index) => open({ kind: "packaging", index })}
+          />
 
           {packagingView === "rail" ? (
             <>
