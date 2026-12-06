@@ -489,7 +489,9 @@ test("company contact information is accurate and actionable in both languages",
   await expect(page.locator("#about")).toContainText(address);
   await expect(page.locator("#contact address")).toHaveText(address);
   await expect(page.locator("footer")).toContainText(address);
-  await expect(page.locator(".experience strong")).toHaveText("26+");
+  await expect(page.locator(".experience strong")).toHaveText("AI");
+  await expect(page.locator("#about")).not.toContainText("26");
+  await expect(page.locator("#about")).not.toContainText("포장 산업");
   await expect(page.locator("#about a[href='tel:+821056356211']")).toHaveText(
     "+82 10-5635-6211",
   );
@@ -502,8 +504,9 @@ test("company contact information is accurate and actionable in both languages",
     "B2001-30, 176 Yanghwa-ro, Mapo-gu, Seoul, Republic of Korea",
   );
   await expect(page.locator("#about")).toContainText(
-    "Over 26 years of packaging industry experience",
+    "Patent-pending technology · Dedicated R&D department",
   );
+  await expect(page.locator("#about")).not.toContainText("packaging");
   await expect(page.locator("#contact address")).toContainText("B2001-30");
   await expect(page.locator("footer")).toContainText("176 Yanghwa-ro");
   await expect(page.locator("#contact a[href='tel:+821056356211']")).toHaveText(
