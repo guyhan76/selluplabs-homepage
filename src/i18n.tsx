@@ -119,8 +119,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       ?.setAttribute(
         "content",
         language === "en"
-          ? "selluplabs aiadcast — one-page and carousel ads, featuring a perfume carousel"
-          : "셀업랩스 aiadcast 원페이지·캐러셀 광고 이미지와 향수 캐러셀 제작 사례",
+          ? "Create ad images with aiadcast, featuring a running shoe carousel"
+          : "aiadcast로 만드는 광고 이미지와 러닝화 캐러셀 제작 사례",
       );
     document
       .querySelector('meta[property="og:locale:alternate"]')
