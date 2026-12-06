@@ -1,12 +1,10 @@
 import { useRef, useState } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Images,
   Layers,
   Maximize2,
   X,
@@ -26,17 +24,15 @@ const singlePath = (id: string, preview = false) =>
 
 type Example = (typeof series)[number] | (typeof singles)[number];
 type Selection = { example: Example; card: number };
-const featured = [series[0], series[1], series[2]];
+const runningCampaign = series.find((campaign) => campaign.id === "running");
 
 export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   const { t, language } = useI18n();
   const lang = language === "ko" ? 0 : 1;
-  const [highlight, setHighlight] = useState(0);
   const [singleLimit, setSingleLimit] = useState(4);
   const [selection, setSelection] = useState<Selection | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const featuredCase = featured[highlight];
   const open = (example: Example) => {
     setSelection({ example, card: 1 });
     dialog.current?.showModal();
@@ -54,113 +50,58 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   return (
     <>
       <section id="home" className="campaign-hero" aria-labelledby="hero-title">
-        <div className="wrap campaign-hero-grid">
-          <div className="campaign-intro">
-            <div className="product-signature" lang="en">
-              <span>ai</span>adcast
-            </div>
-            <h1 id="hero-title">
-              {t("사진 한 장,")}
-              <br />
-              {t("광고의 시작.")}
-            </h1>
-            <p className="campaign-description">
-              {t(
-                "상품과 서비스 사진으로 원페이지 광고부터 이야기가 이어지는 캐러셀까지 만드세요.",
-              )}
-            </p>
-            <div className="campaign-actions">
-              <a className="studio-button" href={company.studioUrl}>
-                {t("광고 만들기")} <ArrowUpRight size={17} />
-              </a>
-              <a className="plain-action" href="#cases">
-                {t("사례 보기")} <ArrowDown size={16} />
-              </a>
-            </div>
-          </div>
-          <div className={`hero-exhibit exhibit-${featuredCase.id}`}>
-            <button
-              type="button"
-              className="exhibit-art"
-              aria-label={t("{title} 캐러셀 보기", {
-                title: featuredCase.title[lang],
+        <div className="wrap campaign-intro">
+          <p className="product-signature" lang="en">
+            aiadcast
+          </p>
+          <h1 id="hero-title">{t("AI로 광고 이미지를 만드세요.")}</h1>
+          <p className="campaign-description">
+            {t("사진과 설명을 넣고, 원페이지나 캐러셀을 선택하세요.")}
+          </p>
+          <a className="studio-button" href={company.studioUrl}>
+            {t("광고 만들기")}
+          </a>
+        </div>
+        {runningCampaign && (
+          <button
+            type="button"
+            className="hero-example"
+            aria-haspopup="dialog"
+            onClick={() => open(runningCampaign)}
+          >
+            <span className="hero-photo">
+              <img
+                src={cardPath(runningCampaign.id, 4)}
+                alt=""
+                width="1080"
+                height="1350"
+                fetchPriority="high"
+              />
+            </span>
+            <span className="hero-caption">
+              {t("러닝화 캐러셀 · 전체 {count}장 보기", {
+                count: runningCampaign.cards,
               })}
-              onClick={() => open(featuredCase)}
-            >
-              <span className="art-pair" key={featuredCase.id}>
-                <img
-                  className="art-back"
-                  src={cardPath(featuredCase.id, 2)}
-                  alt=""
-                  width="1080"
-                  height="1350"
-                />
-                <img
-                  className="art-front"
-                  src={cardPath(featuredCase.id, 1)}
-                  alt=""
-                  width="1080"
-                  height="1350"
-                  fetchPriority="high"
-                />
-              </span>
-            </button>
-            <div className="exhibit-caption">
-              <div aria-live="polite">
-                <small>{t("캐러셀 광고 예시")}</small>
-                <strong>{featuredCase.title[lang]}</strong>
-              </div>
-              <div className="exhibit-controls">
-                <button
-                  type="button"
-                  aria-label={t("이전 대표 사례")}
-                  onClick={() =>
-                    setHighlight(
-                      (highlight + featured.length - 1) % featured.length,
-                    )
-                  }
-                >
-                  <ChevronLeft size={19} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t("다음 대표 사례")}
-                  onClick={() =>
-                    setHighlight((highlight + 1) % featured.length)
-                  }
-                >
-                  <ChevronRight size={19} />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section
-        className="format-bar"
-        id="service"
-        aria-label={t("광고 형식 선택")}
-      >
-        <div className="wrap format-links">
-          <a href="#onepage">
-            <Images size={26} />
-            <span>
-              <strong>{t("원페이지 광고 이미지")}</strong>
-              <small>{t("한 장에 담는 상품과 혜택")}</small>
+              <ChevronRight size={15} aria-hidden="true" />
             </span>
-            <ChevronRight size={19} />
-          </a>
-          <a href="#carousel">
-            <Layers size={26} />
-            <span>
-              <strong>{t("캐러셀 광고 이미지")}</strong>
-              <small>{t("여러 장으로 이어지는 이야기")}</small>
-            </span>
-            <ChevronRight size={19} />
-          </a>
-        </div>
+          </button>
+        )}
       </section>
       <div id="cases">
+        <nav
+          className="format-links"
+          id="service"
+          aria-label={t("광고 형식 선택")}
+        >
+          <a href="#onepage">
+            {t("원페이지 사례")}{" "}
+            <span>{t("{count}장", { count: singles.length })}</span>
+          </a>
+          <a href="#carousel">
+            {t("캐러셀 사례")}{" "}
+            <span>{t("{count}세트", { count: series.length })}</span>
+          </a>
+        </nav>
         <section
           className="campaign-section wrap"
           id="onepage"

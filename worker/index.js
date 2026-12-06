@@ -34,7 +34,7 @@ export default {
       .on('meta[property="og:description"]', attribute("content", description))
       .on('meta[property="og:locale"]', attribute("content", "en_US"))
       .on('meta[property="og:locale:alternate"]', attribute("content", "ko_KR"))
-      .on('meta[property="og:image:alt"]', attribute("content", "selluplabs aiadcast — one-page and carousel ads, featuring a perfume carousel"))
+      .on('meta[property="og:image:alt"]', attribute("content", "Create ad images with aiadcast, featuring a running shoe carousel"))
       .transform(response);
   },
 };

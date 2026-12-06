@@ -103,7 +103,7 @@ PC와 모바일에서 광고 형식별 제작 링크, 원페이지 확대, 캐�
 
 `npm run build` 후 생성되는 `dist/` 폴더를 정적 웹 호스팅에 배포합니다. 현재 페이지는 섹션 앵커를 사용하는 단일 페이지이므로 별도 API 서버나 데이터베이스가 필요하지 않습니다. 글꼴과 앱 이미지는 자체 호스팅하며 외부 이미지 CDN에 의존하지 않습니다.
 
-도메인을 변경할 때는 `index.html`의 canonical, `og:url`, `og:image` 주소도 함께 변경하세요. 소셜 공유 이미지는 `public/images/campaign-preview.jpg`입니다.
+도메인을 변경할 때는 `index.html`의 canonical, `og:url`, `og:image` 주소도 함께 변경하세요. 소셜 공유 이미지는 `public/images/studio-preview.jpg`입니다.
 
 Codex 환경의 **저장 및 게시**는 개발 환경을 재사용하기 위한 기능입니다. 회사 홈페이지를 일반 방문자에게 공개하는 웹 배포와는 별도입니다.
 

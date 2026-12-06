@@ -18,10 +18,10 @@ test("first screen explains the business and loads real product output without J
   page.on("pageerror", (error) => errors.push(error.message));
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "광고의 시작.",
+    "AI로 광고 이미지를 만드세요.",
   );
   await expect(page.locator(".campaign-description")).toContainText(
-    "원페이지 광고",
+    "원페이지나 캐러셀",
   );
   await expect(page.locator(".campaign-description")).toBeInViewport();
   await expect(
@@ -30,13 +30,13 @@ test("first screen explains the business and loads real product output without J
   await expect(page.locator("footer")).toContainText("셀업랩스 주식회사");
   await expect(page.locator("#technology")).toContainText("특허 1건 출원");
   await expect(page.locator("#technology")).toContainText("10-2026-0158120");
+  const photo = page.locator(".hero-photo img");
+  await expect(photo).toHaveCount(1);
   await expect
     .poll(() =>
-      page
-        .locator(".art-pair img")
-        .evaluateAll((images) =>
-          images.every((image) => image.complete && image.naturalWidth > 0),
-        ),
+      photo.evaluate(
+        (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
+      ),
     )
     .toBe(true);
   expect(errors).toEqual([]);
@@ -722,13 +722,14 @@ test("visitors can inspect a single ad and page through each complete carousel i
   expect(total).toBe(46);
 });
 
-test("featured campaigns open the selected example and studio links distinguish formats", async ({
+test("the hero opens its complete carousel and links distinguish formats", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "다음 대표 사례" }).click();
-  await page.locator(".exhibit-art").click();
+  await page
+    .getByRole("button", { name: "러닝화 캐러셀 · 전체 5장 보기" })
+    .click();
   await expect(
-    page.getByRole("dialog", { name: "서울 한옥호텔 담" }),
+    page.getByRole("dialog", { name: "나이키 보메로 18 GORE-TEX" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(
