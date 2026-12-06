@@ -58,5 +58,17 @@
     "title": ["성형외과 시술 안내", "Plastic surgery consultation"],
     "category": ["의료 서비스", "Medical services"],
     "cards": 8
+  },
+  {
+    "id": "golf",
+    "title": ["테일러메이드 RBZ 골프 풀세트", "TaylorMade RBZ golf full set"],
+    "category": ["골프", "Golf"],
+    "cards": 6
+  },
+  {
+    "id": "rehabilitation",
+    "title": ["기업회생·법인파산 법률 상담", "Corporate rehabilitation and bankruptcy counsel"],
+    "category": ["법률 서비스", "Legal services"],
+    "cards": 6
   }
 ]

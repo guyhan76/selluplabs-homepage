@@ -458,7 +458,7 @@
 /* Campaign picker: each of the ten carousels by its cover. */
 .campaign-picker {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: clamp(28px, 3vw, 44px);
 }
@@ -599,6 +599,9 @@
   .format-section,
   .rail {
     --gutter: 40px;
+  }
+  .campaign-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .single-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));

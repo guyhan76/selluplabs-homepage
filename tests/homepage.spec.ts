@@ -717,7 +717,11 @@ test("visitors can inspect every one-page ad in order and page through each comp
   await expect(page.locator(".single-grid")).toHaveCount(0);
 
   const campaigns = page.locator(".campaign-picker button");
-  await expect(campaigns).toHaveCount(10);
+  const series = JSON.parse(
+    await readFile("src/campaigns.json", "utf8"),
+  ) as { cards: number }[];
+  await expect(campaigns).toHaveCount(12);
+  expect(series).toHaveLength(12);
   const cards = page.locator(".series-rail");
   let total = 0;
   for (const campaign of await campaigns.all()) {
@@ -784,7 +788,8 @@ test("visitors can inspect every one-page ad in order and page through each comp
     await viewer.getByRole("button", { name: "사례 닫기" }).click();
     await expect(first).toBeFocused();
   }
-  expect(total).toBe(46);
+  expect(total).toBe(58);
+  expect(total).toBe(series.reduce((sum, item) => sum + item.cards, 0));
 });
 
 test("the carousel rail moves with arrows, keys and swipes", async ({
