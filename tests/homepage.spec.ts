@@ -6,6 +6,10 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import jsQR from "jsqr";
 
+// Every start button opens the aiadcast web until the upgraded app
+// (com.selluplabs.aiadcast.next) is released on Google Play.
+const WEB_STUDIO = "https://aiadcast-next.onrender.com/";
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
@@ -219,7 +223,7 @@ test("lightbox navigates all filtered results beyond the first page and restores
   await expect(dialog.locator("h2")).toHaveText("브랜드 쇼핑백");
   await expect(
     dialog.getByRole("link", { name: "내 상품도 aiadcast로 만들어보기" }),
-  ).toHaveAttribute("href", /play.google.com/);
+  ).toHaveAttribute("href", WEB_STUDIO);
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
@@ -248,10 +252,7 @@ test("six use-case previews switch channels and products with accessible keyboar
     const panel = applications.getByRole("tabpanel");
     await expect(
       panel.getByRole("link", { name: "내 상품으로 시작하기" }),
-    ).toHaveAttribute(
-      "href",
-      "https://play.google.com/store/apps/details?id=kr.co.beehivecorp.aiadcast",
-    );
+    ).toHaveAttribute("href", WEB_STUDIO);
     await applications
       .getByRole("combobox", { name: "활용 예시 상품 선택" })
       .selectOption("2");
@@ -304,25 +305,21 @@ test("six use-case previews switch channels and products with accessible keyboar
   );
 });
 
-test("installation links and desktop QR point to the official app without free-service claims", async ({
+test("start links and desktop QR open the web until the upgraded app is on Google Play", async ({
   page,
   isMobile,
 }) => {
   const install = page.locator("#get-app");
   await expect(
     install.getByRole("link", {
-      name: "Google Play에서 aiadcast 설치",
+      name: "aiadcast 웹에서 시작하기",
       exact: true,
     }),
-  ).toHaveAttribute(
-    "href",
-    "https://play.google.com/store/apps/details?id=kr.co.beehivecorp.aiadcast",
-  );
-  await expect(install).toContainText("이용권과 요금은 앱에서 확인");
+  ).toHaveAttribute("href", WEB_STUDIO);
+  await expect(install).toContainText("Google Play 앱 출시 예정");
+  await expect(install).toContainText("iOS 준비 중");
   if (!isMobile) {
-    const qr = install.getByRole("img", {
-      name: "Google Play aiadcast 설치 페이지 QR코드",
-    });
+    const qr = install.getByRole("img", { name: "aiadcast 웹 QR코드" });
     await qr.scrollIntoViewIfNeeded();
     const pixels = await sharp(await qr.screenshot())
       .ensureAlpha()
@@ -333,26 +330,20 @@ test("installation links and desktop QR point to the official app without free-s
       pixels.info.width,
       pixels.info.height,
     );
-    expect(decoded?.data).toBe(
-      "https://play.google.com/store/apps/details?id=kr.co.beehivecorp.aiadcast",
-    );
+    expect(decoded?.data).toBe(WEB_STUDIO);
     await expect(
-      install.getByRole("img", {
-        name: "Google Play aiadcast 설치 페이지 QR코드",
-      }),
-    ).toBeVisible();
-    await expect(
-      install.getByRole("link", {
-        name: "QR코드 대신 Google Play 설치 페이지 열기",
-      }),
-    ).toHaveAttribute(
-      "href",
-      "https://play.google.com/store/apps/details?id=kr.co.beehivecorp.aiadcast",
-    );
+      install.getByRole("link", { name: "QR코드 대신 aiadcast 웹 열기" }),
+    ).toHaveAttribute("href", WEB_STUDIO);
   }
 });
 
-test("app dialog has a real screenshot and the confirmed Google Play link", async ({
+test("no link offers the early-model app that is not the upgraded release", async ({
+  page,
+}) => {
+  await expect(page.locator('a[href*="kr.co.beehivecorp.aiadcast"]')).toHaveCount(0);
+});
+
+test("app dialog has a real screenshot and starts on the web before the Play release", async ({
   page,
 }) => {
   await page
@@ -361,11 +352,8 @@ test("app dialog has a real screenshot and the confirmed Google Play link", asyn
   const dialog = page.getByRole("dialog", { name: "aiadcast 모바일 앱" });
   await expect(dialog).toBeVisible();
   await expect(
-    dialog.getByRole("link", { name: "Google Play에서 보기" }),
-  ).toHaveAttribute(
-    "href",
-    "https://play.google.com/store/apps/details?id=kr.co.beehivecorp.aiadcast",
-  );
+    dialog.getByRole("link", { name: "aiadcast 웹에서 시작하기" }),
+  ).toHaveAttribute("href", WEB_STUDIO);
   expect(
     await dialog
       .locator("img")
