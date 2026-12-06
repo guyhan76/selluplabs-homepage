@@ -1,0 +1,335 @@
+/* Visitor-first sections: comparison, how it works, pricing, and the
+   compact trust band. Same tokens as the rest of the site: near-black ink,
+   one orange accent used sparingly, 3px corners, Manrope / Noto Sans KR. */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.visitor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 48px;
+  margin-bottom: 44px;
+}
+.visitor-heading h2 > span {
+  color: #9a9ba1;
+}
+.visitor-heading > p {
+  max-width: 420px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: #66686e;
+  word-break: keep-all;
+}
+.visitor-heading.is-stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 0;
+}
+.visitor-heading.is-stacked .button {
+  margin-top: 10px;
+}
+
+/* Comparison: a real table on every width, our column carries the accent. */
+.compare-section {
+  background: #f5f5f3;
+}
+.compare-table {
+  border-top: 2px solid #141518;
+}
+.compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: baseline;
+  border-bottom: 1px solid #dcdde1;
+}
+.compare-row > span {
+  padding: 22px 20px;
+  font-size: 17px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.compare-head > span {
+  padding-block: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #66686e;
+}
+.compare-label {
+  font-size: 14px !important;
+  color: #66686e;
+}
+.compare-row > .is-ours {
+  font-weight: 700;
+  color: #141518;
+  background: #fff;
+}
+.compare-head > .is-ours {
+  color: #fff;
+  background: #141518;
+  letter-spacing: -0.2px;
+}
+.compare-row:not(.compare-head) > .is-ours {
+  box-shadow: inset 3px 0 0 var(--orange);
+}
+.compare-note {
+  margin-top: 18px;
+  max-width: 820px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #6a6c72;
+  word-break: keep-all;
+}
+.compare-note a {
+  color: #141518;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* How it works: big hanging numbers, one column of steps. */
+.how-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 90px;
+  align-items: start;
+}
+.how-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #dcdde1;
+}
+.how-steps > li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 18px;
+  padding: 28px 0;
+  border-bottom: 1px solid #dcdde1;
+}
+.how-number {
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--orange);
+}
+.how-steps h3 {
+  margin-bottom: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.how-steps p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #55575d;
+  word-break: keep-all;
+}
+
+/* Pricing */
+.pricing-section {
+  background: #0f1013;
+  color: #f4f4f6;
+}
+.pricing-section .visitor-heading > p {
+  color: #a9aab0;
+}
+.pricing-section .visitor-heading h2 > span {
+  color: #7d7e85;
+}
+.billing-switch {
+  display: inline-flex;
+  margin-bottom: 26px;
+  padding: 4px;
+  border: 1px solid #34353b;
+  border-radius: 3px;
+}
+.billing-switch button {
+  min-width: 88px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #a9aab0;
+  border-radius: 2px;
+}
+.billing-switch button[aria-pressed="true"] {
+  background: #f4f4f6;
+  color: #111;
+}
+.plan-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  padding: 30px 28px 28px;
+  border: 1px solid #2c2d33;
+  border-radius: 3px;
+  background: #16171b;
+}
+.plan-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.plan-price {
+  margin-top: 18px;
+  font-size: 15px;
+  color: #a9aab0;
+  white-space: nowrap;
+}
+.plan-price strong {
+  margin-right: 4px;
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -1.4px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.plan-billing {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #85868d;
+}
+.plan-card > ul {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 28px;
+  padding-top: 22px;
+  border-top: 1px solid #2c2d33;
+}
+.plan-card > ul li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d8d8dc;
+}
+.plan-card > ul svg {
+  flex: none;
+  color: var(--orange);
+  transform: translateY(2px);
+}
+.plan-card .button {
+  margin-top: auto;
+  background: #f4f4f6;
+  color: #111;
+}
+.plan-card .button:hover {
+  background: #fff;
+}
+.pricing-note {
+  margin-top: 22px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #8e8f96;
+  word-break: keep-all;
+}
+.billing-switch button:focus-visible,
+.plan-card .button:focus-visible {
+  outline-color: var(--orange);
+}
+
+/* Compact trust band: patent and R&D as evidence, not a lecture. */
+.technology-section.is-compact {
+  padding-block: 72px;
+  background: #f5f5f3;
+  color: #151619;
+}
+.technology-section.is-compact .technology-evidence article {
+  border-top-color: #cfd0d4;
+}
+.technology-section.is-compact .evidence-label,
+.technology-section.is-compact .evidence-detail,
+.technology-section.is-compact .evidence-detail > span {
+  color: #5f6168;
+}
+.technology-section.is-compact .technology-evidence p {
+  font-size: 13px;
+  color: #55575d;
+}
+.technology-section.is-compact .evidence-detail[href] {
+  color: #151619;
+  border-bottom-color: #b9bac0;
+}
+.trust-heading {
+  margin-bottom: 30px;
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+
+@media (max-width: 950px) {
+  .how-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .plan-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .visitor-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 30px;
+  }
+  .compare-row {
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr) minmax(0, 1.08fr);
+  }
+  .compare-row > span {
+    padding: 16px 10px;
+    font-size: 14px;
+  }
+  .compare-label {
+    font-size: 12px !important;
+  }
+  .how-steps > li {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 12px;
+    padding: 22px 0;
+  }
+  .how-number {
+    font-size: 34px;
+  }
+  .how-steps h3 {
+    font-size: 18px;
+  }
+  .plan-card {
+    padding: 24px 22px 22px;
+  }
+  .plan-price strong {
+    font-size: 34px;
+  }
+  .technology-section.is-compact {
+    padding-block: 56px;
+  }
+  .trust-heading {
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .billing-switch button {
+    transition: none;
+  }
+}
+
+/* One quiet line of the two facts owners ask first, under the hero button. */
+.hero-facts {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #6e6e73;
+  letter-spacing: -0.1px;
+}

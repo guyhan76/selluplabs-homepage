@@ -25,8 +25,9 @@ test("first screen explains the business and loads real product output without J
     "사진을 광고로 바꾸세요.",
   );
   await expect(page.locator(".campaign-description")).toContainText(
-    "광고부터 여러 장의 캐러셀까지 만듭니다",
+    "캐러셀은\u00a05분이면 완성됩니다",
   );
+  await expect(page.locator(".hero-facts")).toContainText("상업적 이용 가능");
   // The heading stays on one line on every tested screen.
   const heading = await page
     .getByRole("heading", { level: 1 })

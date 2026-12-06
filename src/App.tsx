@@ -1,7 +1,6 @@
 import { useI18n } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
   Mail,
   Menu,
@@ -12,31 +11,47 @@ import { company } from "./config";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
 import { Applications, AppInstall } from "./Applications";
+import { CompareSection, HowSection, PricingSection } from "./VisitorSections";
 
+// Ordered by what a visitor wants to know: examples, value, price, answers.
 const navigationCopy = [
   { label: "원페이지", href: "#onepage" },
   { label: "캐러셀", href: "#carousel" },
-  { label: "포장재", href: "#packaging" },
-  { label: "활용 방법", href: "#applications" },
-  { label: "기술", href: "#technology" },
+  { label: "비교", href: "#compare" },
+  { label: "요금", href: "#pricing" },
+  { label: "자주 묻는 질문", href: "#faq" },
   { label: "회사 소개", href: "#about" },
 ];
+// Answers to the questions and doubts owners raise before trying an AI ad
+// tool: time, cost, quality, fixes, usage rights and where it runs.
 const faqCopy = [
   {
-    question: "원페이지와 캐러셀은 어떻게 다른가요?",
-    answer: "원페이지는 상품과 혜택을 한 장에 담습니다. 캐러셀은 여러 장을 넘기면서 관심을 끌고, 특징을 설명하고, 구매나 상담으로 안내할 때 적합합니다.",
+    question: "광고 한 장 만드는 데 얼마나 걸리나요?",
+    answer: "원페이지 광고는 약 3분, 캐러셀 광고는 약 5분이면 완성돼요. 사진과 설명만 넣으면 문구와 디자인은 aiadcast가 만들어요.",
   },
   {
-    question: "어떤 정보를 준비하면 되나요?",
-    answer: "상품이나 서비스의 제목, 상세 설명, 강조할 내용과 참고 사진을 준비하세요. 광고에 넣을 가격이나 연락처가 있으면 함께 입력하세요.",
+    question: "비용은 얼마인가요?",
+    answer: "광고 이미지 1장에 5크레딧이 들어요. 플러스 요금제는 월 33,900원에 100크레딧으로 이미지 20장, 1장당 약 1,700원이에요. 4장짜리 캐러셀은 20크레딧이에요.",
   },
   {
     question: "어떤 이미지 비율로 만들 수 있나요?",
     answer: "정사각형 1:1, 세로 피드 4:5, 스토리 9:16 중 게시할 채널에 맞는 비율을 고를 수 있습니다.",
   },
   {
-    question: "서비스는 어디에서 이용할 수 있나요?",
-    answer: "이 페이지의 ‘광고 만들기’를 누르면 aiadcast 웹이 열립니다. 기업 도입과 제작 협업은 문의하기를 이용해주세요.",
+    question: "AI가 만든 티가 나거나 내 상품과 다르게 나오지 않나요?",
+    answer: "올린 실제 상품 사진을 기준으로 광고를 만들어요. 위의 사례는 모두 aiadcast로 만든 실제 결과예요. 마음에 들지 않는 부분은 정밀편집에서 바꿀 곳만 말하듯 요청해 고칠 수 있어요.",
+  },
+  {
+    question: "만든 광고를 상업적으로 써도 되나요?",
+    answer: "네. aiadcast로 만든 광고 이미지는 인스타그램, 스마트스토어 상세페이지, 블로그, 제안서 등 상업적인 용도로 사용할 수 있어요.",
+  },
+  {
+    question: "아이폰에서도 쓸 수 있나요?",
+    answer: "네. 휴대폰과 PC 웹에서 바로 이용할 수 있어요. Google Play 앱은 출시 예정이고, iOS 앱은 준비 중이에요.",
+  },
+  {
+    question: "원페이지와 캐러셀은 어떻게 다른가요?",
+    answer: "원페이지는 상품과 혜택을 한 장에 담습니다. 캐러셀은 여러 장을 넘기면서 관심을 끌고, 특징을 설명하고, 구매나 상담으로 안내할 때 적합합니다.",
   },
 ];
 function Brand() {
@@ -161,71 +176,56 @@ export default function App() {
       </header>
       <main id="main">
         <CampaignShowcase onPreview={() => previewRef.current?.showModal()} />
+        <CompareSection />
+        <HowSection />
         <Applications />
+        <PricingSection />
+        <section className="faq-section" id="faq" aria-labelledby="faq-title">
+          <div className="wrap faq-layout">
+            <div>
+              <span className="eyebrow">FAQ</span>
+              <h2 id="faq-title">{t("자주 묻는 질문")}</h2>
+            </div>
+            <div className="faq-list">
+              {faqs.map((faq, index) => (
+                <article className="faq-item" key={faq.question}>
+                  <h3>
+                    <button
+                      type="button"
+                      aria-expanded={openFaq === index}
+                      aria-controls={`faq-answer-${index}`}
+                      id={`faq-question-${index}`}
+                      onClick={() =>
+                        setOpenFaq(openFaq === index ? null : index)
+                      }
+                    >
+                      {faq.question}
+                      <Plus size={20} />
+                    </button>
+                  </h3>
+                  <div
+                    id={`faq-answer-${index}`}
+                    role="region"
+                    aria-labelledby={`faq-question-${index}`}
+                    hidden={openFaq !== index}
+                  >
+                    <p>{faq.answer}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+        <AppInstall />
         <section
-          className="technology-section section-space"
+          className="technology-section is-compact"
           id="technology"
           aria-labelledby="technology-title"
         >
           <div className="wrap">
-            <div className="section-heading">
-              <h2 id="technology-title">
-                {t("상품의 규격과 이미지.")}
-                <br />
-                <span>{t("두 정보를 연결하는 기술.")}</span>
-              </h2>
-              <p>
-                {t("상품을 표현하는 데 필요한 구체적인 정보를")}
-                <br />
-                {t("마케팅 콘텐츠 생성의 기준으로 활용합니다.")}
-              </p>
-            </div>
-            <div
-              className="technology-flow"
-              aria-label={t("상품 규격과 이미지 결합 기반 콘텐츠 생성 기술")}
-            >
-              <div className="tech-inputs">
-                <div className="tech-input">
-                  <span>01 / SPECIFICATION</span>
-                  <strong>{t("상품 규격 정보")}</strong>
-                  <p>{t("카테고리 · 크기 · 소재 · 특징")}</p>
-                </div>
-                <div className="tech-input">
-                  <span>02 / REFERENCE</span>
-                  <strong>{t("상품 이미지")}</strong>
-                  <p>{t("형태 · 디테일 · 시각적 특징")}</p>
-                </div>
-              </div>
-              <div className="tech-connector" aria-hidden="true">
-                <span />
-                <ArrowRight size={20} />
-              </div>
-              <div className="tech-engine">
-                <span className="engine-label">SELLUPLABS TECHNOLOGY</span>
-                <span className="engine-word">
-                  ai<span>adcast</span>
-                </span>
-                <div>{t("규격 정보 + 상품 이미지 결합")}</div>
-              </div>
-              <div className="tech-connector" aria-hidden="true">
-                <span />
-                <ArrowRight size={20} />
-              </div>
-              <div className="tech-result">
-                <span>OUTPUT / CONTENT</span>
-                <strong>{t("마케팅 콘텐츠")}</strong>
-                <p>
-                  {t("상품 이미지 + 설명 문구")}
-                  <br />
-                  {t("+ 기업 정보")}
-                </p>
-                <div>
-                  <span>1:1</span>
-                  <span>4:5</span>
-                  <span>9:16</span>
-                </div>
-              </div>
-            </div>
+            <h2 className="trust-heading" id="technology-title">
+              {t("특허 출원 기술로 만든 서비스예요.")}
+            </h2>
             <div className="technology-evidence">
               <article>
                 <span className="evidence-label">INTELLECTUAL PROPERTY</span>
@@ -346,43 +346,6 @@ export default function App() {
             </div>
           </div>
         </section>
-        <section className="faq-section" aria-labelledby="faq-title">
-          <div className="wrap faq-layout">
-            <div>
-              <span className="eyebrow">FAQ</span>
-              <h2 id="faq-title">{t("자주 묻는 질문")}</h2>
-            </div>
-            <div className="faq-list">
-              {faqs.map((faq, index) => (
-                <article className="faq-item" key={faq.question}>
-                  <h3>
-                    <button
-                      type="button"
-                      aria-expanded={openFaq === index}
-                      aria-controls={`faq-answer-${index}`}
-                      id={`faq-question-${index}`}
-                      onClick={() =>
-                        setOpenFaq(openFaq === index ? null : index)
-                      }
-                    >
-                      {faq.question}
-                      <Plus size={20} />
-                    </button>
-                  </h3>
-                  <div
-                    id={`faq-answer-${index}`}
-                    role="region"
-                    aria-labelledby={`faq-question-${index}`}
-                    hidden={openFaq !== index}
-                  >
-                    <p>{faq.answer}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-        <AppInstall />
         <section
           className="contact-section"
           id="contact"
