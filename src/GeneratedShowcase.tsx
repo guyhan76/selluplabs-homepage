@@ -78,7 +78,7 @@ export function GeneratedShowcase() {
       <div className="gallery-toolbar">
         <p className="gallery-total">
           <strong>{totalExamples}</strong>
-          {t(" 실제 생성 사례")} <span>{t("6개 상품 카테고리")}</span>
+          {t(" 실제 생성 사례")} <span>{t("{count}개 포장재 카테고리", { count: generatedCategories.length })}</span>
         </p>
         <div className="gallery-search">
           <Search size={17} aria-hidden="true" />

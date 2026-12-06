@@ -267,7 +267,7 @@
   "상품명 · 규격 · 상세 설명 · 기업 정보": "Product name · Specifications · Description · Company details",
   "원하는 비율로 생성": "Generate in your chosen format",
   "9:16 카드뉴스 · 2:3 포스터": "9:16 social image · 2:3 poster",
-  "6개 상품 카테고리": "6 product categories",
+  "{count}개 포장재 카테고리": "{count} packaging categories",
   "상품 검색": "Search products",
   "택배박스, 화장품, 유리 용기 검색": "Search boxes, cosmetics, glass containers",
   "검색어 지우기": "Clear search",
@@ -359,7 +359,6 @@
   "여행용 소분 공병": "Travel refill bottles",
   "미니 크림 공병": "Mini cream jar",
   "플라스틱 용기": "Plastic container",
-  "포장재 외": "Other products",
   "화장품 냉장고": "Cosmetics refrigerator",
   "게이밍 노트북": "Gaming laptop",
   "클래식 시계": "Classic watch",
@@ -401,7 +400,6 @@
   "원페이지 만들기": "Create a one-page ad",
   "추천 사례 접기": "Show fewer examples",
   "추천 사례 {count}장 모두 보기": "View all {count} featured examples",
-  "포장재·상품 아카이브": "Packaging and product archive",
   "{count}장": "{count} images",
   "캠페인을 골라 첫 장의 후킹부터 마지막 구매·상담 안내까지 넘겨보세요.": "Choose a campaign and swipe from its opening hook to the final invitation to buy or enquire.",
   "캐러셀 만들기": "Create a carousel",
@@ -455,5 +453,6 @@
   "기술 기업, 셀업랩스.": "creating marketing content with AI.",
   "셀업랩스 주식회사는 AI 마케팅 콘텐츠 생성 기술을 개발하고, 이 기술로 광고 이미지 제작 서비스 aiadcast를 운영하는 정보통신 기업입니다.": "selluplabs is an information and communications company that develops AI technology for generating marketing content and runs aiadcast, an ad image creation service built on it.",
   "상품과 서비스의 사진, 설명을 이해해 카피와 디자인이 담긴 광고 콘텐츠로 바꿉니다. 누구나 쉽게 가치를 알릴 수 있도록 생성 품질을 연구합니다.": "It reads the photos and descriptions of products and services and turns them into ads with copy and design. We keep improving output quality so anyone can show what their business is worth.",
-  "특허 출원 기술 · 연구개발전담부서 운영": "Patent-pending technology · Dedicated R&D department"
+  "특허 출원 기술 · 연구개발전담부서 운영": "Patent-pending technology · Dedicated R&D department",
+  "포장재 아카이브": "Packaging archive"
 }

@@ -383,7 +383,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
           <div className="wrap">
             <details className="archive">
               <summary>
-                {t("포장재·상품 아카이브")}{" "}
+                {t("포장재 아카이브")}{" "}
                 <span>{t("{count}장", { count: totalExamples })}</span>
                 <ChevronDown size={17} />
               </summary>

@@ -51,15 +51,15 @@ test("first screen explains the business and loads real product output without J
   expect(errors).toEqual([]);
 });
 
-test("all 71 supplied originals remain intact and all delivery previews are available", async ({
+test("all 60 supplied originals remain intact and all delivery previews are available", async ({
   request,
 }) => {
-  expect(allExamples).toHaveLength(71);
-  expect(new Set(allExamples.map((example) => example.id)).size).toBe(71);
+  expect(allExamples).toHaveLength(60);
+  expect(new Set(allExamples.map((example) => example.id)).size).toBe(60);
   const manifest = JSON.parse(
     await readFile("public/images/examples/provenance.json", "utf8"),
   );
-  expect(manifest).toHaveLength(71);
+  expect(manifest).toHaveLength(60);
   for (const example of allExamples) {
     const original = await readFile(`public${example.src}`);
     const record = manifest.find((item: { file: string }) =>
@@ -86,7 +86,7 @@ test("all 71 supplied originals remain intact and all delivery previews are avai
   }
 });
 
-test("six categories expose every result with accurate formats and working original images", async ({
+test("five categories expose every result with accurate formats and working original images", async ({
   page,
 }) => {
   await page.locator(".archive > summary").click();
@@ -161,10 +161,10 @@ test("gallery search, pagination, full expansion, and empty state work together"
     .click();
   await expect(page.getByTestId("generated-image")).toHaveCount(20);
   await gallery
-    .getByRole("button", { name: "전체 71개 펼치기", exact: true })
+    .getByRole("button", { name: "전체 60개 펼치기", exact: true })
     .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(71);
-  await expect(gallery.getByRole("status")).toHaveText("71 / 71 CASES");
+  await expect(page.getByTestId("generated-image")).toHaveCount(60);
+  await expect(gallery.getByRole("status")).toHaveText("60 / 60 CASES");
   await gallery
     .getByRole("button", { name: "대표 사례만 보기", exact: true })
     .click();
@@ -172,10 +172,10 @@ test("gallery search, pagination, full expansion, and empty state work together"
   await gallery
     .getByRole("button", { name: "2:3 포스터", exact: true })
     .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(7);
+  await expect(page.getByTestId("generated-image")).toHaveCount(6);
   await gallery.getByRole("button", { name: "전체 비율", exact: true }).click();
   await gallery.getByRole("searchbox", { name: "상품 검색" }).fill("화장품");
-  await expect(page.getByTestId("generated-image")).toHaveCount(3);
+  await expect(page.getByTestId("generated-image")).toHaveCount(1);
   await gallery.getByRole("searchbox", { name: "상품 검색" }).fill("유리 용기");
   await expect(page.getByTestId("generated-image")).toHaveCount(4);
   await gallery
@@ -546,9 +546,9 @@ test("English gallery, use cases, FAQ and app introduction are translated and fu
   await page.goto("/?lang=en");
   await page.locator(".archive > summary").click();
   await page
-    .getByRole("button", { name: "Show all 71 examples", exact: true })
+    .getByRole("button", { name: "Show all 60 examples", exact: true })
     .click();
-  await expect(page.locator(".gallery-card")).toHaveCount(71);
+  await expect(page.locator(".gallery-card")).toHaveCount(60);
   expect(await page.locator(".gallery-grid").innerText()).not.toMatch(
     /[가-힣]/,
   );
