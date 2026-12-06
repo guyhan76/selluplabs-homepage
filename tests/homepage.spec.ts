@@ -17,12 +17,20 @@ test("first screen explains the business and loads real product output without J
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "AI로 광고 이미지를 만드세요.",
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "사진을 광고로 바꾸세요.",
   );
   await expect(page.locator(".campaign-description")).toContainText(
-    "원페이지나 캐러셀",
+    "광고부터 여러 장의 캐러셀까지 만듭니다",
   );
+  // The heading stays on one line on every tested screen.
+  const heading = await page
+    .getByRole("heading", { level: 1 })
+    .evaluate((element) => {
+      const style = getComputedStyle(element);
+      return element.getBoundingClientRect().height / parseFloat(style.lineHeight);
+    });
+  expect(heading).toBeLessThan(1.5);
   await expect(page.locator(".campaign-description")).toBeInViewport();
   await expect(
     page.getByRole("link", { name: "광고 만들기", exact: true }),
@@ -30,8 +38,9 @@ test("first screen explains the business and loads real product output without J
   await expect(page.locator("footer")).toContainText("셀업랩스 주식회사");
   await expect(page.locator("#technology")).toContainText("특허 1건 출원");
   await expect(page.locator("#technology")).toContainText("10-2026-0158120");
-  const photo = page.locator(".hero-photo img");
-  await expect(photo).toHaveCount(1);
+  await expect(page.locator(".hero-ad img")).toHaveCount(3);
+  const photo = page.locator(".hero-ads .is-lead img");
+  await expect(photo).toBeInViewport();
   await expect
     .poll(() =>
       photo.evaluate(
@@ -42,15 +51,15 @@ test("first screen explains the business and loads real product output without J
   expect(errors).toEqual([]);
 });
 
-test("all 71 supplied originals remain intact and all delivery previews are available", async ({
+test("all 60 supplied originals remain intact and all delivery previews are available", async ({
   request,
 }) => {
-  expect(allExamples).toHaveLength(71);
-  expect(new Set(allExamples.map((example) => example.id)).size).toBe(71);
+  expect(allExamples).toHaveLength(60);
+  expect(new Set(allExamples.map((example) => example.id)).size).toBe(60);
   const manifest = JSON.parse(
     await readFile("public/images/examples/provenance.json", "utf8"),
   );
-  expect(manifest).toHaveLength(71);
+  expect(manifest).toHaveLength(60);
   for (const example of allExamples) {
     const original = await readFile(`public${example.src}`);
     const record = manifest.find((item: { file: string }) =>
@@ -77,10 +86,10 @@ test("all 71 supplied originals remain intact and all delivery previews are avai
   }
 });
 
-test("six categories expose every result with accurate formats and working original images", async ({
+test("five categories expose every result with accurate formats and working original images", async ({
   page,
 }) => {
-  await page.locator(".archive > summary").click();
+  await page.getByRole("button", { name: "60장 모두 보기" }).click();
   const gallery = page.locator(".generated-showcase");
   for (const category of generatedCategories) {
     const button = gallery.getByRole("button", {
@@ -144,7 +153,7 @@ test("six categories expose every result with accurate formats and working origi
 test("gallery search, pagination, full expansion, and empty state work together", async ({
   page,
 }) => {
-  await page.locator(".archive > summary").click();
+  await page.getByRole("button", { name: "60장 모두 보기" }).click();
   const gallery = page.locator(".generated-showcase");
   await expect(page.getByTestId("generated-image")).toHaveCount(8);
   await gallery
@@ -152,10 +161,10 @@ test("gallery search, pagination, full expansion, and empty state work together"
     .click();
   await expect(page.getByTestId("generated-image")).toHaveCount(20);
   await gallery
-    .getByRole("button", { name: "전체 71개 펼치기", exact: true })
+    .getByRole("button", { name: "전체 60개 펼치기", exact: true })
     .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(71);
-  await expect(gallery.getByRole("status")).toHaveText("71 / 71 CASES");
+  await expect(page.getByTestId("generated-image")).toHaveCount(60);
+  await expect(gallery.getByRole("status")).toHaveText("60 / 60 CASES");
   await gallery
     .getByRole("button", { name: "대표 사례만 보기", exact: true })
     .click();
@@ -163,10 +172,10 @@ test("gallery search, pagination, full expansion, and empty state work together"
   await gallery
     .getByRole("button", { name: "2:3 포스터", exact: true })
     .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(7);
+  await expect(page.getByTestId("generated-image")).toHaveCount(6);
   await gallery.getByRole("button", { name: "전체 비율", exact: true }).click();
   await gallery.getByRole("searchbox", { name: "상품 검색" }).fill("화장품");
-  await expect(page.getByTestId("generated-image")).toHaveCount(3);
+  await expect(page.getByTestId("generated-image")).toHaveCount(1);
   await gallery.getByRole("searchbox", { name: "상품 검색" }).fill("유리 용기");
   await expect(page.getByTestId("generated-image")).toHaveCount(4);
   await gallery
@@ -186,7 +195,7 @@ test("gallery search, pagination, full expansion, and empty state work together"
 test("lightbox navigates all filtered results beyond the first page and restores focus", async ({
   page,
 }) => {
-  await page.locator(".archive > summary").click();
+  await page.getByRole("button", { name: "60장 모두 보기" }).click();
   const gallery = page.locator(".generated-showcase");
   await gallery.getByRole("button", { name: "쇼핑백", exact: true }).click();
   const trigger = gallery.getByRole("button", {
@@ -480,7 +489,9 @@ test("company contact information is accurate and actionable in both languages",
   await expect(page.locator("#about")).toContainText(address);
   await expect(page.locator("#contact address")).toHaveText(address);
   await expect(page.locator("footer")).toContainText(address);
-  await expect(page.locator(".experience strong")).toHaveText("26+");
+  await expect(page.locator(".experience strong")).toHaveText("AI");
+  await expect(page.locator("#about")).not.toContainText("26");
+  await expect(page.locator("#about")).not.toContainText("포장 산업");
   await expect(page.locator("#about a[href='tel:+821056356211']")).toHaveText(
     "+82 10-5635-6211",
   );
@@ -493,8 +504,9 @@ test("company contact information is accurate and actionable in both languages",
     "B2001-30, 176 Yanghwa-ro, Mapo-gu, Seoul, Republic of Korea",
   );
   await expect(page.locator("#about")).toContainText(
-    "Over 26 years of packaging industry experience",
+    "Patent-pending technology · Dedicated R&D department",
   );
+  await expect(page.locator("#about")).not.toContainText("packaging");
   await expect(page.locator("#contact address")).toContainText("B2001-30");
   await expect(page.locator("footer")).toContainText("176 Yanghwa-ro");
   await expect(page.locator("#contact a[href='tel:+821056356211']")).toHaveText(
@@ -532,11 +544,11 @@ test("English gallery, use cases, FAQ and app introduction are translated and fu
   page,
 }) => {
   await page.goto("/?lang=en");
-  await page.locator(".archive > summary").click();
+  await page.getByRole("button", { name: "See all 60" }).click();
   await page
-    .getByRole("button", { name: "Show all 71 examples", exact: true })
+    .getByRole("button", { name: "Show all 60 examples", exact: true })
     .click();
-  await expect(page.locator(".gallery-card")).toHaveCount(71);
+  await expect(page.locator(".gallery-card")).toHaveCount(60);
   expect(await page.locator(".gallery-grid").innerText()).not.toMatch(
     /[가-힣]/,
   );
@@ -656,12 +668,35 @@ test("English layout and language controls fit phones, tablets and desktop scree
   }
 });
 
-test("visitors can inspect a single ad and page through each complete carousel in order", async ({
+test("visitors can inspect every one-page ad in order and page through each complete carousel", async ({
   page,
 }) => {
-  await expect(page.locator(".single-grid li")).toHaveCount(4);
+  const singles = JSON.parse(
+    await readFile("src/onePageCampaigns.json", "utf8"),
+  ) as { id: string }[];
+  const rail = page.locator(".single-rail");
+  await expect(rail.locator("li")).toHaveCount(30);
+  const order = await rail
+    .locator("img")
+    .evaluateAll((images) =>
+      images.map((image) =>
+        (image as HTMLImageElement).src.replace(/^.*\/single\/|-sm\.webp$/g, ""),
+      ),
+    );
+  expect(order).toEqual(singles.map((single) => single.id));
+  await expect(page.locator(".single-rail + .rail-controls .rail-count")).toHaveText(
+    "1 / 30",
+  );
+  await page.getByRole("button", { name: "다음 원페이지 광고" }).click();
+  await expect(page.locator(".single-rail + .rail-controls .rail-count")).toHaveText(
+    "2 / 30",
+  );
+  await expect
+    .poll(() => rail.evaluate((list) => list.scrollLeft))
+    .toBeGreaterThan(0);
+
   await page
-    .getByRole("button", { name: "추천 사례 30장 모두 보기", exact: true })
+    .getByRole("button", { name: "30장 한눈에 보기", exact: true })
     .click();
   await expect(page.locator(".single-grid li")).toHaveCount(30);
   const viewer = page.locator(".campaign-viewer");
@@ -669,23 +704,60 @@ test("visitors can inspect a single ad and page through each complete carousel i
   await expect(viewer).toBeVisible();
   await expect(viewer.locator(".viewer-picture img")).toHaveAttribute(
     "src",
-    /\/single\//,
+    `/images/campaigns/single/${singles[29].id}.webp`,
   );
-  await expect(viewer.getByRole("button", { name: "다음 카드" })).toHaveCount(
-    0,
+  await expect(viewer.getByText("30 / 30", { exact: true })).toBeVisible();
+  await expect(viewer.getByRole("button", { name: "다음 광고" })).toBeDisabled();
+  await page.keyboard.press("ArrowLeft");
+  await expect(viewer.getByText("29 / 30", { exact: true })).toBeVisible();
+  await expect(viewer.locator(".viewer-picture img")).toHaveAttribute(
+    "src",
+    `/images/campaigns/single/${singles[28].id}.webp`,
   );
   await page.keyboard.press("Escape");
   await expect(page.locator(".single-grid button").last()).toBeFocused();
-  await page.getByRole("button", { name: "추천 사례 접기" }).click();
-  const covers = page.locator(".series-grid button");
-  await expect(covers).toHaveCount(10);
+  await page.getByRole("button", { name: "넘겨보기로 돌아가기" }).click();
+  await expect(page.locator(".single-grid")).toHaveCount(0);
+
+  const campaigns = page.locator(".campaign-picker button");
+  const series = JSON.parse(
+    await readFile("src/campaigns.json", "utf8"),
+  ) as { cards: number }[];
+  await expect(campaigns).toHaveCount(12);
+  expect(series).toHaveLength(12);
+  const cards = page.locator(".series-rail");
   let total = 0;
-  for (const cover of await covers.all()) {
+  for (const campaign of await campaigns.all()) {
     const count = parseInt(
-      (await cover.locator(".card-total").innerText()).trim(),
+      (await campaign.locator(".card-total").innerText()).trim(),
       10,
     );
-    await cover.click();
+    await campaign.click();
+    await expect(campaign).toHaveAttribute("aria-pressed", "true");
+    await expect(cards.locator("li")).toHaveCount(count);
+    const sources = await cards
+      .locator("img")
+      .evaluateAll((images) =>
+        images.map((image) =>
+          (image as HTMLImageElement).src.replace(/^.*\//, ""),
+        ),
+      );
+    expect(sources).toEqual(
+      Array.from({ length: count }, (_, index) => `${index + 1}.webp`),
+    );
+    await expect(page.locator(".series-rail + .rail-controls .rail-count")).toHaveText(
+      `1 / ${count}`,
+    );
+    for (const image of await cards.locator("img").all()) {
+      const ratio = await image.evaluate(async (img: HTMLImageElement) => {
+        img.loading = "eager";
+        await img.decode();
+        return img.naturalWidth / img.naturalHeight;
+      });
+      expect(Math.abs(ratio - 0.8)).toBeLessThan(0.01);
+    }
+    const first = cards.locator("button").first();
+    await first.click();
     await expect(
       viewer.getByRole("button", { name: "이전 카드" }),
     ).toBeDisabled();
@@ -717,25 +789,169 @@ test("visitors can inspect a single ad and page through each complete carousel i
       viewer.getByText(`${count - 1} / ${count}`, { exact: true }),
     ).toBeVisible();
     await viewer.getByRole("button", { name: "사례 닫기" }).click();
-    await expect(cover).toBeFocused();
+    await expect(first).toBeFocused();
   }
-  expect(total).toBe(46);
+  expect(total).toBe(58);
+  expect(total).toBe(series.reduce((sum, item) => sum + item.cards, 0));
 });
 
-test("the hero opens its complete carousel and links distinguish formats", async ({
+test("the carousel rail moves with arrows, keys and swipes", async ({
+  page,
+  isMobile,
+}) => {
+  const rail = page.locator(".series-rail");
+  const count = page.locator(".series-rail + .rail-controls .rail-count");
+  await page
+    .locator(".campaign-picker button")
+    .filter({ hasText: "성형외과" })
+    .click();
+  await expect(count).toHaveText("1 / 8");
+  if (isMobile) {
+    // A touch swipe scrolls the snap rail; the counter follows the scroll.
+    const box = (await rail.boundingBox())!;
+    const client = await page.context().newCDPSession(page);
+    const y = box.y + Math.min(200, box.height / 2);
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: box.x + box.width - 30, y }],
+    });
+    for (let step = 1; step <= 8; step++)
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: box.x + box.width - 30 - step * 30, y }],
+      });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect(count).toHaveText("2 / 8");
+  } else {
+    await page.getByRole("button", { name: "캐러셀 다음 장" }).click();
+    await expect(count).toHaveText("2 / 8");
+    await rail.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(count).toHaveText("3 / 8");
+    await page.keyboard.press("ArrowLeft");
+    await expect(count).toHaveText("2 / 8");
+  }
+  // Wide screens show the last cards together, so the end may come sooner.
+  const next = page.getByRole("button", { name: "캐러셀 다음 장" });
+  for (let card = 2; card < 8; card++) {
+    if ((await next.getAttribute("aria-disabled")) === "true") break;
+    await next.click();
+  }
+  await expect(count).toHaveText("8 / 8");
+  await expect(rail.locator("li").last()).toContainText("마지막 장 · 행동 유도");
+  await expect(rail.locator("li").last()).toBeInViewport({ ratio: 0.9 });
+  await expect(
+    page.getByRole("button", { name: "캐러셀 다음 장" }),
+  ).toBeDisabled();
+  await page.locator(".campaign-picker button").first().click();
+  await expect(count).toHaveText("1 / 4");
+});
+
+test("the hero opens real finished ads and links distinguish formats", async ({
   page,
 }) => {
+  const order = await page
+    .locator(".hero-ad img")
+    .evaluateAll((images) =>
+      images.map((image) =>
+        (image as HTMLImageElement).src.replace(/^.*\/|(-sm)?\.webp$/g, ""),
+      ),
+    );
+  expect(order).toEqual(["smart-tv", "running-shoe", "down-coat"]);
   await page
-    .getByRole("button", { name: "러닝화 캐러셀 · 전체 5장 보기" })
+    .getByRole("button", { name: "러닝화 원페이지 광고 크게 보기" })
     .click();
+  await expect(page.getByRole("dialog", { name: "러닝화" })).toBeVisible();
   await expect(
-    page.getByRole("dialog", { name: "나이키 보메로 18 GORE-TEX" }),
-  ).toBeVisible();
+    page.getByRole("dialog").locator(".viewer-picture img"),
+  ).toHaveAttribute("src", "/images/campaigns/single/running-shoe.webp");
   await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("link", { name: "광고 만들기", exact: true }),
+  ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/");
   await expect(
     page.getByRole("link", { name: "원페이지 만들기", exact: true }),
   ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#create");
   await expect(
     page.getByRole("link", { name: "캐러셀 만들기", exact: true }),
   ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#carousel");
+});
+
+test("packaging ads have their own section with featured picks and the full archive", async ({
+  page,
+}) => {
+  await page.locator(".format-links").getByRole("link", { name: /포장재 사례/ }).click();
+  await expect(page).toHaveURL(/#packaging$/);
+  const section = page.locator("#packaging");
+  await expect(page.locator("#packaging-title")).toBeInViewport();
+  await expect(section.locator(".packaging-rail > li")).toHaveCount(10);
+  const picks = await section
+    .locator(".packaging-rail .rail-foot small")
+    .allInnerTexts();
+  expect(new Set(picks.slice(0, 5)).size).toBe(5);
+  await section
+    .getByRole("button", { name: "크라프트 택배박스 이미지 크게 보기" })
+    .click();
+  const viewer = page.getByRole("dialog", { name: "크라프트 택배박스" });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByText("1 / 10")).toBeVisible();
+  await viewer.getByRole("button", { name: "다음 광고" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "브랜드 쇼핑백" }).getByText("2 / 10"),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await section.getByRole("button", { name: "다음 포장재 광고" }).click();
+  await expect(section.locator(".rail-count")).toHaveText("2 / 10");
+  await section.getByRole("button", { name: "60장 모두 보기" }).click();
+  await expect(section.locator(".generated-showcase")).toBeVisible();
+  await expect(section.locator(".gallery-total")).toContainText(
+    "5개 포장재 카테고리",
+  );
+  await section.getByRole("button", { name: "넘겨보기로 돌아가기" }).click();
+  await expect(section.locator(".packaging-rail > li")).toHaveCount(10);
+  await expect(
+    page.getByRole("link", { name: "포장재 광고 만들기", exact: true }),
+  ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#create");
+});
+
+test("direct links open each format and English replaces the new copy", async ({
+  page,
+}) => {
+  for (const id of ["onepage", "carousel", "packaging"]) {
+    await page.goto(`/#${id}`);
+    await expect(page.locator(`#${id}-title`)).toBeInViewport();
+  }
+  await page.goto("/?lang=en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Turn your photos into ads.",
+  );
+  await expect(page.locator("#onepage-title")).toHaveText(
+    "Everything in one image.",
+  );
+  await expect(page.locator("#carousel-title")).toHaveText(
+    "Every swipe makes the case.",
+  );
+  await expect(page.locator("#packaging-title")).toHaveText(
+    "From boxes to bottles.",
+  );
+  await expect(
+    page.getByRole("link", { name: "Create an ad", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "한국어" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "사진을 광고로 바꾸세요.",
+  );
+  const hangul = /[가-힣]/;
+  await page.getByRole("button", { name: "English" }).click();
+  for (const selector of [
+    ".campaign-intro",
+    ".format-head",
+    ".rail-controls",
+    ".hero-caption",
+  ])
+    for (const text of await page.locator(selector).allInnerTexts())
+      expect(text, selector).not.toMatch(hangul);
 });

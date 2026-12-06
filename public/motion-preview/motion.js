@@ -10,8 +10,8 @@
   const toggle = document.querySelector('#motion-toggle');
   const slides = [
     { src: '/images/examples/previews/box-6-20261008.webp', alt: '리본 선물박스 광고 예시', category: 'PACKAGING & GIFT', title: '포장하는 순간,\n선물이 됩니다.', description: '재질과 디테일이 드러나는\n선물 패키지 광고 예시.', wash: '#b7976438' },
-    { src: '/images/examples/previews/other-12.webp', alt: '스네일 크림 광고 예시', category: 'BEAUTY & DAILY RITUAL', title: '매일 만나는 제품에,\n새로운 시선을.', description: '제품의 특징과 사용 경험을 전하는\n뷰티 광고 예시.', wash: '#a8bcb540' },
-    { src: '/images/examples/previews/other-3.webp', alt: '데스크톱 컴퓨터 광고 예시', category: 'TECH & LIFESTYLE', title: '기술의 차이를,\n한눈에 보이게.', description: '제품 구조와 핵심 정보를 함께 담은\n테크 광고 예시.', wash: '#7999b138' },
+    { src: '/motion-preview/images/snail-cream.webp', alt: '스네일 크림 광고 예시', category: 'BEAUTY & DAILY RITUAL', title: '매일 만나는 제품에,\n새로운 시선을.', description: '제품의 특징과 사용 경험을 전하는\n뷰티 광고 예시.', wash: '#a8bcb540' },
+    { src: '/motion-preview/images/desktop-pc.webp', alt: '데스크톱 컴퓨터 광고 예시', category: 'TECH & LIFESTYLE', title: '기술의 차이를,\n한눈에 보이게.', description: '제품 구조와 핵심 정보를 함께 담은\n테크 광고 예시.', wash: '#7999b138' },
   ];
   let current = 0, paused = reduced.matches, reelVisible = false, hovering = false, focused = false, timer = null, pointerFrame = 0;
   function schedule() {

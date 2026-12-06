@@ -1,18 +1,22 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Layers,
+  LayoutGrid,
   Maximize2,
   X,
 } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
 import { GeneratedShowcase } from "./GeneratedShowcase";
-import { totalExamples } from "./generatedExamples";
+import {
+  allExamples,
+  generatedCategories,
+  totalExamples,
+} from "./generatedExamples";
 import series from "./campaigns.json";
 import singles from "./onePageCampaigns.json";
 
@@ -22,70 +26,230 @@ const cardPath = (id: string, card: number | "cover") =>
 const singlePath = (id: string, preview = false) =>
   `${assetRoot}/single/${id}${preview ? "-sm" : ""}.webp`;
 
-type Example = (typeof series)[number] | (typeof singles)[number];
-type Selection = { example: Example; card: number };
-const runningCampaign = series.find((campaign) => campaign.id === "running");
+/* Finished one-page ads that lead the first screen, left to right; the
+   middle one leads in front. */
+const heroIds = ["smart-tv", "running-shoe", "down-coat"] as const;
+/* Packaging ads shown up front: the first two of each category,
+   interleaved so every kind of packaging appears in the first five. */
+const packagingPicks = allExamples.slice(0, generatedCategories.length * 2);
+
+const heroAds = heroIds
+  .map((id) => singles.findIndex((example) => example.id === id))
+  .filter((index) => index >= 0);
+
+type Selection =
+  | { kind: "single"; index: number }
+  | { kind: "series"; index: number; card: number }
+  | { kind: "packaging"; index: number };
+
+/* A horizontally scrolling, snap-aligned list. The index follows the
+   scroll position once scrolling settles, so touch swipes, trackpads,
+   buttons and keys agree without fighting an animation in progress. */
+function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
+  const [index, setIndex] = useState(0);
+  const target = useRef(0);
+  const settle = useRef<number | undefined>(undefined);
+  const step = useCallback(() => {
+    const list = rail.current;
+    const first = list?.children[0] as HTMLElement | undefined;
+    const second = list?.children[1] as HTMLElement | undefined;
+    if (!first) return 1;
+    return second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
+  }, [rail]);
+  const measure = useCallback(() => {
+    const list = rail.current;
+    if (!list || count < 1) return;
+    const end = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
+    const next = end
+      ? count - 1
+      : Math.max(0, Math.min(count - 1, Math.round(list.scrollLeft / step())));
+    target.current = next;
+    setIndex(next);
+  }, [rail, count, step]);
+  const onScroll = useCallback(() => {
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(measure, 90);
+  }, [measure]);
+  useEffect(() => () => window.clearTimeout(settle.current), []);
+  const reset = useCallback(() => {
+    window.clearTimeout(settle.current);
+    rail.current?.scrollTo({ left: 0 });
+    target.current = 0;
+    setIndex(0);
+  }, [rail]);
+  const go = useCallback(
+    (next: number) => {
+      const list = rail.current;
+      if (!list) return;
+      next = Math.max(0, Math.min(count - 1, next));
+      target.current = next;
+      setIndex(next);
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      list.scrollTo({
+        left: next * step(),
+        behavior: reduce ? "auto" : "smooth",
+      });
+    },
+    [rail, count, step],
+  );
+  const move = (direction: number) => go(target.current + direction);
+  const onKeyDown = (event: ReactKeyboardEvent) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    move(event.key === "ArrowRight" ? 1 : -1);
+  };
+  return { index, reset, move, onScroll, onKeyDown };
+}
 
 export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   const { t, language } = useI18n();
   const lang = language === "ko" ? 0 : 1;
-  const [singleLimit, setSingleLimit] = useState(4);
   const [selection, setSelection] = useState<Selection | null>(null);
+  const [singleView, setSingleView] = useState<"rail" | "grid">("rail");
+  const [activeSeries, setActiveSeries] = useState(0);
+  const [packagingView, setPackagingView] = useState<"rail" | "all">("rail");
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const open = (example: Example) => {
-    setSelection({ example, card: 1 });
-    dialog.current?.showModal();
+  const singleRail = useRef<HTMLUListElement>(null);
+  const seriesRail = useRef<HTMLUListElement>(null);
+  const packagingRail = useRef<HTMLUListElement>(null);
+  const packagingNav = useRail(packagingRail, packagingPicks.length);
+  const singleNav = useRail(singleRail, singles.length);
+  const campaign = series[activeSeries];
+  const seriesNav = useRail(seriesRail, campaign.cards);
+
+  // Each campaign starts again from its first card.
+  const resetSeries = seriesNav.reset;
+  useEffect(resetSeries, [activeSeries, resetSeries]);
+  // Direct links to #onepage, #carousel or #packaging land on the section once the
+  // client-rendered gallery exists.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id === "onepage" || id === "carousel" || id === "packaging")
+      document.getElementById(id)?.scrollIntoView();
+  }, []);
+
+  const open = (next: Selection) => {
+    setSelection(next);
+    if (!dialog.current?.open) dialog.current?.showModal();
   };
   const turn = (step: number) =>
     setSelection((current) => {
-      if (!current || !("cards" in current.example)) return current;
+      if (!current) return current;
+      if (current.kind !== "series") {
+        const last =
+          (current.kind === "single" ? singles : packagingPicks).length - 1;
+        return {
+          ...current,
+          index: Math.max(0, Math.min(last, current.index + step)),
+        };
+      }
+      const total = series[current.index].cards;
       return {
         ...current,
-        card: Math.max(1, Math.min(current.example.cards, current.card + step)),
+        card: Math.max(1, Math.min(total, current.card + step)),
       };
     });
-  const cards =
-    selection && "cards" in selection.example ? selection.example.cards : 1;
+  const viewing =
+    selection &&
+    (selection.kind === "single"
+      ? {
+          title: singles[selection.index].title[lang],
+          src: singlePath(singles[selection.index].id),
+          position: selection.index + 1,
+          total: singles.length,
+          alt: t("{title} 원페이지 광고", {
+            title: singles[selection.index].title[lang],
+          }),
+          label: t("원페이지 광고 이미지"),
+          previous: t("이전 광고"),
+          next: t("다음 광고"),
+        }
+      : selection.kind === "packaging"
+        ? {
+            title: t(packagingPicks[selection.index].title),
+            src: packagingPicks[selection.index].src,
+            position: selection.index + 1,
+            total: packagingPicks.length,
+            alt: t(packagingPicks[selection.index].alt),
+            label: t("포장재 광고 이미지"),
+            previous: t("이전 광고"),
+            next: t("다음 광고"),
+          }
+        : {
+          title: series[selection.index].title[lang],
+          src: cardPath(series[selection.index].id, selection.card),
+          position: selection.card,
+          total: series[selection.index].cards,
+          alt: t("{title} 광고 {card}번째 이미지", {
+            title: series[selection.index].title[lang],
+            card: selection.card,
+          }),
+          label: t("캐러셀 광고 이미지"),
+          previous: t("이전 카드"),
+          next: t("다음 카드"),
+        });
+  const stage = (card: number, total: number) =>
+    card === 1
+      ? t("첫 장 · 시선 끌기")
+      : card === total
+        ? t("마지막 장 · 행동 유도")
+        : t("본문 · 특징 설명");
+
   return (
     <>
       <section id="home" className="campaign-hero" aria-labelledby="hero-title">
         <div className="wrap campaign-intro">
           <p className="product-signature" lang="en">
-            aiadcast
+            <span>ai</span>adcast
           </p>
-          <h1 id="hero-title">{t("AI로 광고 이미지를 만드세요.")}</h1>
+          <h1 id="hero-title">{t("사진을 광고로 바꾸세요.")}</h1>
           <p className="campaign-description">
-            {t("사진과 설명을 넣고, 원페이지나 캐러셀을 선택하세요.")}
+            {t(
+              "상품이나 서비스 사진과 설명을 넣으면 AI가 한 장짜리 광고부터 여러 장의 캐러셀까지 만듭니다.",
+            )}
           </p>
           <a className="studio-button" href={company.studioUrl}>
             {t("광고 만들기")}
           </a>
         </div>
-        {runningCampaign && (
-          <button
-            type="button"
-            className="hero-example"
-            aria-haspopup="dialog"
-            onClick={() => open(runningCampaign)}
-          >
-            <span className="hero-photo">
-              <img
-                src={cardPath(runningCampaign.id, 4)}
-                alt=""
-                width="1080"
-                height="1350"
-                fetchPriority="high"
-              />
-            </span>
-            <span className="hero-caption">
-              {t("러닝화 캐러셀 · 전체 {count}장 보기", {
-                count: runningCampaign.cards,
-              })}
-              <ChevronRight size={15} aria-hidden="true" />
-            </span>
-          </button>
-        )}
+        <figure className="hero-stage">
+          <ul className="hero-ads">
+            {heroAds.map((index, position) => {
+              const example = singles[index];
+              return (
+                <li
+                  key={example.id}
+                  className={position === 1 ? "is-lead" : undefined}
+                >
+                  <button
+                    type="button"
+                    className="hero-ad"
+                    aria-haspopup="dialog"
+                    aria-label={t("{title} 원페이지 광고 크게 보기", {
+                      title: example.title[lang],
+                    })}
+                    onClick={() => open({ kind: "single", index })}
+                  >
+                    <img
+                      src={singlePath(example.id, position !== 1)}
+                      alt=""
+                      width={position === 1 ? 1080 : 300}
+                      height={position === 1 ? 1920 : 533}
+                      fetchPriority={position === 1 ? "high" : "auto"}
+                      decoding="async"
+                    />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <figcaption className="hero-caption">
+            {t("aiadcast로 만든 실제 광고입니다. 눌러서 크게 보세요.")}
+          </figcaption>
+        </figure>
       </section>
       <div id="cases">
         <nav
@@ -101,135 +265,392 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             {t("캐러셀 사례")}{" "}
             <span>{t("{count}세트", { count: series.length })}</span>
           </a>
+          <a href="#packaging">
+            {t("포장재 사례")}{" "}
+            <span>{t("{count}장", { count: totalExamples })}</span>
+          </a>
         </nav>
+
         <section
-          className="campaign-section wrap"
+          className="format-section"
           id="onepage"
           aria-labelledby="onepage-title"
         >
-          <div className="campaign-heading">
-            <div>
-              <h2 id="onepage-title">{t("원페이지 광고 이미지")}</h2>
-              <p>{t("상품의 특징, 가격, 구매 안내를 한 장에서 확인하세요.")}</p>
-            </div>
+          <header className="wrap format-head">
+            <p className="format-eyebrow">{t("원페이지 광고")}</p>
+            <h2 id="onepage-title">{t("한 장에 다 담습니다.")}</h2>
+            <p>
+              {t(
+                "제품, 핵심 문구, 가격과 구매 안내를 한 장에 배치합니다. 실제 사례 {count}장을 넘겨보고 눌러서 크게 확인하세요.",
+                { count: singles.length },
+              )}
+            </p>
             <a className="plain-action" href={company.studioUrl + "#create"}>
               {t("원페이지 만들기")} <ArrowUpRight size={17} />
             </a>
-          </div>
-          <ul className="single-grid">
-            {singles.slice(0, singleLimit).map((example) => (
-              <li key={example.id}>
-                <button
-                  className="campaign-tile"
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={() => open(example)}
-                >
-                  <span className="single-mat">
-                    <img
-                      src={singlePath(example.id, true)}
-                      loading="lazy"
-                      decoding="async"
-                      alt=""
-                    />
-                    <span className="zoom-mark">
-                      <Maximize2 size={15} />
-                    </span>
-                  </span>
-                  <span className="tile-foot">
-                    <strong>{example.title[lang]}</strong>
-                    <small>
-                      {example.kind === "product" ? t("상품") : t("서비스")}
-                    </small>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="collection-actions">
+          </header>
+
+          {singleView === "rail" ? (
+            <>
+              <ul
+                ref={singleRail}
+                className="rail single-rail"
+                tabIndex={0}
+                aria-label={t("원페이지 광고 {count}장", {
+                  count: singles.length,
+                })}
+                onScroll={singleNav.onScroll}
+                onKeyDown={singleNav.onKeyDown}
+              >
+                {singles.map((example, index) => (
+                  <li key={example.id}>
+                    <button
+                      type="button"
+                      className="rail-card"
+                      aria-haspopup="dialog"
+                      onClick={() => open({ kind: "single", index })}
+                    >
+                      <span className="single-frame">
+                        <img
+                          src={singlePath(example.id, true)}
+                          alt=""
+                          width="300"
+                          height="533"
+                          loading={index < 5 ? "eager" : "lazy"}
+                          decoding="async"
+                        />
+                        <span className="zoom-mark" aria-hidden="true">
+                          <Maximize2 size={15} />
+                        </span>
+                      </span>
+                      <span className="rail-foot">
+                        <strong>{example.title[lang]}</strong>
+                        <small>
+                          {example.kind === "product"
+                            ? t("상품")
+                            : t("서비스")}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="wrap rail-controls">
+                <span className="rail-count" aria-live="polite">
+                  {singleNav.index + 1} / {singles.length}
+                </span>
+                <div className="rail-buttons">
+                  <button
+                    type="button"
+                    aria-label={t("이전 원페이지 광고")}
+                    aria-disabled={singleNav.index === 0}
+                    onClick={() => singleNav.move(-1)}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("다음 원페이지 광고")}
+                    aria-disabled={singleNav.index === singles.length - 1}
+                    onClick={() => singleNav.move(1)}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="wrap">
+              <ul className="single-grid">
+                {singles.map((example, index) => (
+                  <li key={example.id}>
+                    <button
+                      type="button"
+                      className="rail-card"
+                      aria-haspopup="dialog"
+                      onClick={() => open({ kind: "single", index })}
+                    >
+                      <span className="single-frame">
+                        <img
+                          src={singlePath(example.id, true)}
+                          alt=""
+                          width="300"
+                          height="533"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
+                      <span className="rail-foot">
+                        <strong>{example.title[lang]}</strong>
+                        <small>
+                          {example.kind === "product"
+                            ? t("상품")
+                            : t("서비스")}
+                        </small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="wrap collection-actions">
             <button
               type="button"
               className="collection-pill"
-              aria-expanded={singleLimit === singles.length}
+              aria-pressed={singleView === "grid"}
               onClick={() =>
-                setSingleLimit(
-                  singleLimit === singles.length ? 4 : singles.length,
-                )
+                setSingleView(singleView === "grid" ? "rail" : "grid")
               }
             >
-              {singleLimit === singles.length
-                ? t("추천 사례 접기")
-                : t("추천 사례 {count}장 모두 보기", { count: singles.length })}
-              <ChevronDown size={16} />
+              <LayoutGrid size={16} aria-hidden="true" />
+              {singleView === "grid"
+                ? t("넘겨보기로 돌아가기")
+                : t("{count}장 한눈에 보기", { count: singles.length })}
             </button>
           </div>
-          <details className="archive">
-            <summary>
-              {t("포장재·상품 아카이브")}{" "}
-              <span>{t("{count}장", { count: totalExamples })}</span>
-              <ChevronDown size={17} />
-            </summary>
-            <GeneratedShowcase />
-          </details>
         </section>
+
         <section
-          className="series-section"
+          className="format-section series-section"
           id="carousel"
           aria-labelledby="carousel-title"
         >
-          <div className="wrap campaign-section">
-            <div className="campaign-heading">
-              <div>
-                <h2 id="carousel-title">{t("캐러셀 광고 이미지")}</h2>
-                <p>
-                  {t(
-                    "캠페인을 골라 첫 장의 후킹부터 마지막 구매·상담 안내까지 넘겨보세요.",
-                  )}
-                </p>
-              </div>
-              <a
-                className="plain-action"
-                href={company.studioUrl + "#carousel"}
-              >
-                {t("캐러셀 만들기")} <ArrowUpRight size={17} />
-              </a>
-            </div>
-            <ul className="series-grid">
-              {series.map((example) => (
+          <header className="wrap format-head">
+            <p className="format-eyebrow">{t("캐러셀 광고")}</p>
+            <h2 id="carousel-title">{t("넘길수록 설득합니다.")}</h2>
+            <p>
+              {t(
+                "첫 장에서 시선을 끌고, 마지막 장에서 구매나 상담으로 안내합니다. 캠페인을 골라 처음부터 끝까지 넘겨보세요.",
+              )}
+            </p>
+            <a className="plain-action" href={company.studioUrl + "#carousel"}>
+              {t("캐러셀 만들기")} <ArrowUpRight size={17} />
+            </a>
+          </header>
+          <div className="wrap">
+            <ul
+              className="campaign-picker"
+              aria-label={t("캐러셀 캠페인 {count}세트", {
+                count: series.length,
+              })}
+            >
+              {series.map((example, index) => (
                 <li key={example.id}>
                   <button
                     type="button"
-                    className="campaign-tile"
-                    aria-haspopup="dialog"
-                    onClick={() => open(example)}
+                    aria-pressed={index === activeSeries}
+                    aria-controls="carousel-cards"
+                    onClick={() => setActiveSeries(index)}
                   >
-                    <span className="series-mat">
-                      <img
-                        src={cardPath(example.id, "cover")}
-                        alt=""
-                        width="360"
-                        height="450"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <span className="card-total">
-                        <Layers size={13} />
-                        {t("{count}장", { count: example.cards })}
-                      </span>
-                    </span>
-                    <span className="series-foot">
+                    <img
+                      src={cardPath(example.id, "cover")}
+                      alt=""
+                      width="360"
+                      height="450"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>
                       <small>{example.category[lang]}</small>
                       <strong>{example.title[lang]}</strong>
+                    </span>
+                    <span className="card-total">
+                      {t("{count}장", { count: example.cards })}
                     </span>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="sample-note">
+          </div>
+          <ul
+            ref={seriesRail}
+            id="carousel-cards"
+            className="rail series-rail"
+            tabIndex={0}
+            aria-label={t("{title} 캐러셀 {count}장", {
+              title: campaign.title[lang],
+              count: campaign.cards,
+            })}
+            onScroll={seriesNav.onScroll}
+            onKeyDown={seriesNav.onKeyDown}
+          >
+            {Array.from({ length: campaign.cards }, (_, offset) => {
+              const card = offset + 1;
+              return (
+                <li key={`${campaign.id}-${card}`}>
+                  <button
+                    type="button"
+                    className="rail-card"
+                    aria-haspopup="dialog"
+                    onClick={() =>
+                      open({ kind: "series", index: activeSeries, card })
+                    }
+                  >
+                    <span className="series-frame">
+                      <img
+                        src={cardPath(campaign.id, card)}
+                        alt={t("{title} 광고 {card}번째 이미지", {
+                          title: campaign.title[lang],
+                          card,
+                        })}
+                        width="1080"
+                        height="1350"
+                        loading={card < 4 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    </span>
+                    <span className="rail-foot stage-foot">
+                      <b>{card}</b>
+                      <small>{stage(card, campaign.cards)}</small>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="wrap rail-controls">
+            <span className="rail-count" aria-live="polite">
+              {seriesNav.index + 1} / {campaign.cards}
+            </span>
+            <div className="rail-buttons">
+              <button
+                type="button"
+                aria-label={t("캐러셀 이전 장")}
+                aria-disabled={seriesNav.index === 0}
+                onClick={() => seriesNav.move(-1)}
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                aria-label={t("캐러셀 다음 장")}
+                aria-disabled={seriesNav.index === campaign.cards - 1}
+                onClick={() => seriesNav.move(1)}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+          <p className="wrap sample-note">
+            {t(
+              "aiadcast 제작 예시입니다. 이미지 속 브랜드·가격·혜택은 예시의 일부입니다.",
+            )}
+          </p>
+        </section>
+
+        <section
+          className="format-section packaging-section"
+          id="packaging"
+          aria-labelledby="packaging-title"
+        >
+          <header className="wrap format-head">
+            <p className="format-eyebrow">{t("포장재 광고")}</p>
+            <h2 id="packaging-title">{t("박스부터 용기까지.")}</h2>
+            <p>
               {t(
-                "aiadcast 제작 예시입니다. 이미지 속 브랜드·가격·혜택은 예시의 일부입니다.",
+                "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.",
+                { categories: generatedCategories.length, count: totalExamples },
               )}
             </p>
+            <a className="plain-action" href={company.studioUrl + "#create"}>
+              {t("포장재 광고 만들기")} <ArrowUpRight size={17} />
+            </a>
+          </header>
+
+          {packagingView === "rail" ? (
+            <>
+              <ul
+                ref={packagingRail}
+                className="rail packaging-rail"
+                tabIndex={0}
+                aria-label={t("포장재 대표 사례 {count}장", {
+                  count: packagingPicks.length,
+                })}
+                onScroll={packagingNav.onScroll}
+                onKeyDown={packagingNav.onKeyDown}
+              >
+                {packagingPicks.map((example, index) => (
+                  <li key={example.id}>
+                    <button
+                      type="button"
+                      className="rail-card"
+                      aria-haspopup="dialog"
+                      aria-label={t("{title} 이미지 크게 보기", {
+                        title: t(example.title),
+                      })}
+                      onClick={() => open({ kind: "packaging", index })}
+                    >
+                      <span className="single-frame">
+                        <img
+                          src={example.thumbnail}
+                          alt=""
+                          width={example.width}
+                          height={example.height}
+                          loading={index < 5 ? "eager" : "lazy"}
+                          decoding="async"
+                        />
+                        <span className="zoom-mark" aria-hidden="true">
+                          <Maximize2 size={15} />
+                        </span>
+                      </span>
+                      <span className="rail-foot">
+                        <strong>{t(example.title)}</strong>
+                        <small>{t(example.categoryName)}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="wrap rail-controls">
+                <span className="rail-count" aria-live="polite">
+                  {packagingNav.index + 1} / {packagingPicks.length}
+                </span>
+                <div className="rail-buttons">
+                  <button
+                    type="button"
+                    aria-label={t("이전 포장재 광고")}
+                    aria-disabled={packagingNav.index === 0}
+                    onClick={() => packagingNav.move(-1)}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("다음 포장재 광고")}
+                    aria-disabled={
+                      packagingNav.index === packagingPicks.length - 1
+                    }
+                    onClick={() => packagingNav.move(1)}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="wrap packaging-archive">
+              <GeneratedShowcase />
+            </div>
+          )}
+          <div className="wrap collection-actions">
+            <button
+              type="button"
+              className="collection-pill"
+              aria-pressed={packagingView === "all"}
+              onClick={() => {
+                setPackagingView(packagingView === "all" ? "rail" : "all");
+                if (packagingView === "all")
+                  document
+                    .getElementById("packaging")
+                    ?.scrollIntoView({ block: "start" });
+              }}
+            >
+              <LayoutGrid size={16} aria-hidden="true" />
+              {packagingView === "all"
+                ? t("넘겨보기로 돌아가기")
+                : t("{count}장 모두 보기", { count: totalExamples })}
+            </button>
           </div>
         </section>
       </div>
@@ -240,7 +661,10 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
       </div>
       <dialog
         ref={dialog}
-        className="campaign-viewer"
+        className={
+          "campaign-viewer" +
+          (selection && selection.kind !== "series" ? " is-single" : "")
+        }
         aria-labelledby="campaign-viewer-title"
         onClose={() => setSelection(null)}
         onClick={(e) => {
@@ -253,18 +677,12 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
           }
         }}
       >
-        {selection && (
+        {viewing && (
           <div className="viewer-inner">
             <header>
               <div>
-                <small>
-                  {cards > 1
-                    ? t("캐러셀 광고 이미지")
-                    : t("원페이지 광고 이미지")}
-                </small>
-                <h2 id="campaign-viewer-title">
-                  {selection.example.title[lang]}
-                </h2>
+                <small>{viewing.label}</small>
+                <h2 id="campaign-viewer-title">{viewing.title}</h2>
               </div>
               <button
                 type="button"
@@ -296,40 +714,31 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               }}
             >
               <img
-                src={
-                  cards > 1
-                    ? cardPath(selection.example.id, selection.card)
-                    : singlePath(selection.example.id)
-                }
-                alt={t("{title} 광고 {card}번째 이미지", {
-                  title: selection.example.title[lang],
-                  card: selection.card,
-                })}
+                src={viewing.src}
+                alt={viewing.alt}
               />
             </div>
-            {cards > 1 && (
-              <div className="viewer-pagination">
-                <button
-                  type="button"
-                  aria-disabled={selection.card === 1}
-                  aria-label={t("이전 카드")}
-                  onClick={() => turn(-1)}
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <span aria-live="polite">
-                  {selection.card} / {cards}
-                </span>
-                <button
-                  type="button"
-                  aria-disabled={selection.card === cards}
-                  aria-label={t("다음 카드")}
-                  onClick={() => turn(1)}
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </div>
-            )}
+            <div className="viewer-pagination">
+              <button
+                type="button"
+                aria-disabled={viewing.position === 1}
+                aria-label={viewing.previous}
+                onClick={() => turn(-1)}
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <span aria-live="polite">
+                {viewing.position} / {viewing.total}
+              </span>
+              <button
+                type="button"
+                aria-disabled={viewing.position === viewing.total}
+                aria-label={viewing.next}
+                onClick={() => turn(1)}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
           </div>
         )}
       </dialog>

@@ -16,6 +16,7 @@ import { Applications, AppInstall } from "./Applications";
 const navigationCopy = [
   { label: "원페이지", href: "#onepage" },
   { label: "캐러셀", href: "#carousel" },
+  { label: "포장재", href: "#packaging" },
   { label: "활용 방법", href: "#applications" },
   { label: "기술", href: "#technology" },
   { label: "회사 소개", href: "#about" },
@@ -282,29 +283,27 @@ export default function App() {
             <div className="about-grid">
               <div>
                 <h2 id="about-title">
-                  {t("현장의 이해에서 시작한")}
+                  {t("AI로 마케팅 콘텐츠를 만드는")}
                   <br />
-                  {t("AI 기술 기업, 셀업랩스.")}
+                  {t("기술 기업, 셀업랩스.")}
                 </h2>
                 <p>
                   {t(
-                    "셀업랩스 주식회사는 AI 마케팅 콘텐츠 생성 서비스를 개발·운영하는 정보통신 기업입니다. 포장 산업에서 쌓은 경험을 바탕으로, 상품의 가치를 쉽게 알릴 수 있는 기술을 만듭니다.",
+                    "셀업랩스 주식회사는 AI 마케팅 콘텐츠 생성 기술을 개발하고, 이 기술로 광고 이미지 제작 서비스 aiadcast를 운영하는 정보통신 기업입니다.",
                   )}
                 </p>
                 <p>
                   {t(
-                    "제품의 규격과 소재를 이해하는 것부터 기업의 마케팅을 돕는 것까지. 현장의 필요를 실제로 사용할 수 있는 서비스로 연결합니다.",
+                    "상품과 서비스의 사진, 설명을 이해해 카피와 디자인이 담긴 광고 콘텐츠로 바꿉니다. 누구나 쉽게 가치를 알릴 수 있도록 생성 품질을 연구합니다.",
                   )}
                 </p>
               </div>
               <div className="company-facts">
                 <div className="experience">
-                  <strong>
-                    26<span>+</span>
-                  </strong>
+                  <strong>AI</strong>
                   <span>
-                    YEARS OF INDUSTRY EXPERIENCE
-                    <small>{t("대표자의 26년 이상 포장 산업 경험")}</small>
+                    AI MARKETING CONTENT TECHNOLOGY
+                    <small>{t("특허 출원 기술 · 연구개발전담부서 운영")}</small>
                   </span>
                 </div>
                 <dl>
