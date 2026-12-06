@@ -1,0 +1,62 @@
+[
+  {
+    "id": "perfume",
+    "title": ["샤넬 N°5 오 드 빠르펭", "Chanel N°5 Eau de Parfum"],
+    "category": ["뷰티", "Beauty"],
+    "cards": 4
+  },
+  {
+    "id": "hanok",
+    "title": ["서울 한옥호텔 담", "DAAM Hanok Hotel"],
+    "category": ["여행·숙박", "Travel"],
+    "cards": 4
+  },
+  {
+    "id": "running",
+    "title": ["나이키 보메로 18 GORE-TEX", "Nike Vomero 18 GORE-TEX"],
+    "category": ["스포츠", "Sport"],
+    "cards": 5
+  },
+  {
+    "id": "skincare",
+    "title": ["스네일 리프팅 케어", "Snail lifting care"],
+    "category": ["뷰티", "Beauty"],
+    "cards": 4
+  },
+  {
+    "id": "down-coat",
+    "title": ["노스페이스 롱 다운 코트", "The North Face long down coat"],
+    "category": ["패션", "Fashion"],
+    "cards": 4
+  },
+  {
+    "id": "moving",
+    "title": ["이사 상담 서비스", "Moving service"],
+    "category": ["생활 서비스", "Home services"],
+    "cards": 5
+  },
+  {
+    "id": "television",
+    "title": ["LG 86인치 UHD TV", "LG 86-inch UHD TV"],
+    "category": ["가전", "Electronics"],
+    "cards": 4
+  },
+  {
+    "id": "petfood",
+    "title": ["오가앤리프 골든리트리버 사료", "Orga & Leaf retriever food"],
+    "category": ["반려동물", "Pets"],
+    "cards": 4
+  },
+  {
+    "id": "watch",
+    "title": ["베르사체 메두사 투톤 시계", "Versace Medusa two-tone watch"],
+    "category": ["패션", "Fashion"],
+    "cards": 4
+  },
+  {
+    "id": "clinic",
+    "title": ["성형외과 시술 안내", "Plastic surgery consultation"],
+    "category": ["의료 서비스", "Medical services"],
+    "cards": 8
+  }
+]

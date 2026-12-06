@@ -204,7 +204,7 @@ export function AppPreview({
         <h2 id="app-dialog-title">{t("aiadcast 모바일 앱")}</h2>
         <p>
           {t(
-            "특허 출원 기술을 기반으로 개발한 aiadcast 모바일 앱 MVP입니다. 상품의 규격과 참조 이미지를 마케팅 콘텐츠로 연결합니다.",
+            "상품이나 서비스 사진에 소개할 내용과 브랜드 정보를 더해 원페이지 광고와 캐러셀을 만드세요.",
           )}
         </p>
         <ul>
@@ -214,7 +214,7 @@ export function AppPreview({
           </li>
           <li>
             <Check size={17} />
-            {t(" 9:16 릴스용 · 2:3 포스터용 이미지")}
+            {t(" 원페이지 광고 이미지 · 캐러셀 광고 이미지")}
           </li>
           <li>
             <Check size={17} />
