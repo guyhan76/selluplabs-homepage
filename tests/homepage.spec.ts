@@ -660,8 +660,10 @@ test("visitors can inspect a single ad and page through each complete carousel i
   page,
 }) => {
   await expect(page.locator(".single-grid li")).toHaveCount(4);
-  await page.getByRole("button", { name: /추천 사례 .* 모두 보기/ }).click();
-  await expect(page.locator(".single-grid li")).toHaveCount(24);
+  await page
+    .getByRole("button", { name: "추천 사례 30장 모두 보기", exact: true })
+    .click();
+  await expect(page.locator(".single-grid li")).toHaveCount(30);
   const viewer = page.locator(".campaign-viewer");
   await page.locator(".single-grid button").last().click();
   await expect(viewer).toBeVisible();

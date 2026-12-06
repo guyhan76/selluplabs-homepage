@@ -5,41 +5,6 @@
     "kind": "product"
   },
   {
-    "id": "moving-service",
-    "title": ["이사 서비스", "Moving service"],
-    "kind": "service"
-  },
-  {
-    "id": "bakery",
-    "title": ["베이커리", "Bakery"],
-    "kind": "product"
-  },
-  {
-    "id": "down-coat",
-    "title": ["다운 코트", "Down coat"],
-    "kind": "product"
-  },
-  {
-    "id": "boracay",
-    "title": ["보라카이 여행", "Boracay travel"],
-    "kind": "service"
-  },
-  {
-    "id": "smart-glasses",
-    "title": ["스마트 안경", "Smart glasses"],
-    "kind": "product"
-  },
-  {
-    "id": "warehouse-recruitment",
-    "title": ["물류 채용", "Warehouse recruitment"],
-    "kind": "service"
-  },
-  {
-    "id": "running-shoe",
-    "title": ["러닝화", "Running shoe"],
-    "kind": "product"
-  },
-  {
     "id": "workstation",
     "title": ["워크스테이션", "Workstation"],
     "kind": "product"
@@ -90,6 +55,11 @@
     "kind": "product"
   },
   {
+    "id": "bakery",
+    "title": ["베이커리", "Bakery"],
+    "kind": "product"
+  },
+  {
     "id": "red-crab",
     "title": ["박달홍게", "Red snow crab"],
     "kind": "product"
@@ -100,8 +70,38 @@
     "kind": "product"
   },
   {
+    "id": "down-coat",
+    "title": ["다운 코트", "Down coat"],
+    "kind": "product"
+  },
+  {
+    "id": "running-shoe",
+    "title": ["러닝화", "Running shoe"],
+    "kind": "product"
+  },
+  {
+    "id": "smart-glasses",
+    "title": ["스마트 안경", "Smart glasses"],
+    "kind": "product"
+  },
+  {
+    "id": "boracay",
+    "title": ["보라카이 여행", "Boracay travel"],
+    "kind": "service"
+  },
+  {
     "id": "drone-training",
     "title": ["드론 직업교육", "Drone training"],
+    "kind": "service"
+  },
+  {
+    "id": "warehouse-recruitment",
+    "title": ["물류 채용", "Warehouse recruitment"],
+    "kind": "service"
+  },
+  {
+    "id": "moving-service",
+    "title": ["이사 서비스", "Moving service"],
     "kind": "service"
   },
   {
@@ -118,5 +118,35 @@
     "id": "rental-app",
     "title": ["렌탈 관리 앱", "Rental tracking app"],
     "kind": "service"
+  },
+  {
+    "id": "minisforum-ms-s1-max",
+    "title": ["미니스포럼 MS-S1 MAX", "MINISFORUM MS-S1 MAX"],
+    "kind": "product"
+  },
+  {
+    "id": "jeju-citrus-carton",
+    "title": ["제주감귤 포장 박스", "Jeju mandarin carton"],
+    "kind": "product"
+  },
+  {
+    "id": "highland-cabbage",
+    "title": ["강원도 고랭지 절임배추", "Highland salted cabbage"],
+    "kind": "product"
+  },
+  {
+    "id": "retriever-food",
+    "title": ["골든리트리버 사료", "Golden retriever food"],
+    "kind": "product"
+  },
+  {
+    "id": "cosmetics-fridge",
+    "title": ["화장품 냉장고", "Cosmetics fridge"],
+    "kind": "product"
+  },
+  {
+    "id": "cosmetics-pouch",
+    "title": ["화장품 파우치", "Cosmetics pouch"],
+    "kind": "product"
   }
 ]
