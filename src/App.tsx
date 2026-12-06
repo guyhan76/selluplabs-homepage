@@ -16,6 +16,7 @@ import { Applications, AppInstall } from "./Applications";
 const navigationCopy = [
   { label: "원페이지", href: "#onepage" },
   { label: "캐러셀", href: "#carousel" },
+  { label: "포장재", href: "#packaging" },
   { label: "활용 방법", href: "#applications" },
   { label: "기술", href: "#technology" },
   { label: "회사 소개", href: "#about" },

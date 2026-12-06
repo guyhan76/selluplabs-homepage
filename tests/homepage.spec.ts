@@ -89,7 +89,7 @@ test("all 60 supplied originals remain intact and all delivery previews are avai
 test("five categories expose every result with accurate formats and working original images", async ({
   page,
 }) => {
-  await page.locator(".archive > summary").click();
+  await page.getByRole("button", { name: "60장 모두 보기" }).click();
   const gallery = page.locator(".generated-showcase");
   for (const category of generatedCategories) {
     const button = gallery.getByRole("button", {
@@ -153,7 +153,7 @@ test("five categories expose every result with accurate formats and working orig
 test("gallery search, pagination, full expansion, and empty state work together", async ({
   page,
 }) => {
-  await page.locator(".archive > summary").click();
+  await page.getByRole("button", { name: "60장 모두 보기" }).click();
   const gallery = page.locator(".generated-showcase");
   await expect(page.getByTestId("generated-image")).toHaveCount(8);
   await gallery
@@ -195,7 +195,7 @@ test("gallery search, pagination, full expansion, and empty state work together"
 test("lightbox navigates all filtered results beyond the first page and restores focus", async ({
   page,
 }) => {
-  await page.locator(".archive > summary").click();
+  await page.getByRole("button", { name: "60장 모두 보기" }).click();
   const gallery = page.locator(".generated-showcase");
   await gallery.getByRole("button", { name: "쇼핑백", exact: true }).click();
   const trigger = gallery.getByRole("button", {
@@ -544,7 +544,7 @@ test("English gallery, use cases, FAQ and app introduction are translated and fu
   page,
 }) => {
   await page.goto("/?lang=en");
-  await page.locator(".archive > summary").click();
+  await page.getByRole("button", { name: "See all 60" }).click();
   await page
     .getByRole("button", { name: "Show all 60 examples", exact: true })
     .click();
@@ -880,10 +880,47 @@ test("the hero opens real finished ads and links distinguish formats", async ({
   ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#carousel");
 });
 
+test("packaging ads have their own section with featured picks and the full archive", async ({
+  page,
+}) => {
+  await page.locator(".format-links").getByRole("link", { name: /포장재 사례/ }).click();
+  await expect(page).toHaveURL(/#packaging$/);
+  const section = page.locator("#packaging");
+  await expect(page.locator("#packaging-title")).toBeInViewport();
+  await expect(section.locator(".packaging-rail > li")).toHaveCount(10);
+  const picks = await section
+    .locator(".packaging-rail .rail-foot small")
+    .allInnerTexts();
+  expect(new Set(picks.slice(0, 5)).size).toBe(5);
+  await section
+    .getByRole("button", { name: "크라프트 택배박스 이미지 크게 보기" })
+    .click();
+  const viewer = page.getByRole("dialog", { name: "크라프트 택배박스" });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByText("1 / 10")).toBeVisible();
+  await viewer.getByRole("button", { name: "다음 광고" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "브랜드 쇼핑백" }).getByText("2 / 10"),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await section.getByRole("button", { name: "다음 포장재 광고" }).click();
+  await expect(section.locator(".rail-count")).toHaveText("2 / 10");
+  await section.getByRole("button", { name: "60장 모두 보기" }).click();
+  await expect(section.locator(".generated-showcase")).toBeVisible();
+  await expect(section.locator(".gallery-total")).toContainText(
+    "5개 포장재 카테고리",
+  );
+  await section.getByRole("button", { name: "넘겨보기로 돌아가기" }).click();
+  await expect(section.locator(".packaging-rail > li")).toHaveCount(10);
+  await expect(
+    page.getByRole("link", { name: "포장재 광고 만들기", exact: true }),
+  ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#create");
+});
+
 test("direct links open each format and English replaces the new copy", async ({
   page,
 }) => {
-  for (const id of ["onepage", "carousel"]) {
+  for (const id of ["onepage", "carousel", "packaging"]) {
     await page.goto(`/#${id}`);
     await expect(page.locator(`#${id}-title`)).toBeInViewport();
   }
@@ -896,6 +933,9 @@ test("direct links open each format and English replaces the new copy", async ({
   );
   await expect(page.locator("#carousel-title")).toHaveText(
     "Every swipe makes the case.",
+  );
+  await expect(page.locator("#packaging-title")).toHaveText(
+    "From boxes to bottles.",
   );
   await expect(
     page.getByRole("link", { name: "Create an ad", exact: true }),

@@ -266,7 +266,8 @@
   flex: 0 0 auto;
   scroll-snap-align: start;
 }
-.single-rail > li {
+.single-rail > li,
+.packaging-rail > li {
   width: clamp(200px, 21vw, 300px);
 }
 .series-rail > li {
@@ -422,37 +423,9 @@
 .collection-pill:hover {
   background: #e8e8ed;
 }
-.archive {
-  border-block: 1px solid #e2e0db;
-}
-.archive > summary {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  padding: 17px 4px;
-  font-size: 15px;
-  font-weight: 650;
-}
-.archive > summary::-webkit-details-marker {
-  display: none;
-}
-.archive > summary span {
-  color: #65615c;
-  font-size: 13px;
-  font-weight: 500;
-}
-.archive > summary svg {
-  margin-left: auto;
-}
-.archive[open] > summary svg {
-  transform: rotate(180deg);
-}
-.archive > summary:focus-visible {
-  outline: 3px solid #b35320;
-}
-.archive .generated-showcase {
-  padding-block: 10px 32px;
+/* Full packaging archive, opened from the packaging section. */
+.packaging-archive .generated-showcase {
+  padding-block: 8px 0;
 }
 
 /* Campaign picker: each of the ten carousels by its cover. */
@@ -688,7 +661,7 @@
     padding-top: 18px;
   }
   .format-links {
-    gap: 0 20px;
+    gap: 0 16px;
     padding-block: 2px;
   }
   .format-links a {
@@ -697,7 +670,8 @@
   .format-links a span {
     font-size: 12px;
   }
-  .single-rail > li {
+  .single-rail > li,
+  .packaging-rail > li {
     width: 60vw;
   }
   .series-rail > li {

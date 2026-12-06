@@ -454,5 +454,15 @@
   "셀업랩스 주식회사는 AI 마케팅 콘텐츠 생성 기술을 개발하고, 이 기술로 광고 이미지 제작 서비스 aiadcast를 운영하는 정보통신 기업입니다.": "selluplabs is an information and communications company that develops AI technology for generating marketing content and runs aiadcast, an ad image creation service built on it.",
   "상품과 서비스의 사진, 설명을 이해해 카피와 디자인이 담긴 광고 콘텐츠로 바꿉니다. 누구나 쉽게 가치를 알릴 수 있도록 생성 품질을 연구합니다.": "It reads the photos and descriptions of products and services and turns them into ads with copy and design. We keep improving output quality so anyone can show what their business is worth.",
   "특허 출원 기술 · 연구개발전담부서 운영": "Patent-pending technology · Dedicated R&D department",
-  "포장재 아카이브": "Packaging archive"
+  "포장재": "Packaging",
+  "포장재 사례": "Packaging",
+  "포장재 광고": "Packaging ads",
+  "박스부터 용기까지.": "From boxes to bottles.",
+  "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.": "Turn photos of boxes, shopping bags, stickers, pouches and containers into product pages and promotional images. Browse {count} real examples across {categories} categories.",
+  "포장재 광고 만들기": "Create a packaging ad",
+  "포장재 대표 사례 {count}장": "{count} featured packaging ads",
+  "이전 포장재 광고": "Previous packaging ad",
+  "다음 포장재 광고": "Next packaging ad",
+  "{count}장 모두 보기": "See all {count}",
+  "포장재 광고 이미지": "Packaging ad image"
 }
