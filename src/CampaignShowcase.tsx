@@ -23,9 +23,9 @@ const cardPath = (id: string, card: number | "cover") =>
 const singlePath = (id: string, preview = false) =>
   `${assetRoot}/single/${id}${preview ? "-sm" : ""}.webp`;
 
-/* Finished one-page ads that lead the first screen: a service ad on each
-   side of a product ad, so visitors see both kinds of output at once. */
-const heroIds = ["moving-service", "beef-soup", "red-crab"] as const;
+/* Finished one-page ads that lead the first screen, left to right; the
+   middle one leads in front. */
+const heroIds = ["smart-tv", "running-shoe", "down-coat"] as const;
 const heroAds = heroIds
   .map((id) => singles.findIndex((example) => example.id === id))
   .filter((index) => index >= 0);

@@ -845,13 +845,21 @@ test("the carousel rail moves with arrows, keys and swipes", async ({
 test("the hero opens real finished ads and links distinguish formats", async ({
   page,
 }) => {
+  const order = await page
+    .locator(".hero-ad img")
+    .evaluateAll((images) =>
+      images.map((image) =>
+        (image as HTMLImageElement).src.replace(/^.*\/|(-sm)?\.webp$/g, ""),
+      ),
+    );
+  expect(order).toEqual(["smart-tv", "running-shoe", "down-coat"]);
   await page
-    .getByRole("button", { name: "순살 갈비탕 원페이지 광고 크게 보기" })
+    .getByRole("button", { name: "러닝화 원페이지 광고 크게 보기" })
     .click();
-  await expect(page.getByRole("dialog", { name: "순살 갈비탕" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "러닝화" })).toBeVisible();
   await expect(
     page.getByRole("dialog").locator(".viewer-picture img"),
-  ).toHaveAttribute("src", "/images/campaigns/single/beef-soup.webp");
+  ).toHaveAttribute("src", "/images/campaigns/single/running-shoe.webp");
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("link", { name: "광고 만들기", exact: true }),
