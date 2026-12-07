@@ -4,7 +4,6 @@ import { generatedCategories, allExamples } from "../src/generatedExamples";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
-import jsQR from "jsqr";
 
 // Every start button opens the aiadcast web until the upgraded app
 // (com.selluplabs.aiadcast.next) is released on Google Play.
@@ -234,108 +233,36 @@ test("lightbox navigates all filtered results beyond the first page and restores
   await expect(trigger).toBeFocused();
 });
 
-test("six use-case previews switch channels and products with accessible keyboard controls", async ({
+test("the final call to action starts on the web until the upgraded app is on Google Play", async ({
   page,
 }) => {
-  test.setTimeout(60_000);
-  const applications = page.locator("#applications");
-  for (const name of [
-    "기업 홍보",
-    "명함",
-    "블로그",
-    "릴스·스토리",
-    "상품 상세",
-    "매장·전시",
-  ]) {
-    const tab = applications.getByRole("tab", { name, exact: true });
-    await tab.click();
-    await expect(tab).toHaveAttribute("aria-selected", "true");
-    const panel = applications.getByRole("tabpanel");
-    await expect(
-      panel.getByRole("link", { name: "내 상품으로 시작하기" }),
-    ).toHaveAttribute("href", WEB_STUDIO);
-    await applications
-      .getByRole("combobox", { name: "활용 예시 상품 선택" })
-      .selectOption("2");
-    await expect(panel.locator(".application-product-image")).toHaveAttribute(
-      "src",
-      "/images/examples/previews/container-1.webp",
-    );
-    const img = panel.locator(".application-product-image");
-    await img.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() =>
-        img.evaluate(
-          (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
-        ),
-      )
-      .toBe(true);
-    await expect(panel.locator("figcaption")).toContainText("재구성했습니다");
-    const accessibility = await new AxeBuilder({ page })
-      .include("#applications")
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-      .analyze();
-    expect(accessibility.violations, name).toEqual([]);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
-  }
-  const first = applications.getByRole("tab", {
-    name: "기업 홍보",
-    exact: true,
-  });
-  await first.focus();
-  await page.keyboard.press("ArrowRight");
+  const final = page.locator("#get-app");
   await expect(
-    applications.getByRole("tab", { name: "명함", exact: true }),
-  ).toBeFocused();
-  await expect(
-    applications.getByRole("tab", { name: "명함", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("End");
-  await expect(
-    applications.getByRole("tab", { name: "매장·전시", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(first).toBeFocused();
-  await applications
-    .getByRole("tab", { name: "릴스·스토리", exact: true })
-    .click();
-  await expect(applications.locator(".application-note")).toContainText(
-    "aiadcast는 이미지를 생성합니다",
-  );
+    final.getByRole("link", { name: "지금 광고 만들기", exact: true }),
+  ).toHaveAttribute("href", WEB_STUDIO);
+  await expect(final).toContainText("Google Play 출시 예정");
+  await expect(final).toContainText("iOS 준비 중");
 });
 
-test("start links and desktop QR open the web until the upgraded app is on Google Play", async ({
+test("comparison, steps and pricing state the confirmed figures", async ({
   page,
-  isMobile,
 }) => {
-  const install = page.locator("#get-app");
+  await expect(page.locator("#compare")).toContainText("1장 18,000원");
+  await expect(page.locator("#compare")).toContainText("1장 약 1,700원");
   await expect(
-    install.getByRole("link", {
-      name: "aiadcast 웹에서 시작하기",
-      exact: true,
-    }),
+    page.locator("#compare a[href='https://kmong.com/gig/635586']"),
+  ).toHaveText("출처");
+  await expect(page.locator("#how li")).toHaveCount(3);
+  const pricing = page.locator("#pricing");
+  await expect(pricing.locator(".plan-card")).toHaveCount(3);
+  await expect(pricing).toContainText("33,900");
+  await expect(pricing).toContainText("이미지 20장 · 1장 약 1,700원");
+  await pricing.getByRole("button", { name: "연간", exact: true }).click();
+  await expect(pricing).toContainText("25,900");
+  await expect(pricing).toContainText("연 1,402,800원 결제");
+  await expect(
+    pricing.getByRole("link", { name: "플러스 시작하기" }),
   ).toHaveAttribute("href", WEB_STUDIO);
-  await expect(install).toContainText("Google Play 앱 출시 예정");
-  await expect(install).toContainText("iOS 준비 중");
-  if (!isMobile) {
-    const qr = install.getByRole("img", { name: "aiadcast 웹 QR코드" });
-    await qr.scrollIntoViewIfNeeded();
-    const pixels = await sharp(await qr.screenshot())
-      .ensureAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const decoded = jsQR(
-      new Uint8ClampedArray(pixels.data),
-      pixels.info.width,
-      pixels.info.height,
-    );
-    expect(decoded?.data).toBe(WEB_STUDIO);
-    await expect(
-      install.getByRole("link", { name: "QR코드 대신 aiadcast 웹 열기" }),
-    ).toHaveAttribute("href", WEB_STUDIO);
-  }
 });
 
 test("no link offers the early-model app that is not the upgraded release", async ({
@@ -475,32 +402,23 @@ test("company contact information is accurate and actionable in both languages",
   page,
 }) => {
   const address = "서울특별시 마포구 양화로 176 B2001-30호";
-  await expect(page.locator("#about")).toContainText(address);
-  await expect(page.locator("#contact address")).toHaveText(address);
-  await expect(page.locator("footer")).toContainText(address);
-  await expect(page.locator(".experience strong")).toHaveText("AI");
-  await expect(page.locator("#about")).not.toContainText("26");
-  await expect(page.locator("#about")).not.toContainText("포장 산업");
-  await expect(page.locator("#about a[href='tel:+821056356211']")).toHaveText(
+  const footer = page.locator("footer");
+  await expect(footer).toContainText(address);
+  await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
     "+82 10-5635-6211",
   );
   await expect(
-    page.locator("#about a[href='mailto:selluplabs@gmail.com']"),
+    footer.locator("a[href='mailto:selluplabs@gmail.com']"),
   ).toHaveText("selluplabs@gmail.com");
+  await expect(page.locator("#about")).toContainText("특허 1건 출원");
+  await expect(page.locator("#about")).toContainText("연구개발전담부서");
+  await page.getByRole("button", { name: "도입·제휴 문의" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator("#about")).toContainText(
-    "B2001-30, 176 Yanghwa-ro, Mapo-gu, Seoul, Republic of Korea",
-  );
-  await expect(page.locator("#about")).toContainText(
-    "Patent-pending technology · Dedicated R&D department",
-  );
-  await expect(page.locator("#about")).not.toContainText("packaging");
-  await expect(page.locator("#contact address")).toContainText("B2001-30");
-  await expect(page.locator("footer")).toContainText("176 Yanghwa-ro");
-  await expect(page.locator("#contact a[href='tel:+821056356211']")).toHaveText(
-    "+82 10-5635-6211",
-  );
+  await expect(footer).toContainText("176 Yanghwa-ro");
+  await expect(page.locator("#about")).toContainText("1 patent application");
 });
 
 test("language choice has shareable URLs, persistence, explicit overrides and browser history", async ({
@@ -529,7 +447,7 @@ test("language choice has shareable URLs, persistence, explicit overrides and br
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
 });
 
-test("English gallery, use cases, FAQ and app introduction are translated and functional", async ({
+test("English gallery, FAQ and app introduction are translated and functional", async ({
   page,
 }) => {
   await page.goto("/?lang=en");
@@ -551,27 +469,6 @@ test("English gallery, use cases, FAQ and app introduction are translated and fu
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Clear search" }).click();
-  const labels = [
-    "Company promotion",
-    "Business cards",
-    "Blog",
-    "Reels & Stories",
-    "Product pages",
-    "Stores & exhibitions",
-  ];
-  for (const label of labels) {
-    await page.getByRole("tab", { name: label, exact: true }).click();
-    await page
-      .getByRole("combobox", { name: "Choose a product for the preview" })
-      .selectOption("2");
-    expect(await page.locator("#application-panel").innerText()).not.toMatch(
-      /[가-힣]/,
-    );
-    await expect(page.locator("#application-panel img")).toHaveAttribute(
-      "src",
-      /container-1/,
-    );
-  }
   await page
     .getByRole("button", {
       name: "Which image formats are available?",

@@ -10,48 +10,40 @@ import {
 import { company } from "./config";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
-import { Applications, AppInstall } from "./Applications";
-import { CompareSection, HowSection, PricingSection } from "./VisitorSections";
+import {
+  CompanySection,
+  CompareSection,
+  FinalCta,
+  HowSection,
+  PricingSection,
+} from "./VisitorSections";
 
-// Ordered by what a visitor wants to know: examples, value, price, answers.
+// Ordered by what a visitor wants to know: examples, price, answers.
 const navigationCopy = [
   { label: "원페이지", href: "#onepage" },
   { label: "캐러셀", href: "#carousel" },
-  { label: "비교", href: "#compare" },
+  { label: "포장재", href: "#packaging" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
   { label: "회사 소개", href: "#about" },
 ];
-// Answers to the questions and doubts owners raise before trying an AI ad
-// tool: time, cost, quality, fixes, usage rights and where it runs.
+// Only the doubts the sections above do not already settle.
 const faqCopy = [
   {
-    question: "광고 한 장 만드는 데 얼마나 걸리나요?",
-    answer: "원페이지 광고는 약 3분, 캐러셀 광고는 약 5분이면 완성돼요. 사진과 설명만 넣으면 문구와 디자인은 aiadcast가 만들어요.",
-  },
-  {
-    question: "비용은 얼마인가요?",
-    answer: "광고 이미지 1장에 5크레딧이 들어요. 플러스 요금제는 월 33,900원에 100크레딧으로 이미지 20장, 1장당 약 1,700원이에요. 4장짜리 캐러셀은 20크레딧이에요.",
-  },
-  {
-    question: "어떤 이미지 비율로 만들 수 있나요?",
-    answer: "정사각형 1:1, 세로 피드 4:5, 스토리 9:16 중 게시할 채널에 맞는 비율을 고를 수 있습니다.",
-  },
-  {
     question: "AI가 만든 티가 나거나 내 상품과 다르게 나오지 않나요?",
-    answer: "올린 실제 상품 사진을 기준으로 광고를 만들어요. 위의 사례는 모두 aiadcast로 만든 실제 결과예요. 마음에 들지 않는 부분은 정밀편집에서 바꿀 곳만 말하듯 요청해 고칠 수 있어요.",
+    answer: "올린 실제 상품 사진을 기준으로 만들어요. 마음에 들지 않는 부분은 정밀편집에서 말하듯 요청해 고칠 수 있어요.",
   },
   {
     question: "만든 광고를 상업적으로 써도 되나요?",
-    answer: "네. aiadcast로 만든 광고 이미지는 인스타그램, 스마트스토어 상세페이지, 블로그, 제안서 등 상업적인 용도로 사용할 수 있어요.",
+    answer: "네. 광고, 상세페이지, SNS, 제안서 어디에나 쓸 수 있어요.",
+  },
+  {
+    question: "어떤 이미지 비율로 만들 수 있나요?",
+    answer: "정사각형 1:1, 세로 피드 4:5, 스토리 9:16 중에서 고를 수 있어요.",
   },
   {
     question: "아이폰에서도 쓸 수 있나요?",
-    answer: "네. 휴대폰과 PC 웹에서 바로 이용할 수 있어요. Google Play 앱은 출시 예정이고, iOS 앱은 준비 중이에요.",
-  },
-  {
-    question: "원페이지와 캐러셀은 어떻게 다른가요?",
-    answer: "원페이지는 상품과 혜택을 한 장에 담습니다. 캐러셀은 여러 장을 넘기면서 관심을 끌고, 특징을 설명하고, 구매나 상담으로 안내할 때 적합합니다.",
+    answer: "네. 휴대폰과 PC 웹에서 바로 쓸 수 있어요. Google Play 앱은 출시 예정, iOS 앱은 준비 중이에요.",
   },
 ];
 function Brand() {
@@ -178,12 +170,10 @@ export default function App() {
         <CampaignShowcase onPreview={() => previewRef.current?.showModal()} />
         <CompareSection />
         <HowSection />
-        <Applications />
         <PricingSection />
         <section className="faq-section" id="faq" aria-labelledby="faq-title">
           <div className="wrap faq-layout">
             <div>
-              <span className="eyebrow">FAQ</span>
               <h2 id="faq-title">{t("자주 묻는 질문")}</h2>
             </div>
             <div className="faq-list">
@@ -216,171 +206,8 @@ export default function App() {
             </div>
           </div>
         </section>
-        <AppInstall />
-        <section
-          className="technology-section is-compact"
-          id="technology"
-          aria-labelledby="technology-title"
-        >
-          <div className="wrap">
-            <h2 className="trust-heading" id="technology-title">
-              {t("특허 출원 기술로 만든 서비스예요.")}
-            </h2>
-            <div className="technology-evidence">
-              <article>
-                <span className="evidence-label">INTELLECTUAL PROPERTY</span>
-                <h3>{t("특허 1건 출원")}</h3>
-                <p>
-                  {t("상품 규격 정보와 상품 이미지를 결합한")}
-                  <br />
-                  {t("마케팅 콘텐츠 자동 생성 시스템 및 그 방법")}
-                </p>
-                <div className="evidence-detail">
-                  {t("출원번호 ")}
-                  {company.patent}
-                  <span>2026.08.21</span>
-                </div>
-              </article>
-              <article>
-                <span className="evidence-label">RESEARCH & DEVELOPMENT</span>
-                <h3>{t("연구개발전담부서 운영")}</h3>
-                <p>
-                  {t("인정받은 연구개발전담부서를 중심으로")}
-                  <br />
-                  {t("상품 정보 반영과 콘텐츠 품질을 연구합니다.")}
-                </p>
-                <div className="evidence-detail">
-                  {t("상품 이해 · 생성 품질 고도화")}
-                </div>
-              </article>
-              <article>
-                <span className="evidence-label">TECHNOLOGY TO PRODUCT</span>
-                <h3>{t("aiadcast 광고 이미지 제작")}</h3>
-                <p>
-                  {t("출원 기술을 모바일 서비스로 구현했습니다.")}
-                  <br />
-                  {t("원페이지 또는 캐러셀로 제작해 보세요.")}
-                </p>
-                <a
-                  className="evidence-detail"
-                  href={company.studioUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("aiadcast에서 시작하기 ")}
-                  <ArrowUpRight size={16} />
-                </a>
-              </article>
-            </div>
-          </div>
-        </section>
-        <section
-          className="about-section section-space"
-          id="about"
-          aria-labelledby="about-title"
-        >
-          <div className="wrap">
-            <div className="about-grid">
-              <div>
-                <h2 id="about-title">
-                  {t("AI로 마케팅 콘텐츠를 만드는")}
-                  <br />
-                  {t("기술 기업, 셀업랩스.")}
-                </h2>
-                <p>
-                  {t(
-                    "셀업랩스 주식회사는 AI 마케팅 콘텐츠 생성 기술을 개발하고, 이 기술로 광고 이미지 제작 서비스 aiadcast를 운영하는 정보통신 기업입니다.",
-                  )}
-                </p>
-                <p>
-                  {t(
-                    "상품과 서비스의 사진, 설명을 이해해 카피와 디자인이 담긴 광고 콘텐츠로 바꿉니다. 누구나 쉽게 가치를 알릴 수 있도록 생성 품질을 연구합니다.",
-                  )}
-                </p>
-              </div>
-              <div className="company-facts">
-                <div className="experience">
-                  <strong>AI</strong>
-                  <span>
-                    AI MARKETING CONTENT TECHNOLOGY
-                    <small>{t("특허 출원 기술 · 연구개발전담부서 운영")}</small>
-                  </span>
-                </div>
-                <dl>
-                  <div>
-                    <dt>{t("기업명")}</dt>
-                    <dd>
-                      {t("셀업랩스 주식회사 ")}
-                      <span>selluplabs</span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t("사업 분야")}</dt>
-                    <dd>{t("AI 마케팅 콘텐츠 서비스 개발·운영")}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("대표 서비스")}</dt>
-                    <dd>aiadcast</dd>
-                  </div>
-                  <div>
-                    <dt>{t("소재지")}</dt>
-                    <dd>{address}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("연락처")}</dt>
-                    <dd>
-                      <a href={company.phoneHref}>{company.phone}</a>
-                      <small className="domestic-phone">
-                        {t("국내")} {company.domesticPhone}
-                      </small>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t("이메일")}</dt>
-                    <dd>
-                      <a href={`mailto:${company.email}`}>{company.email}</a>
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section
-          className="contact-section"
-          id="contact"
-          aria-labelledby="contact-title"
-        >
-          <div className="wrap contact-grid">
-            <div>
-              <h2 id="contact-title">
-                {t("비즈니스에 필요한 AI,")}
-                <br />
-                {t("함께 이야기해 보세요.")}
-              </h2>
-              <p>{t("서비스 도입 · 비즈니스 제휴 · 기술 협력")}</p>
-            </div>
-            <div className="contact-actions">
-              <button
-                className="button button-white"
-                type="button"
-                onClick={openContact}
-              >
-                {t("서비스·협업 문의 ")}
-                <ArrowUpRight size={19} />
-              </button>
-              <a href={`mailto:${company.email}`}>
-                {company.email}
-                <ArrowUpRight size={15} />
-              </a>
-              <a href={company.phoneHref}>
-                {company.phone}
-                <ArrowUpRight size={15} />
-              </a>
-              <address>{address}</address>
-            </div>
-          </div>
-        </section>
+        <FinalCta />
+        <CompanySection onContact={openContact} />
       </main>
       <footer className="site-footer">
         <div className="wrap">
