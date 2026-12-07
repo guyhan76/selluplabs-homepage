@@ -272,8 +272,14 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
     <>
       <section id="home" className="campaign-hero" aria-labelledby="hero-title">
         <div className="wrap campaign-intro">
-          <p className="product-signature" lang="en">
-            <span>ai</span>adcast
+          <p className="product-signature">
+            <img
+              src="/images/aiadcast-logo-light.webp"
+              alt="aiadcast"
+              width="1132"
+              height="179"
+              fetchPriority="high"
+            />
           </p>
           <h1 id="hero-title">{t("사진을 광고로 바꾸세요.")}</h1>
           <p className="campaign-description">
@@ -326,9 +332,9 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
                         aria-hidden="true"
                         onClick={reveal.skip}
                       >
-                        <span className="hero-input-brand" lang="en">
-                          <span>ai</span>adcast
-                        </span>
+                        {/* The supplied logo as a background, keeping the
+                            card's single <img> for the finished ad. */}
+                        <span className="hero-input-brand" />
                         {heroSourcePhotos[example.id] ? (
                           /* A background image, not an <img>, so the lead
                              card still holds exactly one image: the ad. */

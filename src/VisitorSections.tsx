@@ -45,7 +45,16 @@ export function CompareSection() {
             <p className="compare-small">{t("1장 18,000원")}</p>
           </div>
           <div className="compare-card is-ours">
-            <p className="compare-who">aiadcast</p>
+            <p className="compare-who">
+              <img
+                className="compare-logo"
+                src="/images/aiadcast-logo-dark.webp"
+                alt="aiadcast"
+                width="1132"
+                height="179"
+                loading="lazy"
+              />
+            </p>
             <p className="compare-big">{t("3분")}</p>
             <p className="compare-small">{t("1장 약 {price}원", { price: plusPerImage })}</p>
           </div>

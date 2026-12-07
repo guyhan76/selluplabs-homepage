@@ -69,6 +69,12 @@
 .compare-card.is-ours .compare-who {
   color: #c7c7cc;
 }
+.compare-logo {
+  display: block;
+  width: auto;
+  height: 22px;
+  margin: 1px auto 2px;
+}
 .compare-big {
   margin-top: 6px;
   font-family: "Manrope Variable", "Noto Sans KR Variable", sans-serif;
@@ -422,5 +428,25 @@
   }
   .faq-item p {
     font-size: 15px;
+  }
+}
+
+/* The narrowest phones: keep both comparison cards inside the screen,
+   including the longer English copy ("2 days", "About ₩… per image"). */
+@media (max-width: 380px) {
+  .compare-card {
+    padding-inline: 10px;
+  }
+  .compare-big {
+    font-size: 42px;
+    letter-spacing: -1.6px;
+  }
+  .compare-small {
+    font-size: 14px;
+    white-space: normal;
+    word-break: keep-all;
+  }
+  .compare-logo {
+    height: 18px;
   }
 }
