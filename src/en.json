@@ -429,7 +429,6 @@
   "aiadcast로 만든 실제 광고입니다. 눌러서 크게 보세요.": "Real ads made with aiadcast. Tap to view them full size.",
   "원페이지 광고": "One-page ads",
   "한 장에 다 담습니다.": "Everything in one image.",
-  "제품, 핵심 문구, 가격과 구매 안내를 한 장에 배치합니다. 실제 사례 {count}장을 넘겨보고 눌러서 크게 확인하세요.": "Product, key message, price and how to buy, laid out in one image. Browse {count} real examples and tap any to view it full size.",
   "원페이지 광고 {count}장": "{count} one-page ads",
   "이전 원페이지 광고": "Previous one-page ad",
   "다음 원페이지 광고": "Next one-page ad",
@@ -437,7 +436,6 @@
   "{count}장 한눈에 보기": "See all {count} at once",
   "캐러셀 광고": "Carousel ads",
   "넘길수록 설득합니다.": "Every swipe makes the case.",
-  "첫 장에서 시선을 끌고, 마지막 장에서 구매나 상담으로 안내합니다. 캠페인을 골라 처음부터 끝까지 넘겨보세요.": "The first card catches the eye; the last one leads to a purchase or enquiry. Pick a campaign and swipe from start to finish.",
   "캐러셀 캠페인 {count}세트": "{count} carousel campaigns",
   "{title} 캐러셀 {count}장": "{title} carousel, {count} cards",
   "캐러셀 이전 장": "Previous carousel card",
@@ -458,7 +456,6 @@
   "포장재 사례": "Packaging",
   "포장재 광고": "Packaging ads",
   "박스부터 용기까지.": "From boxes to bottles.",
-  "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.": "Turn photos of boxes, shopping bags, stickers, pouches and containers into product pages and promotional images. Browse {count} real examples across {categories} categories.",
   "포장재 광고 만들기": "Create a packaging ad",
   "포장재 대표 사례 {count}장": "{count} featured packaging ads",
   "이전 포장재 광고": "Previous packaging ad",
@@ -525,5 +522,8 @@
   "지금 광고 만들기": "Create an ad now",
   "출처": "Source",
   "충분해요.": "is all it takes.",
-  "필요한 만큼만.": "Only what you need."
+  "필요한 만큼만.": "Only what you need.",
+  "제품, 문구, 가격을 한 장에. 실제 사례 {count}장.": "Product, copy and price in one image. {count} real examples.",
+  "첫 장은 시선을, 마지막 장은 구매를.": "The first card catches the eye. The last one closes the sale.",
+  "포장재 사진 한 장이 홍보 이미지로. 실제 사례 {count}장.": "One packaging photo becomes a promotional image. {count} real examples."
 }

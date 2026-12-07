@@ -239,7 +239,9 @@ export default function App() {
               </p>
             </div>
             <div className="footer-contact-details">
-              <a href={company.phoneHref}>{company.phone}</a>
+              <a href={company.phoneHref}>
+                {language === "en" ? company.phone : company.domesticPhone}
+              </a>
               <a href={`mailto:${company.email}`}>{company.email}</a>
             </div>
             <nav className="footer-policy-links" aria-label={t("서비스 정책")}>

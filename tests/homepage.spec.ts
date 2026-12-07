@@ -405,7 +405,7 @@ test("company contact information is accurate and actionable in both languages",
   const footer = page.locator("footer");
   await expect(footer).toContainText(address);
   await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
-    "+82 10-5635-6211",
+    "010-5635-6211",
   );
   await expect(
     footer.locator("a[href='mailto:selluplabs@gmail.com']"),
@@ -418,6 +418,9 @@ test("company contact information is accurate and actionable in both languages",
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(footer).toContainText("176 Yanghwa-ro");
+  await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
+    "+82 10-5635-6211",
+  );
   await expect(page.locator("#about")).toContainText("1 patent application");
 });
 
