@@ -806,6 +806,22 @@ test("packaging ads have their own section with featured picks and the full arch
   ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#create");
 });
 
+test("the aiadcast logo appears in its supplied colours on light and dark", async ({
+  page,
+}) => {
+  const hero = page.locator(".product-signature img");
+  await expect(hero).toHaveAttribute("alt", "aiadcast");
+  await expect(hero).toHaveAttribute("src", "/images/aiadcast-logo-light.webp");
+  expect(await hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1132);
+  const ours = page.locator(".compare-card.is-ours .compare-logo");
+  await ours.scrollIntoViewIfNeeded();
+  await expect(ours).toHaveAttribute("src", "/images/aiadcast-logo-dark.webp");
+  await expect(ours).toHaveAttribute("alt", "aiadcast");
+  await expect
+    .poll(() => ours.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBe(1132);
+});
+
 test("direct links open each format and English replaces the new copy", async ({
   page,
 }) => {
