@@ -12,8 +12,11 @@ export const company = {
   businessNumber: "849-81-03487",
   email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || "selluplabs@gmail.com",
   studioUrl: "https://aiadcast-next.onrender.com/",
-  appUrl:
-    import.meta.env.VITE_APP_URL?.trim() ||
-    "https://play.google.com/store/apps/details?id=kr.co.beehivecorp.aiadcast",
+  // Google Play page of the upgraded aiadcast app
+  // (com.selluplabs.aiadcast.next). Leave it empty until that app is
+  // released: the older listing (kr.co.beehivecorp.aiadcast) is the early
+  // model and must not be offered. While empty, every start button opens
+  // the aiadcast web studio instead.
+  playUrl: (import.meta.env.VITE_PLAY_URL?.trim() || null) as string | null,
   patent: "10-2026-0158120",
 } as const;

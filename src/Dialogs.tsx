@@ -167,7 +167,9 @@ export function ContactDialog({
         {company.email}
       </a>
       <div className="dialog-contact-details">
-        <a href={company.phoneHref}>{company.phone}</a>
+        <a href={company.phoneHref}>
+          {language === "en" ? company.phone : company.domesticPhone}
+        </a>
         <address>
           {language === "en" ? company.englishLocation : company.location}
         </address>
@@ -225,10 +227,10 @@ export function AppPreview({
             {t(" 제작 의도 · 추천 매체 · 검색 키워드")}
           </li>
         </ul>
-        {company.appUrl ? (
+        {company.playUrl ? (
           <a
             className="button button-dark"
-            href={company.appUrl}
+            href={company.playUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -238,9 +240,11 @@ export function AppPreview({
         ) : (
           <a
             className="button button-dark"
-            href={`mailto:${company.email}?subject=${encodeURIComponent(t("aiadcast 앱 이용 문의"))}`}
+            href={company.studioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            {t("앱 이용 문의 ")}
+            {t("aiadcast 웹에서 시작하기 ")}
             <ArrowUpRight size={18} />
           </a>
         )}

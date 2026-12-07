@@ -8,6 +8,7 @@ import App from "./App";
 import { LanguageProvider } from "./i18n";
 import "./international.css";
 import "./campaigns.css";
+import "./visitor.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

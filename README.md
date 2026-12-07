@@ -73,7 +73,7 @@ PC와 모바일에서 광고 형식별 제작 링크, 원페이지 확대, 캐�
 - `src/international.css`: 언어 버튼·연락처와 영어 화면 반응형 스타일
 - `public/images/`: 실제 aiadcast 로고, 앱 홈 화면, 실제 생성 이미지 60장과 WebP 미리보기 및 링크 공유용 이미지
 
-문의 이메일은 `selluplabs@gmail.com`, Google Play 패키지는 `kr.co.beehivecorp.aiadcast`입니다. 필요하면 `.env.example`을 참고하여 공개 환경변수 `VITE_CONTACT_EMAIL`, `VITE_APP_URL`로 변경할 수 있습니다. 값은 빌드 시 포함되며 변경 후 다시 빌드해야 합니다. `VITE_` 환경변수에 비밀키를 넣지 마세요.
+문의 이메일은 `selluplabs@gmail.com`입니다. 시작 버튼은 모두 aiadcast 웹(`studioUrl`)으로 연결됩니다. 고도화 앱(`com.selluplabs.aiadcast.next`)이 Google Play에 출시되면 `VITE_PLAY_URL`에 그 앱의 Play 주소를 넣어 설치 버튼을 켭니다. 초기 모델 앱(`kr.co.beehivecorp.aiadcast`)은 연결하지 않습니다. 필요하면 `.env.example`을 참고하여 공개 환경변수 `VITE_CONTACT_EMAIL`, `VITE_PLAY_URL`로 변경할 수 있습니다. 값은 빌드 시 포함되며 변경 후 다시 빌드해야 합니다. `VITE_` 환경변수에 비밀키를 넣지 마세요.
 
 ## 문의 동작
 

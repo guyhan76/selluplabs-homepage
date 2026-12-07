@@ -278,12 +278,15 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
           <h1 id="hero-title">{t("사진을 광고로 바꾸세요.")}</h1>
           <p className="campaign-description">
             {t(
-              "상품이나 서비스 사진과 설명을 넣으면 AI가 한 장짜리 광고부터 여러 장의 캐러셀까지 만듭니다.",
+              "디자이너 없이 사진과 설명만 넣으면, 원페이지 광고는 3분, 캐러셀은 5분이면 완성됩니다.",
             )}
           </p>
           <a className="studio-button" href={company.studioUrl}>
             {t("광고 만들기")}
           </a>
+          <p className="hero-facts">
+            {t("1장당 약 1,700원 · 상업적 이용 가능")}
+          </p>
         </div>
         <figure className="hero-stage">
           <ul className={`hero-ads is-${reveal.phase}`}>

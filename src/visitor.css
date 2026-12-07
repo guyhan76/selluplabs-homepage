@@ -1,0 +1,426 @@
+/* Lean product-page sections below the examples. Same tokens as the rest of
+   the site (near-black ink, orange accent used sparingly, Manrope / Noto
+   Sans KR). Each section: a large centered line, at most one short line,
+   the key figure, one action. Small print is limited to one footnote. */
+
+.lean-section {
+  padding-block: 120px;
+  text-align: center;
+}
+.lean-title {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -2.4px;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.lean-title > span {
+  color: #86868b;
+}
+.lean-title.is-small {
+  font-size: 40px;
+  letter-spacing: -1.6px;
+}
+.lean-line {
+  margin-top: 22px;
+  font-size: 19px;
+  line-height: 1.6;
+  color: #55575d;
+  word-break: keep-all;
+}
+.lean-footnote {
+  margin-top: 26px;
+  font-size: 13px;
+  color: #6e6e73;
+  word-break: keep-all;
+}
+.lean-footnote a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Compare: two figures side by side, ours in black. */
+.compare-section {
+  background: #f5f5f7;
+}
+.compare-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 880px;
+  margin: 56px auto 0;
+}
+.compare-card {
+  padding: 48px 24px 44px;
+  border-radius: 24px;
+  background: #fff;
+}
+.compare-card.is-ours {
+  background: #141518;
+  color: #fff;
+}
+.compare-who {
+  font-size: 17px;
+  font-weight: 600;
+  color: #6e6e73;
+}
+.compare-card.is-ours .compare-who {
+  color: #c7c7cc;
+}
+.compare-big {
+  margin-top: 6px;
+  font-family: "Manrope Variable", "Noto Sans KR Variable", sans-serif;
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -4px;
+}
+.compare-card.is-ours .compare-big {
+  color: var(--orange);
+}
+.compare-small {
+  margin-top: 8px;
+  font-size: 19px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* How: three short steps in a row. */
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 880px;
+  margin: 56px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.how-steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  word-break: keep-all;
+}
+.how-number {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #141518;
+  color: #fff;
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+.how-section .lean-line {
+  margin-top: 48px;
+  font-size: 17px;
+}
+
+/* Pricing */
+.pricing-section {
+  background: #000;
+  color: #f5f5f7;
+}
+.pricing-section .lean-line {
+  color: #a1a1a6;
+}
+.billing-switch {
+  display: inline-flex;
+  margin-top: 34px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #1d1d1f;
+}
+.billing-switch button {
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #a1a1a6;
+}
+.billing-switch button[aria-pressed="true"] {
+  background: #f5f5f7;
+  color: #111;
+}
+.plan-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1040px;
+  margin: 40px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 24px 32px;
+  border-radius: 24px;
+  background: #1d1d1f;
+}
+.plan-card h3 {
+  font-size: 21px;
+  font-weight: 600;
+}
+.plan-price {
+  margin-top: 14px;
+  font-size: 17px;
+  color: #a1a1a6;
+  white-space: nowrap;
+}
+.plan-price strong {
+  margin-right: 3px;
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -1.6px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.plan-images {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #d2d2d7;
+}
+.plan-billing {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #a1a1a6;
+}
+.plan-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 140px;
+  min-height: 44px;
+  margin-top: 26px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+}
+.plan-button:hover {
+  background: #fff;
+}
+
+/* Final call to action */
+.final-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 40px;
+  padding: 0 30px;
+  border-radius: 999px;
+  background: #0071e3;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+.final-button:hover {
+  background: #0077ed;
+}
+
+/* Company: one line of evidence and one contact action. */
+.company-section {
+  padding-block: 88px;
+  background: #f5f5f7;
+}
+.company-facts-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 56px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.company-facts-line li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.company-facts-line strong {
+  font-size: 19px;
+  font-weight: 600;
+}
+.company-facts-line span {
+  font-size: 14px;
+  color: #6e6e73;
+}
+.company-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 34px;
+  color: #0066cc;
+  font-size: 17px;
+  font-weight: 600;
+}
+.company-contact:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.billing-switch button:focus-visible,
+.plan-button:focus-visible,
+.final-button:focus-visible,
+.company-contact:focus-visible {
+  outline: 3px solid #0071e3;
+  outline-offset: 3px;
+}
+
+/* One quiet line of the two facts owners ask first, under the hero button. */
+.hero-facts {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #6e6e73;
+  letter-spacing: -0.1px;
+}
+
+@media (max-width: 950px) {
+  .plan-list {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+  }
+}
+@media (max-width: 680px) {
+  .lean-section {
+    padding-block: 80px;
+  }
+  .lean-title {
+    font-size: 36px;
+    letter-spacing: -1.4px;
+  }
+  .lean-title.is-small {
+    font-size: 28px;
+    letter-spacing: -1px;
+  }
+  .lean-line {
+    font-size: 16px;
+  }
+  .compare-pair {
+    gap: 12px;
+    margin-top: 40px;
+  }
+  .compare-card {
+    padding: 30px 12px 28px;
+    border-radius: 18px;
+  }
+  .compare-who {
+    font-size: 14px;
+  }
+  .compare-big {
+    font-size: 56px;
+    letter-spacing: -2.4px;
+  }
+  .compare-small {
+    font-size: 15px;
+  }
+  .how-steps {
+    gap: 10px;
+    margin-top: 40px;
+  }
+  .how-steps li {
+    font-size: 15px;
+    gap: 10px;
+  }
+  .how-number {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+  .how-section .lean-line {
+    margin-top: 36px;
+    font-size: 15px;
+  }
+  .plan-card {
+    padding: 30px 20px 26px;
+    border-radius: 18px;
+  }
+  .plan-price strong {
+    font-size: 38px;
+  }
+  .company-section {
+    padding-block: 64px;
+  }
+  .company-facts-line {
+    gap: 18px 28px;
+    margin-top: 28px;
+  }
+  .company-facts-line strong {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .billing-switch button,
+  .plan-button,
+  .final-button {
+    transition: none;
+  }
+}
+
+/* FAQ in the same lean style: centered title, one readable column. */
+.faq-section {
+  padding: 120px 0;
+}
+.faq-layout {
+  display: block;
+  max-width: 760px;
+  padding-top: 0;
+  border-top: 0;
+}
+.faq-layout h2 {
+  margin-bottom: 44px;
+  text-align: center;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -1.6px;
+}
+.faq-item h3 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.faq-item h3 > button {
+  padding: 26px 0;
+  line-height: 1.5;
+}
+.faq-item p {
+  padding: 0 34px 26px 0;
+  font-size: 16px;
+  line-height: 1.75;
+  color: #55575d;
+}
+@media (max-width: 680px) {
+  .faq-section {
+    padding: 80px 0;
+  }
+  .faq-layout h2 {
+    margin-bottom: 28px;
+    font-size: 28px;
+    letter-spacing: -1px;
+  }
+  .faq-item h3 {
+    font-size: 16px;
+  }
+  .faq-item h3 > button {
+    padding: 22px 0;
+  }
+  .faq-item p {
+    font-size: 15px;
+  }
+}

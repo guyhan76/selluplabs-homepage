@@ -462,7 +462,7 @@ export function Applications() {
               ))}
             </ol>
             <a
-              href={company.appUrl}
+              href={company.studioUrl}
               className="button button-dark"
               target="_blank"
               rel="noopener noreferrer"
@@ -556,6 +556,8 @@ function WhyAiadcast() {
 }
 export function AppInstall() {
   const { t } = useI18n();
+  // Google Play once the upgraded app is released, the web studio until then.
+  const startUrl = company.playUrl ?? company.studioUrl;
   return (
     <section
       className="install-section section-space"
@@ -576,15 +578,20 @@ export function AppInstall() {
           </p>
           <a
             className="button button-white install-link"
-            href={company.appUrl}
+            href={startUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
             <Smartphone size={21} />
-            {t(" Google Play에서 aiadcast 설치")} <ArrowUpRight size={19} />
+            {company.playUrl
+              ? t(" Google Play에서 aiadcast 설치")
+              : t(" aiadcast 웹에서 시작하기")}{" "}
+            <ArrowUpRight size={19} />
           </a>
           <span className="install-platform">
-            {t("Android 앱 · 이용권과 요금은 앱에서 확인할 수 있습니다.")}
+            {company.playUrl
+              ? t("Android 앱 · 아이폰과 PC는 웹에서 이용할 수 있습니다.")
+              : t("휴대폰·PC 웹에서 바로 이용 · Google Play 앱 출시 예정 · iOS 준비 중")}
           </span>
           <a className="install-back-link" href="#cases">
             {t("생성 사례를 더 살펴볼게요 ")}
@@ -594,17 +601,25 @@ export function AppInstall() {
         <div className="install-guide">
           <div className="install-qr">
             <a
-              href={company.appUrl}
+              href={startUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t("QR코드 대신 Google Play 설치 페이지 열기")}
+              aria-label={
+                company.playUrl
+                  ? t("QR코드 대신 Google Play 설치 페이지 열기")
+                  : t("QR코드 대신 aiadcast 웹 열기")
+              }
             >
               <QRCodeSVG
-                value={company.appUrl}
+                value={startUrl}
                 size={136}
                 level="M"
                 marginSize={2}
-                title={t("Google Play aiadcast 설치 페이지 QR코드")}
+                title={
+                  company.playUrl
+                    ? t("Google Play aiadcast 설치 페이지 QR코드")
+                    : t("aiadcast 웹 QR코드")
+                }
                 role="img"
               />
             </a>
@@ -613,17 +628,27 @@ export function AppInstall() {
               <strong>
                 {t("휴대폰 카메라로")}
                 <br />
-                {t("앱을 만나보세요.")}
+                {company.playUrl
+                  ? t("앱을 만나보세요.")
+                  : t("aiadcast를 만나보세요.")}
               </strong>
-              <span>{t("QR을 스캔하면 Google Play로 연결됩니다.")}</span>
+              <span>
+                {company.playUrl
+                  ? t("QR을 스캔하면 Google Play로 연결됩니다.")
+                  : t("QR을 스캔하면 aiadcast 웹으로 연결됩니다.")}
+              </span>
             </div>
           </div>
           <ol>
             <li>
               <span>01</span>
               <p>
-                {t("aiadcast 앱 설치")}
-                <small>{t("Google Play에서 시작")}</small>
+                {company.playUrl ? t("aiadcast 앱 설치") : t("aiadcast 시작")}
+                <small>
+                  {company.playUrl
+                    ? t("Google Play에서 시작")
+                    : t("웹에서 바로 · 앱 출시 예정")}
+                </small>
               </p>
               <ChevronRight size={17} />
             </li>

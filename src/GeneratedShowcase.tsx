@@ -351,7 +351,7 @@ export function GeneratedShowcase() {
             </div>
             <a
               className="case-install"
-              href={company.appUrl}
+              href={company.studioUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
