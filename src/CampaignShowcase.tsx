@@ -425,9 +425,10 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             <p className="format-eyebrow">{t("원페이지 광고")}</p>
             <h2 id="onepage-title">{t("한 장에 다 담습니다.")}</h2>
             <p>
-              {t("제품, 문구, 가격을 한 장에. 실제 사례 {count}장.", {
-                count: singles.length,
-              })}
+              {t(
+                "제품, 핵심 문구, 가격과 구매 안내를 한 장에 배치합니다. 실제 사례 {count}장을 넘겨보고 눌러서 크게 확인하세요.",
+                { count: singles.length },
+              )}
             </p>
             <a className="plain-action" href={company.studioUrl + "#create"}>
               {t("원페이지 만들기")} <ArrowUpRight size={17} />
@@ -564,7 +565,9 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             <p className="format-eyebrow">{t("캐러셀 광고")}</p>
             <h2 id="carousel-title">{t("넘길수록 설득합니다.")}</h2>
             <p>
-              {t("첫 장은 시선을, 마지막 장은 구매를.")}
+              {t(
+                "첫 장에서 시선을 끌고, 마지막 장에서 구매나 상담으로 안내합니다. 캠페인을 골라 처음부터 끝까지 넘겨보세요.",
+              )}
             </p>
             <a className="plain-action" href={company.studioUrl + "#carousel"}>
               {t("캐러셀 만들기")} <ArrowUpRight size={17} />
@@ -690,9 +693,10 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             <p className="format-eyebrow">{t("포장재 광고")}</p>
             <h2 id="packaging-title">{t("박스부터 용기까지.")}</h2>
             <p>
-              {t("포장재 사진 한 장이 홍보 이미지로. 실제 사례 {count}장.", {
-                count: totalExamples,
-              })}
+              {t(
+                "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.",
+                { categories: generatedCategories.length, count: totalExamples },
+              )}
             </p>
             <a className="plain-action" href={company.studioUrl + "#create"}>
               {t("포장재 광고 만들기")} <ArrowUpRight size={17} />
