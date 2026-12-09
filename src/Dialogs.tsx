@@ -18,29 +18,60 @@ export function ContactDialog({
   dialogRef: RefObject<HTMLDialogElement | null>;
 }) {
   const { t, language } = useI18n();
+  // idle → sending → sent; "failed" keeps the draft and offers email.
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({
     name: "",
+    phone: "",
     email: "",
     type: "service",
     message: "",
+    website: "",
   });
   const inquiryTypes = {
     service: "서비스 도입 문의",
+    website: "홈페이지 제작 문의",
     partnership: "비즈니스·기술 협력",
     media: "투자·미디어 문의",
     other: "기타 문의",
   };
   const inquiryType = t(inquiryTypes[form.type as keyof typeof inquiryTypes]);
-  const body = `${t("문의 유형")}: ${inquiryType}\n${t("이름 / 회사명")}: ${form.name}\n${t("회신 이메일")}: ${form.email}\n\n${form.message}`;
-  const submit = (event: FormEvent) => {
+  const body = `${t("문의 유형")}: ${inquiryType}\n${t("이름 / 회사명")}: ${form.name}\n${t("연락처")}: ${form.phone}\n${t("회신 이메일")}: ${form.email}\n\n${form.message}`;
+  const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`[${t("셀업랩스")}] ${inquiryType} — ${form.name}`)}&body=${encodeURIComponent(body)}`;
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const href = `mailto:${company.email}?subject=${encodeURIComponent(`[${t("셀업랩스")}] ${inquiryType} — ${form.name}`)}&body=${encodeURIComponent(body)}`;
-    window.location.href = href;
-    setStatus(
-      "이메일 앱에 문의 내용을 준비했습니다. 이메일 앱에서 보내기를 눌러주세요. 앱이 열리지 않으면 내용을 복사해 아래 주소로 보내실 수 있습니다.",
-    );
+    if (!form.phone.trim() && !form.email.trim()) {
+      setStatus("연락처나 이메일 중 하나는 꼭 적어주세요.");
+      return;
+    }
+    setState("sending");
+    setStatus("");
+    try {
+      const response = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...form, language }),
+      });
+      if (response.ok) {
+        setState("sent");
+        return;
+      }
+      setState(response.status === 400 ? "idle" : "failed");
+      setStatus(
+        response.status === 400
+          ? "입력 내용을 다시 확인해주세요. 연락처는 숫자로, 이메일은 주소 형식으로 적어주세요."
+          : response.status === 429
+            ? "짧은 시간에 문의가 많이 접수되었습니다. 잠시 후 다시 보내거나 이메일로 보내주세요."
+            : "지금은 문의를 저장하지 못했습니다. 아래 이메일로 보내주시면 바로 확인하겠습니다.",
+      );
+    } catch {
+      setState("failed");
+      setStatus(
+        "지금은 문의를 저장하지 못했습니다. 아래 이메일로 보내주시면 바로 확인하겠습니다.",
+      );
+    }
   };
   const copy = async () => {
     try {
@@ -68,6 +99,12 @@ export function ContactDialog({
       onClose={() => {
         setStatus("");
         setCopied(false);
+        if (state === "sent") {
+          setState("idle");
+          setForm({ name: "", phone: "", email: "", type: "service", message: "", website: "" });
+        } else if (state !== "idle") {
+          setState("idle");
+        }
       }}
     >
       <button
@@ -85,83 +122,135 @@ export function ContactDialog({
         <br />
         {t("문의 내용을 남겨주세요.")}
       </p>
-      <form onSubmit={submit}>
-        <div className="form-row">
-          <label>
-            {t("이름 / 회사명")}
-            <input
-              required
-              name="name"
-              autoComplete="organization"
-              maxLength={100}
-              value={form.name}
-              placeholder={t("이름 또는 회사명")}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </label>
-          <label>
-            {t("회신 이메일")}
-            <input
-              required
-              name="email"
-              type="email"
-              autoComplete="email"
-              maxLength={200}
-              value={form.email}
-              placeholder="name@company.com"
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </label>
+      {state === "sent" ? (
+        <div className="inquiry-sent" role="status">
+          <Check size={28} aria-hidden="true" />
+          <p className="inquiry-sent-title">{t("문의가 접수되었습니다.")}</p>
+          <p>{t("남겨주신 연락처로 확인 후 연락드리겠습니다.")}</p>
+          <button
+            type="button"
+            className="button button-dark"
+            onClick={() => dialogRef.current?.close()}
+          >
+            {t("닫기")}
+          </button>
         </div>
-        <label>
-          {t("문의 유형")}
-          <span className="select-wrap">
-            <select
-              value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value })}
-            >
-              <option value="service">{t("서비스 도입 문의")}</option>
-              <option value="partnership">{t("비즈니스·기술 협력")}</option>
-              <option value="media">{t("투자·미디어 문의")}</option>
-              <option value="other">{t("기타 문의")}</option>
-            </select>
-            <ChevronDown size={17} />
-          </span>
-        </label>
-        <label>
-          {t("문의 내용")}
-          <textarea
-            required
-            name="message"
-            rows={4}
-            minLength={5}
-            maxLength={2000}
-            value={form.message}
-            placeholder={t(
-              "관심 있는 서비스나 협업 아이디어를 자유롭게 남겨주세요.",
-            )}
-            onChange={(e) => setForm({ ...form, message: e.target.value })}
+      ) : (
+        <form onSubmit={submit}>
+          <div className="form-row">
+            <label>
+              {t("이름 / 회사명")}
+              <input
+                required
+                name="name"
+                autoComplete="organization"
+                maxLength={100}
+                value={form.name}
+                placeholder={t("이름 또는 회사명")}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("연락처")}
+              <input
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                maxLength={30}
+                value={form.phone}
+                placeholder="010-0000-0000"
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+            </label>
+          </div>
+          <div className="form-row">
+            <label>
+              {t("회신 이메일")}
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                maxLength={200}
+                value={form.email}
+                placeholder="name@company.com"
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("문의 유형")}
+              <span className="select-wrap">
+                <select
+                  value={form.type}
+                  onChange={(e) => setForm({ ...form, type: e.target.value })}
+                >
+                  <option value="service">{t("서비스 도입 문의")}</option>
+                  <option value="website">{t("홈페이지 제작 문의")}</option>
+                  <option value="partnership">{t("비즈니스·기술 협력")}</option>
+                  <option value="media">{t("투자·미디어 문의")}</option>
+                  <option value="other">{t("기타 문의")}</option>
+                </select>
+                <ChevronDown size={17} />
+              </span>
+            </label>
+          </div>
+          <label>
+            {t("문의 내용")}
+            <textarea
+              required
+              name="message"
+              rows={4}
+              minLength={5}
+              maxLength={2000}
+              value={form.message}
+              placeholder={t(
+                "관심 있는 서비스나 협업 아이디어를 자유롭게 남겨주세요.",
+              )}
+              onChange={(e) => setForm({ ...form, message: e.target.value })}
+            />
+          </label>
+          {/* Hidden from people; bots that fill it are ignored. */}
+          <input
+            className="inquiry-trap"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={form.website}
+            onChange={(e) => setForm({ ...form, website: e.target.value })}
           />
-        </label>
-        <p className="form-note">
-          {t(
-            "작성 내용은 이 홈페이지에 저장되지 않습니다. 버튼을 누르면 기기의 이메일 앱이 열립니다.",
-          )}
-        </p>
-        <div className="form-actions">
-          <button className="button button-dark" type="submit">
-            {t("이메일로 문의하기 ")}
-            <ArrowUpRight size={18} />
-          </button>
-          <button className="copy-button" type="button" onClick={copy}>
-            {copied ? <CheckCheck size={18} /> : <Copy size={18} />}
-            {t(" 내용 복사")}
-          </button>
-        </div>
-        <p className="form-status" role="status">
-          {t(status)}
-        </p>
-      </form>
+          <p className="form-note">
+            {t(
+              "연락처나 이메일 중 하나는 꼭 적어주세요. 문의 응대를 위해 입력한 내용을 접수 후 1년간 보관합니다.",
+            )}{" "}
+            <a href="/privacy/#data">{t("개인정보처리방침")}</a>
+          </p>
+          <div className="form-actions">
+            <button
+              className="button button-dark"
+              type="submit"
+              disabled={state === "sending"}
+            >
+              {state === "sending" ? t("보내는 중…") : t("문의 보내기")}
+            </button>
+            {state === "failed" && (
+              <>
+                <a className="button button-outline" href={mailto}>
+                  {t("이메일로 보내기 ")}
+                  <ArrowUpRight size={18} />
+                </a>
+                <button className="copy-button" type="button" onClick={copy}>
+                  {copied ? <CheckCheck size={18} /> : <Copy size={18} />}
+                  {t(" 내용 복사")}
+                </button>
+              </>
+            )}
+          </div>
+          <p className="form-status" role="status">
+            {t(status)}
+          </p>
+        </form>
+      )}
       <a className="dialog-email" href={`mailto:${company.email}`}>
         <Mail size={16} />
         {company.email}

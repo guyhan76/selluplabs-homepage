@@ -525,5 +525,17 @@
   "필요한 만큼만.": "Only what you need.",
   "제품, 핵심 문구, 가격과 구매 안내를 한 장에 배치합니다. 실제 사례 {count}장을 넘겨보고 눌러서 크게 확인하세요.": "Product, key message, price and how to buy, laid out in one image. Browse {count} real examples and tap any to view it full size.",
   "첫 장에서 시선을 끌고, 마지막 장에서 구매나 상담으로 안내합니다. 캠페인을 골라 처음부터 끝까지 넘겨보세요.": "The first card catches the eye; the last one leads to a purchase or enquiry. Pick a campaign and swipe from start to finish.",
-  "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.": "Turn photos of boxes, shopping bags, stickers, pouches and containers into product pages and promotional images. Browse {count} real examples across {categories} categories."
+  "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.": "Turn photos of boxes, shopping bags, stickers, pouches and containers into product pages and promotional images. Browse {count} real examples across {categories} categories.",
+  "남겨주신 연락처로 확인 후 연락드리겠습니다.": "We'll review it and get back to you using the contact details you left.",
+  "닫기": "Close",
+  "문의 보내기": "Send inquiry",
+  "문의가 접수되었습니다.": "Your inquiry has been received.",
+  "보내는 중…": "Sending…",
+  "연락처나 이메일 중 하나는 꼭 적어주세요.": "Please enter a phone number or an email address.",
+  "연락처나 이메일 중 하나는 꼭 적어주세요. 문의 응대를 위해 입력한 내용을 접수 후 1년간 보관합니다.": "Please enter a phone number or an email address. To respond, we keep what you submit for one year after we receive it.",
+  "이메일로 보내기": "Send by email",
+  "입력 내용을 다시 확인해주세요. 연락처는 숫자로, 이메일은 주소 형식으로 적어주세요.": "Please check your entries. Use digits for the phone number and a full address for email.",
+  "지금은 문의를 저장하지 못했습니다. 아래 이메일로 보내주시면 바로 확인하겠습니다.": "We couldn't save your inquiry right now. Please send it to the email address below and we'll pick it up.",
+  "짧은 시간에 문의가 많이 접수되었습니다. 잠시 후 다시 보내거나 이메일로 보내주세요.": "Too many inquiries were sent in a short time. Please try again shortly or send it by email.",
+  "홈페이지 제작 문의": "Website design"
 }

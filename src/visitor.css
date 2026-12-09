@@ -450,3 +450,45 @@
     height: 18px;
   }
 }
+
+/* Contact form: saved to the site's inquiry inbox. */
+.inquiry-trap {
+  position: absolute !important;
+  left: -10000px;
+  width: 1px !important;
+  height: 1px;
+  opacity: 0;
+}
+.form-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.form-actions .button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.inquiry-sent {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 28px;
+  padding: 26px 24px;
+  border-radius: 12px;
+  background: #f5f5f7;
+}
+.inquiry-sent > svg {
+  color: #1f8f4e;
+}
+.inquiry-sent-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.inquiry-sent p {
+  color: #414754;
+  line-height: 1.7;
+}
+.inquiry-sent .button {
+  margin-top: 8px;
+}

@@ -1,3 +1,5 @@
+import { handleApi } from "./inquiries.js";
+
 const canonicalOrigin = "https://www.selluplabs.com";
 const productionHosts = new Set([
   "selluplabs.com",
@@ -11,6 +13,16 @@ export default {
     // Local development and deployment previews remain usable.
     if (productionHosts.has(url.hostname) && url.origin !== canonicalOrigin) {
       return Response.redirect(canonicalOrigin + url.pathname + url.search, 308);
+    }
+    if (url.pathname.startsWith("/api/")) return handleApi(request, env);
+    // The inquiry inbox: never cached, never indexed.
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
+      const page = await env.ASSETS.fetch(request);
+      const headers = new Headers(page.headers);
+      headers.set("x-robots-tag", "noindex, nofollow");
+      headers.set("cache-control", "no-store");
+      headers.set("referrer-policy", "no-referrer");
+      return new Response(page.body, { status: page.status, headers });
     }
     const response = await env.ASSETS.fetch(request);
     if (
