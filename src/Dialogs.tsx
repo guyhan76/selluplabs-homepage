@@ -257,7 +257,7 @@ export function ContactDialog({
       </a>
       <div className="dialog-contact-details">
         <a href={company.phoneHref}>
-          {company.phone}
+          {language === "en" ? company.phone : company.domesticPhone}
         </a>
         <address>
           {language === "en" ? company.englishLocation : company.location}
