@@ -77,7 +77,7 @@ function useRevealOnScroll() {
     return () => observer.disconnect();
   }, []);
 }
-/* On the dark footer the mark is the white cut-out version, so the
+/* On the dark header and footer the mark is the white cut-out version, so the
    square does not disappear into the background. */
 function Brand({ light = false }: { light?: boolean }) {
   return (
@@ -125,7 +125,7 @@ export default function App() {
       <header className="site-header">
         <div className="header-inner wrap">
           <a className="brand-link" href="#home" aria-label={t("셀업랩스 홈")}>
-            <Brand />
+            <Brand light />
           </a>
           <nav className="desktop-nav" aria-label={t("주 메뉴")}>
             {navigation.map((item) => (
