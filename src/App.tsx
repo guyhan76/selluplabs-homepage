@@ -77,10 +77,17 @@ function useRevealOnScroll() {
     return () => observer.disconnect();
   }, []);
 }
-function Brand() {
+/* On the dark footer the mark is the white cut-out version, so the
+   square does not disappear into the background. */
+function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className="brand">
-      <img src="/favicon.svg?v=2" width="32" height="32" alt="" />
+      <img
+        src={light ? "/logo-mark-light.svg" : "/favicon.svg?v=2"}
+        width="32"
+        height="32"
+        alt=""
+      />
       <span>
         sell<span className="brand-up">up</span>labs
         <span className="brand-period">.</span>
@@ -245,7 +252,7 @@ export default function App() {
         <div className="wrap">
           <div className="footer-top">
             <a href="#home" aria-label={t("셀업랩스 홈")}>
-              <Brand />
+              <Brand light />
             </a>
             <a href="#home" className="back-top">
               {t("맨 위로 ")}
