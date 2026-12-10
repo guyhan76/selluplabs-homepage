@@ -9,6 +9,16 @@
     website: "홈페이지 제작",
     other: "기타",
   };
+  // Korean numbers (+82 10…, 01012345678) are shown the domestic way: 010-1234-5678.
+  const domesticPhone = (raw) => {
+    let d = raw.replace(/[^0-9+]/g, "");
+    if (d.startsWith("+82")) d = "0" + d.slice(3).replace(/^0/, "");
+    if (!/^0\d{8,10}$/.test(d) && !/^1[5-9]\d{6}$/.test(d)) return null;
+    if (/^1/.test(d)) return d.slice(0, 4) + "-" + d.slice(4);
+    const head = d.startsWith("02") ? 2 : 3;
+    const tail = d.length - 4;
+    return [d.slice(0, head), d.slice(head, tail), d.slice(tail)].join("-");
+  };
   let status = "new";
   let pendingDelete = null;
 
@@ -55,8 +65,9 @@
       const contacts = node.querySelector(".contacts");
       if (item.phone) {
         const a = document.createElement("a");
-        a.href = "tel:" + item.phone.replace(/[^0-9+]/g, "");
-        a.textContent = item.phone;
+        const local = domesticPhone(item.phone);
+        a.href = "tel:" + (local ? local.replace(/-/g, "") : item.phone.replace(/[^0-9+]/g, ""));
+        a.textContent = local || item.phone;
         contacts.append(a);
       }
       if (item.email) {
