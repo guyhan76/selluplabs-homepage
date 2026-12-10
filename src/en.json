@@ -537,5 +537,11 @@
   "입력 내용을 다시 확인해주세요. 연락처는 숫자로, 이메일은 주소 형식으로 적어주세요.": "Please check your entries. Use digits for the phone number and a full address for email.",
   "지금은 문의를 저장하지 못했습니다. 아래 이메일로 보내주시면 바로 확인하겠습니다.": "We couldn't save your inquiry right now. Please send it to the email address below and we'll pick it up.",
   "짧은 시간에 문의가 많이 접수되었습니다. 잠시 후 다시 보내거나 이메일로 보내주세요.": "Too many inquiries were sent in a short time. Please try again shortly or send it by email.",
-  "홈페이지 제작 문의": "Website design"
+  "홈페이지 제작 문의": "Website design",
+  "상품 사진 한 장과 짧은 설명이면 됩니다.": "One product photo and a short description are all it takes.",
+  "한 장짜리 광고인지, 넘겨보는 캐러셀인지 고릅니다.": "Choose a single one-page ad or a swipeable carousel.",
+  "문구, 배치, 구매 안내까지 갖춘 광고가 나옵니다.": "You get a finished ad with copy, layout and a call to buy.",
+  "광고로 만들기 전의 러닝화 원본 사진": "The original running-shoe photo before it became an ad",
+  "같은 사진으로 완성한 러닝화 원페이지 광고": "The one-page running-shoe ad made from the same photo",
+  "실제 원본 사진과 aiadcast가 만든 광고입니다.": "A real original photo and the ad aiadcast made from it."
 }

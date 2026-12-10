@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
@@ -70,31 +70,104 @@ export function CompareSection() {
   );
 }
 
+/* How it works, told by the product itself: the section pins while the
+   visitor scrolls, and the same running-shoe photo is chosen, framed and
+   turned into the finished ad it really became. Without motion (or with
+   reduced motion) it is a plain section showing the finished state. */
+const howPhoto = "/images/campaigns/single/running-shoe-source.webp";
+const howAd = "/images/campaigns/single/running-shoe.webp";
+
+function usePinnedProgress() {
+  const track = useRef<HTMLDivElement>(null);
+  const [pinned, setPinned] = useState(false);
+  const [step, setStep] = useState(2);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const element = track.current;
+    if (!element) return;
+    setPinned(true);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const box = element.getBoundingClientRect();
+      const room = box.height - window.innerHeight;
+      const progress = room > 0 ? Math.min(1, Math.max(0, -box.top / room)) : 1;
+      // The ad is drawn in over the last stretch of the scroll.
+      const reveal = Math.min(1, Math.max(0, (progress - 0.58) / 0.3));
+      element.style.setProperty("--how-progress", progress.toFixed(4));
+      element.style.setProperty("--how-reveal", reveal.toFixed(4));
+      setStep(progress < 0.3 ? 0 : progress < 0.58 ? 1 : 2);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+  return { track, pinned, step };
+}
+
 export function HowSection() {
   const { t } = useI18n();
-  const steps = [t("사진 올리기"), t("원페이지·캐러셀 선택"), t("3분 뒤 완성")];
+  const { track, pinned, step } = usePinnedProgress();
+  const steps = [
+    { title: t("사진 올리기"), detail: t("상품 사진 한 장과 짧은 설명이면 됩니다.") },
+    { title: t("원페이지·캐러셀 선택"), detail: t("한 장짜리 광고인지, 넘겨보는 캐러셀인지 고릅니다.") },
+    { title: t("3분 뒤 완성"), detail: t("문구, 배치, 구매 안내까지 갖춘 광고가 나옵니다.") },
+  ];
   return (
-    <section className="lean-section how-section" id="how" aria-labelledby="how-title">
-      <div className="wrap">
-        <h2 className="lean-title" id="how-title">
-          {t("사진 한 장이면")}
-          <br />
-          <span>{t("충분해요.")}</span>
-        </h2>
-        <ol className="how-steps">
-          {steps.map((step, index) => (
-            <li key={step}>
-              <span className="how-number" aria-hidden="true">
-                {index + 1}
+    <section
+      className={"lean-section how-section" + (pinned ? " is-pinned" : "")}
+      id="how"
+      aria-labelledby="how-title"
+    >
+      <div className="how-track" ref={track} data-step={step}>
+        <div className="how-sticky wrap">
+          <div className="how-copy">
+            <h2 className="lean-title" id="how-title">
+              {t("사진 한 장이면")}
+              <br />
+              <span>{t("충분해요.")}</span>
+            </h2>
+            <ol className="how-steps">
+              {steps.map((item, index) => (
+                <li key={item.title} className={index <= step ? "is-on" : undefined} aria-current={index === step ? "step" : undefined}>
+                  <span className="how-number" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <span className="how-text">
+                    <strong>{item.title}</strong>
+                    <small>{item.detail}</small>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <figure className="how-visual">
+            <div className="how-device">
+              <img className="how-photo" src={howPhoto} alt={t("광고로 만들기 전의 러닝화 원본 사진")} width="483" height="592" loading="lazy" decoding="async" />
+              <span className="how-formats" aria-hidden="true">
+                <span className="is-picked">{t("원페이지")} <small>9:16</small></span>
+                <span>{t("캐러셀")} <small>4:5</small></span>
               </span>
-              {step}
-            </li>
-          ))}
-        </ol>
-        <p className="lean-line">
-          {t("인스타그램 · 스마트스토어 · 블로그 · 릴스 · 제안서에 바로 쓰세요.")}
-        </p>
+              <span className="how-ad">
+                <img src={howAd} alt={t("같은 사진으로 완성한 러닝화 원페이지 광고")} width="1080" height="1920" loading="lazy" decoding="async" />
+              </span>
+              <span className="how-scan" aria-hidden="true" />
+            </div>
+            <figcaption>{t("실제 원본 사진과 aiadcast가 만든 광고입니다.")}</figcaption>
+          </figure>
+        </div>
       </div>
+      <p className="lean-line wrap">
+        {t("인스타그램 · 스마트스토어 · 블로그 · 릴스 · 제안서에 바로 쓰세요.")}
+      </p>
     </section>
   );
 }
