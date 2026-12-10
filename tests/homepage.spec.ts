@@ -834,9 +834,10 @@ test("packaging ads have their own section with featured picks and the full arch
 test("the aiadcast logo appears in its supplied colours on light and dark", async ({
   page,
 }) => {
+  // The first screen is dark, so it carries the logo made for dark grounds.
   const hero = page.locator(".product-signature img");
   await expect(hero).toHaveAttribute("alt", "aiadcast");
-  await expect(hero).toHaveAttribute("src", "/images/aiadcast-logo-light.webp");
+  await expect(hero).toHaveAttribute("src", "/images/aiadcast-logo-dark.webp");
   expect(await hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1132);
   const ours = page.locator(".compare-card.is-ours .compare-logo");
   await ours.scrollIntoViewIfNeeded();

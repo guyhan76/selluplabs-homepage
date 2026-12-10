@@ -42,6 +42,14 @@ const heroSourcePhotos: Partial<Record<string, string>> = {
   "running-shoe": `${assetRoot}/single/running-shoe-source.webp`,
 };
 
+/* The wall of finished ads drifting behind the first screen: every
+   one-page example, in two rows that run in opposite directions. Purely
+   decorative, so it is hidden from assistive technology. */
+const wallRows = [
+  singles.filter((_, index) => index % 2 === 0),
+  singles.filter((_, index) => index % 2 === 1),
+];
+
 const heroAds = heroIds
   .map((id) => singles.findIndex((example) => example.id === id))
   .filter((index) => index >= 0);
@@ -181,6 +189,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   const [packagingView, setPackagingView] = useState<"rail" | "all">("rail");
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const singleRail = useRef<HTMLUListElement>(null);
   const seriesRail = useRef<HTMLUListElement>(null);
   const packagingRail = useRef<HTMLUListElement>(null);
@@ -271,10 +280,30 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   return (
     <>
       <section id="home" className="campaign-hero" aria-labelledby="hero-title">
+        <div className="ad-wall" aria-hidden="true">
+          {wallRows.map((row, rowIndex) => (
+            <div className="ad-wall-row" key={rowIndex}>
+              {/* Two copies of the row so the loop never shows a seam. */}
+              <div className="ad-wall-track">
+                {[...row, ...row].map((example, index) => (
+                  <img
+                    key={`${example.id}-${index}`}
+                    src={singlePath(example.id, true)}
+                    alt=""
+                    width="300"
+                    height="533"
+                    decoding="async"
+                    fetchPriority="low"
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
         <div className="wrap campaign-intro">
           <p className="product-signature">
             <img
-              src="/images/aiadcast-logo-light.webp"
+              src="/images/aiadcast-logo-dark.webp"
               alt="aiadcast"
               width="1132"
               height="179"
@@ -579,7 +608,8 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               {t("캐러셀 만들기")} <ArrowUpRight size={17} />
             </a>
           </header>
-          <div className="wrap">
+          <div className="wrap series-layout">
+          <div className="series-picker">
             <ul
               className="campaign-picker"
               aria-label={t("캐러셀 캠페인 {count}세트", {
@@ -614,6 +644,9 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               ))}
             </ul>
           </div>
+          {/* The carousel plays inside a phone, the way it is seen on a feed. */}
+          <div className="phone-stage">
+          <span className="phone-island" aria-hidden="true" />
           <ul
             ref={seriesRail}
             id="carousel-cards"
@@ -625,6 +658,25 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             })}
             onScroll={seriesNav.onScroll}
             onKeyDown={seriesNav.onKeyDown}
+            /* Inside the phone a swipe turns exactly one card, as on a
+               feed; vertical moves are left to the page. */
+            onTouchStart={(e) => {
+              swipe.current = {
+                x: e.touches[0].clientX,
+                y: e.touches[0].clientY,
+              };
+            }}
+            onTouchCancel={() => {
+              swipe.current = null;
+            }}
+            onTouchEnd={(e) => {
+              if (!swipe.current) return;
+              const dx = e.changedTouches[0].clientX - swipe.current.x,
+                dy = e.changedTouches[0].clientY - swipe.current.y;
+              swipe.current = null;
+              if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy))
+                seriesNav.move(dx < 0 ? 1 : -1);
+            }}
           >
             {Array.from({ length: campaign.cards }, (_, offset) => {
               const card = offset + 1;
@@ -682,6 +734,8 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
                 <ChevronRight size={20} />
               </button>
             </div>
+          </div>
+          </div>
           </div>
           <p className="wrap sample-note">
             {t(

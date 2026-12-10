@@ -46,6 +46,37 @@ const faqCopy = [
     answer: "네. 휴대폰과 PC 웹에서 바로 쓸 수 있어요. Google Play 앱은 출시 예정, iOS 앱은 준비 중이에요.",
   },
 ];
+/* Headings and blocks rise into place as they scroll into view. Marked
+   with data attributes (not classes React owns), and skipped entirely for
+   reduced motion, so content is never hidden without the effect. */
+const revealTargets =
+  ".format-head, .campaign-picker, .lean-title, .compare-pair, .plan-list, .faq-layout, .company-facts-line, .final-button";
+function useRevealOnScroll() {
+  useEffect(() => {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          (entry.target as HTMLElement).dataset.reveal = "shown";
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
+    );
+    document.querySelectorAll<HTMLElement>(revealTargets).forEach((element) => {
+      if (element.closest(".how-sticky")) return;
+      if (element.getBoundingClientRect().top < window.innerHeight) return;
+      element.dataset.reveal = "waiting";
+      observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, []);
+}
 function Brand() {
   return (
     <span className="brand">
@@ -64,6 +95,7 @@ export default function App() {
   const address =
     language === "en" ? company.englishLocation : company.location;
   const [menuOpen, setMenuOpen] = useState(false);
+  useRevealOnScroll();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const contactRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLDialogElement>(null);
