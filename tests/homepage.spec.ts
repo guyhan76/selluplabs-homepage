@@ -291,54 +291,83 @@ test("app dialog has a real screenshot and starts on the web before the Play rel
   await expect(dialog).not.toBeVisible();
 });
 
-test("contact form validates input, copies the inquiry, and clearly identifies email handoff", async ({
+test("contact form saves the inquiry to the site and confirms it", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const sent: Record<string, string>[] = [];
+  await page.route("**/api/inquiries", async (route) => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({ status: 201, json: { ok: true } });
+  });
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "서비스 도입·협업 문의" });
   await expect(dialog).toBeVisible();
-  await dialog
-    .getByRole("button", { name: "이메일로 문의하기", exact: true })
-    .click();
+  await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
   expect(
     await dialog
       .locator("form")
       .evaluate((form: HTMLFormElement) => form.checkValidity()),
   ).toBe(false);
   await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
-  await dialog.getByLabel("회신 이메일").fill("tester@example.com");
   await dialog
     .getByLabel("문의 유형")
-    .selectOption({ label: "비즈니스·기술 협력" });
-  await dialog
-    .getByLabel("문의 내용")
-    .fill("자동 검증용 문의 내용입니다. 이메일은 발송하지 않습니다.");
-  expect(
-    await dialog
-      .locator("form")
-      .evaluate((form: HTMLFormElement) => form.checkValidity()),
-  ).toBe(true);
-  await dialog.getByRole("button", { name: "내용 복사", exact: true }).click();
-  await expect(dialog.getByRole("status")).toContainText(
-    "문의 내용을 복사했습니다",
+    .selectOption({ label: "홈페이지 제작 문의" });
+  await dialog.getByLabel("문의 내용").fill("자동 검증용 문의 내용입니다.");
+  await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
+  await expect(dialog.getByRole("status").last()).toContainText(
+    "연락처나 이메일 중 하나는 꼭 적어주세요",
   );
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain("selluplabs@gmail.com");
-  expect(copied).toContain("브라우저 검증 회사");
-  expect(copied).toContain("비즈니스·기술 협력");
-  await expect(dialog.locator(".form-note")).toContainText(
-    "기기의 이메일 앱이 열립니다",
-  );
+  expect(sent).toHaveLength(0);
+  await dialog.getByLabel("연락처").fill("010-1234-5678");
+  await expect(dialog.locator(".form-note")).toContainText("1년간 보관");
   await expect(
-    dialog.getByRole("link", { name: "selluplabs@gmail.com" }),
-  ).toHaveAttribute("href", "mailto:selluplabs@gmail.com");
-  await dialog.getByRole("button", { name: "문의 창 닫기" }).click();
+    dialog.locator(".form-note a[href='/privacy/#data']"),
+  ).toHaveText("개인정보처리방침");
+  await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
+  await expect(dialog).toContainText("문의가 접수되었습니다.");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({
+    name: "브라우저 검증 회사",
+    phone: "010-1234-5678",
+    type: "website",
+    language: "ko",
+    website: "",
+  });
+  await dialog.getByRole("button", { name: "닫기", exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect(
     page.getByRole("button", { name: "문의하기", exact: true }),
   ).toBeFocused();
+});
+
+test("contact form keeps the draft and offers email when saving fails", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.route("**/api/inquiries", (route) =>
+    route.fulfill({ status: 503, json: { error: "storage_unavailable" } }),
+  );
+  await page.getByRole("button", { name: "문의하기", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "서비스 도입·협업 문의" });
+  await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
+  await dialog.getByLabel("회신 이메일").fill("tester@example.com");
+  await dialog
+    .getByLabel("문의 유형")
+    .selectOption({ label: "비즈니스·기술 협력" });
+  await dialog.getByLabel("문의 내용").fill("자동 검증용 문의 내용입니다.");
+  await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
+  await expect(dialog.getByRole("status").last()).toContainText(
+    "문의를 저장하지 못했습니다",
+  );
+  await expect(dialog.getByLabel("이름 / 회사명")).toHaveValue("브라우저 검증 회사");
+  await expect(
+    dialog.getByRole("link", { name: "이메일로 보내기" }),
+  ).toHaveAttribute("href", /^mailto:selluplabs@gmail\.com\?subject=/);
+  await dialog.getByRole("button", { name: "내용 복사", exact: true }).click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("selluplabs@gmail.com");
+  expect(copied).toContain("비즈니스·기술 협력");
 });
 
 test("FAQ answers expand and collapse and navigation reaches the right section", async ({
@@ -494,11 +523,14 @@ test("English gallery, FAQ and app introduction are translated and functional", 
   expect(accessibility.violations).toEqual([]);
 });
 
-test("English contact form retains draft details and copies a localized inquiry", async ({
+test("English contact form keeps the draft across languages and sends it", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const sent: Record<string, string>[] = [];
+  await page.route("**/api/inquiries", async (route) => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({ status: 201, json: { ok: true } });
+  });
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
   await page.getByLabel("이름 / 회사명").fill("Example Company");
   await page.getByLabel("회신 이메일").fill("test@example.com");
@@ -516,21 +548,14 @@ test("English contact form retains draft details and copies a localized inquiry"
     "Example Company",
   );
   await expect(dialog.getByLabel("Inquiry type")).toHaveValue("partnership");
-  await dialog
-    .getByRole("button", { name: "Copy message", exact: true })
-    .click();
-  await expect(dialog.getByRole("status")).toContainText(
-    "Your inquiry has been copied",
-  );
-  const body = await page.evaluate(() => navigator.clipboard.readText());
-  expect(body).toContain("Inquiry type: Business / technology partnership");
-  expect(body).toContain("Reply email: test@example.com");
-  expect(body).toContain("selluplabs@gmail.com");
-  expect(body).not.toMatch(/[가-힣]/);
+  expect(await dialog.innerText()).not.toMatch(/[가-힣]/);
   const accessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(accessibility.violations).toEqual([]);
+  await dialog.getByRole("button", { name: "Send inquiry", exact: true }).click();
+  await expect(dialog).toContainText("Your inquiry has been received.");
+  expect(sent[0]).toMatchObject({ email: "test@example.com", language: "en" });
 });
 
 test("English layout and language controls fit phones, tablets and desktop screens", async ({

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>문의 관리 | 셀업랩스</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="logo" href="/">selluplabs<span>.</span></a>
+      <span class="bar-title">문의 관리</span>
+      <button type="button" class="link-button" id="logout" hidden>로그아웃</button>
+    </header>
+
+    <main>
+      <section id="login" class="card login" hidden>
+        <h1>관리자 로그인</h1>
+        <p class="muted">홈페이지로 들어온 상담 문의를 확인합니다.</p>
+        <form id="login-form">
+          <label for="password">비밀번호</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <button type="submit" class="primary">로그인</button>
+          <p class="message" id="login-message" role="status"></p>
+        </form>
+      </section>
+
+      <section id="setup" class="card" hidden>
+        <h1>관리자 비밀번호를 먼저 정해 주세요</h1>
+        <ol class="steps">
+          <li>Cloudflare 대시보드에서 <b>Workers &amp; Pages → selluplabs-homepage</b>를 엽니다.</li>
+          <li><b>Settings → Variables and Secrets</b>에서 <b>Add</b>를 누릅니다.</li>
+          <li>Type은 <b>Secret</b>, 이름은 <code>ADMIN_PASSWORD</code>, 값에 비밀번호를 넣고 배포합니다.</li>
+          <li>이 페이지를 새로고침합니다.</li>
+        </ol>
+      </section>
+
+      <section id="inbox" hidden>
+        <div class="tabs" role="tablist" aria-label="문의 상태">
+          <button type="button" role="tab" data-status="new" aria-selected="true">새 문의 <span id="count-new">0</span></button>
+          <button type="button" role="tab" data-status="done" aria-selected="false">처리 완료 <span id="count-done">0</span></button>
+          <button type="button" role="tab" data-status="all" aria-selected="false">전체</button>
+        </div>
+        <p class="muted retention" id="retention"></p>
+        <p class="message" id="inbox-message" role="status"></p>
+        <ul class="list" id="list"></ul>
+        <p class="empty" id="empty" hidden>표시할 문의가 없습니다.</p>
+      </section>
+    </main>
+
+    <template id="item-template">
+      <li class="card item">
+        <div class="item-head">
+          <span class="type"></span>
+          <time class="muted"></time>
+        </div>
+        <h2 class="name"></h2>
+        <div class="contacts"></div>
+        <p class="text"></p>
+        <div class="actions">
+          <button type="button" class="primary toggle"></button>
+          <button type="button" class="danger remove">삭제</button>
+        </div>
+      </li>
+    </template>
+
+    <script src="/admin/admin.js" defer></script>
+  </body>
+</html>
