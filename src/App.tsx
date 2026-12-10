@@ -240,7 +240,7 @@ export default function App() {
             </div>
             <div className="footer-contact-details">
               <a href={company.phoneHref}>
-                {language === "en" ? company.phone : company.domesticPhone}
+                {company.phone}
               </a>
               <a href={`mailto:${company.email}`}>{company.email}</a>
             </div>

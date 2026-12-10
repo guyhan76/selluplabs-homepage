@@ -433,7 +433,7 @@ test("company contact information is accurate and actionable in both languages",
   const address = "서울특별시 마포구 양화로 176 B2001-30호";
   const footer = page.locator("footer");
   await expect(footer).toContainText(address);
-  await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
+  await expect(footer.locator("a[href='tel:01056356211']")).toHaveText(
     "010-5635-6211",
   );
   await expect(
@@ -447,8 +447,8 @@ test("company contact information is accurate and actionable in both languages",
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(footer).toContainText("176 Yanghwa-ro");
-  await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
-    "+82 10-5635-6211",
+  await expect(footer.locator("a[href='tel:01056356211']")).toHaveText(
+    "010-5635-6211",
   );
   await expect(page.locator("#about")).toContainText("1 patent application");
 });
