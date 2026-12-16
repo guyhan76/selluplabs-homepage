@@ -27,14 +27,14 @@ test("first screen explains the business and loads real product output without J
     "캐러셀은\u00a05분이면 완성됩니다",
   );
   await expect(page.locator(".hero-facts")).toContainText("상업적 이용 가능");
-  // The heading stays on one line on every tested screen.
+  // The heading breaks once, by design, and never more on any screen.
   const heading = await page
     .getByRole("heading", { level: 1 })
     .evaluate((element) => {
       const style = getComputedStyle(element);
       return element.getBoundingClientRect().height / parseFloat(style.lineHeight);
     });
-  expect(heading).toBeLessThan(1.5);
+  expect(heading).toBeLessThan(2.5);
   await expect(page.locator(".campaign-description")).toBeInViewport();
   await expect(
     page.getByRole("link", { name: "광고 만들기", exact: true }),
@@ -42,7 +42,7 @@ test("first screen explains the business and loads real product output without J
   await expect(page.locator("footer")).toContainText("셀업랩스 주식회사");
   await expect(page.locator("#technology")).toContainText("특허 1건 출원");
   await expect(page.locator("#technology")).toContainText("10-2026-0158120");
-  await expect(page.locator(".hero-ad img")).toHaveCount(3);
+  await expect(page.locator(".hero-ad img")).toHaveCount(1);
   const photo = page.locator(".hero-ads .is-lead img");
   await expect(photo).toBeInViewport();
   await expect
@@ -774,7 +774,8 @@ test("the hero opens real finished ads and links distinguish formats", async ({
         (image as HTMLImageElement).src.replace(/^.*\/|(-sm)?\.webp$/g, ""),
       ),
     );
-  expect(order).toEqual(["smart-tv", "running-shoe", "down-coat"]);
+  // The first screen tells one story: the running-shoe photo becoming its ad.
+  expect(order).toEqual(["running-shoe"]);
   await page
     .getByRole("button", { name: "러닝화 원페이지 광고 크게 보기" })
     .click();
@@ -834,10 +835,9 @@ test("packaging ads have their own section with featured picks and the full arch
 test("the aiadcast logo appears in its supplied colours on light and dark", async ({
   page,
 }) => {
-  // The first screen is dark, so it carries the logo made for dark grounds.
   const hero = page.locator(".product-signature img");
   await expect(hero).toHaveAttribute("alt", "aiadcast");
-  await expect(hero).toHaveAttribute("src", "/images/aiadcast-logo-dark.webp");
+  await expect(hero).toHaveAttribute("src", "/images/aiadcast-logo-light.webp");
   expect(await hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1132);
   const ours = page.locator(".compare-card.is-ours .compare-logo");
   await ours.scrollIntoViewIfNeeded();

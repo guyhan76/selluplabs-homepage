@@ -1,6 +1,6 @@
 /* Sensory layer, loaded last. One idea per screen, large type, and a
    steady light/dark rhythm:
-   hero (dark) → one-page (light) → carousel (dark) → packaging (light)
+   hero (warm light, pinned) → one-page (light) → carousel (dark) → packaging (light)
    → compare (grey) → how (dark, pinned) → pricing (grey) → FAQ (light)
    → final call (dark) → company (grey) → footer (dark).
    The only accent is the orange of the aiadcast mark. */
@@ -15,40 +15,40 @@
   --night-muted: #a1a1a6;
 }
 
-/* Header: dark glass across the whole page. */
+/* Header: warm light glass, the colour of the first screen. */
 .site-header {
-  background: rgb(10 10 12 / 92%);
+  background: rgb(246 243 238 / 88%);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
-  color: var(--night-text);
-  border-color: rgb(255 255 255 / 8%);
+  color: #121212;
+  border-color: rgb(0 0 0 / 6%);
 }
 .site-header .brand-up,
 .site-header .brand-period {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .site-header .desktop-nav a,
 .site-header .language-switch button {
-  color: #c7c7cc;
+  color: #55555a;
 }
 .site-header .desktop-nav a:hover,
 .site-header .language-switch button[aria-pressed="true"] {
-  color: #fff;
+  color: #121212;
 }
 .header-contact {
-  background: rgb(255 255 255 / 12%);
-  color: var(--night-text);
+  background: #121212;
+  color: #fff;
 }
 .header-contact:hover {
-  background: rgb(255 255 255 / 20%);
+  background: #000;
 }
 .menu-toggle,
 .mobile-nav a {
-  color: var(--night-text);
+  color: #121212;
 }
 .mobile-nav,
 .mobile-nav a {
-  border-color: rgb(255 255 255 / 10%);
+  border-color: rgb(0 0 0 / 8%);
 }
 
 /* Buttons and links in the accent. Dark ink on orange keeps 7:1. */
@@ -78,126 +78,222 @@
   color: var(--accent-ink);
 }
 
-/* ---------- Hero: full screen, ads drifting behind ---------- */
+/* ---------- Hero: a scroll story ----------
+   Words on the left, a tall frame on the right. While the hero is pinned,
+   scrolling draws the finished ad up over the original photo (--reveal,
+   0 to 1, set by useScrollScene) and the three step bars fill in turn. */
 .campaign-hero {
-  position: relative;
-  isolation: isolate;
-  min-height: calc(100svh - 56px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(56px, 7vw, 112px) 0 clamp(40px, 5vw, 72px);
-  background: var(--night);
-  color: var(--night-text);
+  --story-bg: #f6f3ee;
+  padding: 0;
+  overflow: visible;
+  background: var(--story-bg);
+  color: #121212;
+  text-align: left;
 }
-/* Darkness behind the words, the wall glowing through below them. */
-.campaign-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 58% 46% at 50% 22%, #000 35%, rgb(0 0 0 / 0%) 100%),
-    radial-gradient(ellipse 40% 36% at 50% 74%, rgb(244 119 44 / 22%), rgb(0 0 0 / 0%) 70%),
-    linear-gradient(to bottom, rgb(0 0 0 / 92%) 0%, rgb(0 0 0 / 55%) 46%, rgb(0 0 0 / 62%) 82%, #000 100%);
+.story-track {
+  --reveal: 1;
 }
-.ad-wall {
-  position: absolute;
-  inset: 26% 0 0;
-  z-index: -2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(14px, 1.4vw, 22px);
-  overflow: hidden;
-  pointer-events: none;
-  transform: perspective(1600px) rotateX(14deg) scale(1.08);
-  transform-origin: 50% 0;
+.campaign-hero.is-pinned .story-track {
+  height: 240vh;
 }
-.ad-wall-row {
-  overflow: hidden;
+.story-sticky {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4vw;
+  padding-block: clamp(48px, 6vw, 88px);
 }
-.ad-wall-track {
-  display: flex;
-  gap: clamp(14px, 1.4vw, 22px);
-  width: max-content;
-  animation: ad-wall-drift 150s linear infinite;
-}
-.ad-wall-row:nth-child(2) .ad-wall-track {
-  animation-direction: reverse;
-  animation-duration: 170s;
-}
-.ad-wall img {
-  display: block;
-  width: auto;
-  height: clamp(220px, 23vw, 360px);
-  aspect-ratio: 9 / 16;
-  border-radius: clamp(10px, 1vw, 16px);
-  object-fit: cover;
-  opacity: 0.5;
-  filter: saturate(0.9);
-}
-@keyframes ad-wall-drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    /* Half the doubled row, plus half of one gap, lands on the copy. */
-    transform: translateX(calc(-50% - clamp(7px, 0.7vw, 11px)));
-  }
+.campaign-hero.is-pinned .story-sticky {
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  height: calc(100svh - 56px);
+  padding-block: 24px;
 }
 .product-signature img {
   height: clamp(30px, 2.8vw, 44px);
 }
 .campaign-intro h1 {
-  margin-top: 14px;
-  font-size: clamp(40px, 7vw, 116px);
-  font-weight: 750;
-  letter-spacing: -0.05em;
-  line-height: 1.06;
-  color: #fff;
+  margin: 14px 0 0;
+  font-size: clamp(42px, 6.2vw, 104px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  color: #121212;
+  text-wrap: initial;
+}
+/* English runs longer; keep it to the same two lines. */
+html[lang="en"] .campaign-intro h1 {
+  font-size: clamp(36px, 4.8vw, 84px);
+}
+.campaign-intro h1 > span {
+  color: #85807a;
 }
 .campaign-description {
   max-width: 30em;
-  margin-top: 22px;
-  font-size: clamp(17px, 1.55vw, 23px);
-  color: var(--night-muted);
+  margin: 20px 0 0;
+  font-size: clamp(16px, 1.35vw, 20px);
+  color: #55555a;
 }
 .studio-button {
-  margin-top: 34px;
+  margin-top: 30px;
   min-height: 54px;
   padding: 12px 34px;
   font-size: 17px;
   font-weight: 700;
 }
 .hero-facts {
-  margin-top: 16px;
-  color: #8e8e93;
+  margin-top: 14px;
+  color: #6f6b65;
 }
-.hero-stage {
-  margin-top: clamp(48px, 6vw, 88px);
+.story-steps {
+  display: flex;
+  gap: 10px;
+  max-width: 640px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.hero-ads li.is-lead {
-  width: clamp(240px, 24vw, 360px);
+.story-steps li {
+  position: relative;
+  flex: 1;
+  padding-top: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8a857e;
+  transition: color 0.3s ease;
 }
-.hero-ad {
-  background: var(--night-card);
+.story-steps li::before,
+.story-steps li > i {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+}
+.story-steps li::before {
+  right: 0;
+  background: #dcd7cf;
+}
+.story-steps li > i {
+  width: 0;
+  background: var(--accent);
+}
+.story-steps li:nth-child(1) > i {
+  width: 100%;
+}
+.story-steps li:nth-child(2) > i {
+  width: calc(var(--reveal) * 100%);
+}
+.story-track[data-step="2"] .story-steps li:nth-child(3) > i {
+  width: 100%;
+  transition: width 0.4s ease;
+}
+.story-steps li:nth-child(1),
+.story-track:not([data-step="0"]) .story-steps li:nth-child(2),
+.story-track[data-step="2"] .story-steps li:nth-child(3) {
+  color: #121212;
+}
+.story-stage {
+  margin: 0;
+  justify-self: center;
+  text-align: center;
+}
+.story-stage .hero-ads {
+  display: block;
+  padding: 0;
+}
+.story-stage .hero-ads li.is-lead {
+  width: auto;
+}
+.story-stage .hero-ad {
+  position: relative;
+  display: block;
+  height: min(72vh, 700px);
+  width: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 34px;
+  overflow: hidden;
+  background: #ededed;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 10%),
-    0 50px 90px -30px rgb(0 0 0 / 90%);
+    0 0 0 1px rgb(0 0 0 / 6%),
+    0 60px 120px -50px rgb(0 0 0 / 45%);
 }
-.hero-ads li.is-lead .hero-ad {
+.story-stage .hero-ad:hover {
+  transform: translateY(-4px);
+}
+.story-photo {
+  position: absolute;
+  inset: 0;
+  background: #ededed top / contain no-repeat;
+}
+.story-ad {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc((1 - var(--reveal)) * 100%) 0 0 0);
+}
+.story-ad img,
+.story-stage .hero-ad img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+.story-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((1 - var(--reveal)) * 100%);
+  height: 3px;
+  background: var(--accent);
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 14%),
-    0 40px 120px -20px rgb(244 119 44 / 45%),
-    0 50px 90px -30px rgb(0 0 0 / 90%);
+    0 0 20px 5px rgb(244 119 44 / 70%),
+    0 0 60px 14px rgb(244 119 44 / 30%);
+  opacity: calc(min(1, min(var(--reveal), 1 - var(--reveal)) * 14));
+}
+.story-badge {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 72%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  transition: opacity 0.4s ease;
+}
+.story-track[data-step="2"] .story-badge,
+.campaign-hero:not(.is-pinned) .story-badge {
+  opacity: 0;
 }
 .hero-caption {
-  color: var(--night-muted);
+  padding: 16px 0 0;
+  color: #6f6b65;
 }
-.hero-replay {
-  color: var(--accent-bright);
+
+/* Tablets: one column, so the tall frame never outgrows its half. */
+@media (max-width: 950px) {
+  .story-sticky {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .campaign-hero.is-pinned .story-sticky {
+    align-content: center;
+  }
+  .campaign-description,
+  .story-steps {
+    margin-inline: auto;
+  }
+  .story-steps {
+    width: 100%;
+  }
+  .story-stage .hero-ad {
+    height: min(46vh, 520px);
+  }
 }
 
 /* ---------- Format band ---------- */
@@ -408,9 +504,8 @@
   letter-spacing: -0.05em;
 }
 
-/* How: pinned scene. Without the effect it is a plain two-column block. */
+/* How: three steps on black. */
 .how-section {
-  padding-block: 0 clamp(80px, 9vw, 128px);
   background: var(--night);
   color: var(--night-text);
 }
@@ -418,170 +513,41 @@
 .final-cta .lean-title > span {
   color: #8e8e93;
 }
-.how-sticky {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(32px, 6vw, 96px);
-  padding-block: clamp(96px, 11vw, 160px) 40px;
-  text-align: left;
-}
-.how-section.is-pinned .how-track {
-  height: 340vh;
-}
-.how-section.is-pinned .how-sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  padding-block: 88px 32px;
-}
 .how-section .how-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-  max-width: none;
-  margin: clamp(36px, 4vw, 56px) 0 0;
+  gap: clamp(16px, 2vw, 28px);
+  max-width: 1040px;
+  margin-top: clamp(48px, 5vw, 72px);
 }
 .how-section .how-steps li {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  align-items: start;
-  gap: 18px;
-  font-size: inherit;
-  opacity: 0.38;
-  transition: opacity 0.5s ease;
-}
-.how-section .how-steps li.is-on {
-  opacity: 1;
+  align-items: center;
+  padding: 36px 24px;
+  border-radius: 24px;
+  background: var(--night-card);
 }
 .how-section .how-number {
   width: 48px;
   height: 48px;
   font-size: 19px;
-  background: var(--night-card);
-  color: var(--night-text);
-  transition: background 0.4s ease, color 0.4s ease;
-}
-.how-section li.is-on .how-number {
   background: var(--accent);
   color: #0b0b0c;
 }
 .how-text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 8px;
+  gap: 8px;
 }
 .how-text strong {
-  font-size: clamp(20px, 1.8vw, 26px);
+  font-size: clamp(19px, 1.7vw, 24px);
   font-weight: 700;
   letter-spacing: -0.03em;
 }
 .how-text small {
-  font-size: clamp(15px, 1.2vw, 17px);
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--night-muted);
   word-break: keep-all;
 }
-.how-visual {
-  justify-self: center;
-  margin: 0;
-  text-align: center;
-}
-.how-device {
-  position: relative;
-  height: min(68vh, 640px);
-  aspect-ratio: 9 / 16;
-  margin-inline: auto;
-  overflow: hidden;
-  border: 10px solid #1c1c1e;
-  border-radius: 44px;
-  background: #fff;
-  box-shadow:
-    0 0 0 2px #3a3a3c,
-    0 50px 120px -40px rgb(244 119 44 / 40%);
-}
-.how-track {
-  --how-reveal: 1;
-  --how-progress: 1;
-}
-.how-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 12% 8%;
-  transition: transform 0.7s var(--ease);
-}
-.how-track[data-step="1"] .how-photo,
-.how-track[data-step="2"] .how-photo {
-  transform: translateY(-9%) scale(0.86);
-}
-.how-formats {
-  position: absolute;
-  left: 50%;
-  bottom: 9%;
-  display: flex;
-  gap: 8px;
-  transform: translate(-50%, 16px);
-  opacity: 0;
-  transition: opacity 0.5s ease, transform 0.6s var(--ease);
-  white-space: nowrap;
-}
-.how-track[data-step="1"] .how-formats,
-.how-track[data-step="2"] .how-formats {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-.how-formats > span {
-  padding: 9px 14px;
-  border-radius: 999px;
-  background: #f2f2f4;
-  color: #3a3a3c;
-  font-size: 14px;
-  font-weight: 700;
-}
-.how-formats > span.is-picked {
-  background: #0b0b0c;
-  color: #fff;
-  box-shadow: 0 0 0 2px var(--accent);
-}
-.how-formats small {
-  margin-left: 4px;
-  font-weight: 600;
-  opacity: 0.75;
-}
-.how-ad {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(calc((1 - var(--how-reveal)) * 100%) 0 0 0);
-}
-.how-ad img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.how-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc((1 - var(--how-reveal)) * 100%);
-  height: 3px;
-  background: var(--accent);
-  box-shadow:
-    0 0 18px 4px rgb(244 119 44 / 70%),
-    0 0 60px 12px rgb(244 119 44 / 35%);
-  opacity: calc(min(1, min(var(--how-reveal), 1 - var(--how-reveal)) * 12));
-}
-.how-visual figcaption {
-  margin-top: 18px;
-  font-size: 14px;
-  color: #8e8e93;
-}
-.how-section > .lean-line {
-  margin-top: 0;
+.how-section .lean-line {
   color: var(--night-muted);
 }
 
@@ -664,29 +630,39 @@
 
 /* ---------- Phones ---------- */
 @media (max-width: 680px) {
-  .campaign-hero {
-    padding-top: 44px;
+  /* The story stacks: words, then the frame; the step bars hide. */
+  .story-sticky {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-block: 36px 48px;
+    text-align: center;
+  }
+  .campaign-hero.is-pinned .story-sticky {
+    top: 52px;
+    height: calc(100svh - 52px);
+    align-content: center;
+    padding-block: 12px;
   }
   .campaign-intro h1 {
-    font-size: clamp(30px, 8.6vw, 44px);
+    font-size: clamp(32px, 9.4vw, 44px);
   }
   .campaign-description {
-    font-size: 16px;
+    max-width: 22em;
+    margin-inline: auto;
+    font-size: 15px;
   }
-  .ad-wall {
-    inset: 40% 0 0;
+  .studio-button {
+    margin-top: 18px;
   }
-  .ad-wall img {
-    height: 190px;
+  .story-steps {
+    display: none;
   }
-  .hero-ads li.is-lead {
-    width: 52vw;
+  .story-stage .hero-ad {
+    height: min(40svh, 400px);
+    border-radius: 24px;
   }
-  .hero-ads li.is-lead .hero-ad,
-  .hero-input {
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 16%),
-      0 30px 60px -20px rgb(244 119 44 / 45%);
+  .hero-caption {
+    display: none;
   }
   .format-head h2 {
     font-size: clamp(36px, 10.4vw, 48px);
@@ -721,73 +697,23 @@
     font-size: 56px;
   }
 
-  /* The pinned scene stacks: title, phone, then the three steps. */
-  .how-sticky,
-  .how-section.is-pinned .how-sticky {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 18px;
-    text-align: center;
-  }
-  .how-section.is-pinned .how-sticky {
-    padding-block: 72px 20px;
-  }
-  .how-copy {
-    display: contents;
-  }
-  .how-section .lean-title {
-    order: 1;
-  }
-  .how-visual {
-    order: 2;
-    align-self: center;
-  }
-  .how-device {
-    height: min(48svh, 440px);
-    border-width: 8px;
-    border-radius: 34px;
-  }
-  .how-visual figcaption {
-    margin-top: 10px;
-    font-size: 12px;
-  }
-  .how-section .how-steps {
-    order: 3;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin: 0;
-  }
   .how-section .how-steps li {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 8px;
+    padding: 22px 8px;
   }
   .how-section .how-number {
-    width: 36px;
-    height: 36px;
-    font-size: 15px;
-  }
-  .how-text {
-    padding-top: 0;
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
   }
   .how-text strong {
-    font-size: 14px;
-    word-break: keep-all;
+    font-size: 15px;
   }
   .how-text small {
     display: none;
   }
-  .how-formats > span {
-    padding: 7px 10px;
-    font-size: 12px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ad-wall-track {
-    animation: none;
-  }
   [data-reveal] {
     opacity: 1;
     transform: none;
