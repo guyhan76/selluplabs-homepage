@@ -75,16 +75,17 @@ const professions = [
   },
 ] as const;
 
-/* Planning examples written to the team's script guide (head 12–16
+/* Planning examples written to the team's script guide. Each phone shows
+   a stock photo (Unsplash licence) of the kind of scene the reel would be
+   shot in; the page says these are staged examples. (head 12–16
    characters, target and number on the first screen, one action at the
-   end). They are drafts, not client work, and say so on the page. */
+   end). They are drafts, not client work. */
 const cases = [
   {
     id: "tax",
     type: "expert",
     field: "세무사",
     head: ["사장님,", "놓친 경비 5가지 체크"],
-    scene: "영수증을 펼친 책상 앞에서",
     line: "매출은 늘었는데, 통장은 왜 그대로죠?",
     target: "연매출 3억 원 이상 사업자",
     action: "체크리스트는 댓글로 받아 가세요.",
@@ -94,27 +95,24 @@ const cases = [
     type: "expert",
     field: "변호사",
     head: ["재산분할,", "상담 전 정리할 3가지"],
-    scene: "상담실, 서류를 정리하며",
     line: "무엇부터 물어봐야 할지 막막하다면",
     target: "이혼을 고민하는 분",
     action: "정리 양식은 댓글로 보내 드립니다.",
   },
   {
-    id: "labor",
+    id: "skin",
     type: "reach",
-    field: "노무사",
-    head: ["퇴직금,", "이 3가지만 확인하세요"],
-    scene: "출근길, 휴대폰 화면을 보며",
-    line: "퇴사 전에 직접 계산해 보셨어요?",
-    target: "퇴사를 앞둔 직장인",
-    action: "계산 순서는 저장해 두세요.",
+    field: "피부과 원장",
+    head: ["2030 피부과 시술,", "7가지 비교"],
+    line: "처음이라면 무엇부터 받아야 할까요?",
+    target: "피부과가 처음인 2030",
+    action: "비교표는 저장해 두세요.",
   },
   {
     id: "dental",
     type: "expert",
     field: "치과 원장",
     head: ["임플란트 상담 전", "물어볼 질문 3가지"],
-    scene: "진료실, 치아 모형을 손에 들고",
     line: "상담 때 무엇을 물어야 할지 모르셨죠?",
     target: "임플란트를 고민하는 50대",
     action: "질문 목록은 댓글로 받아 가세요.",
@@ -124,7 +122,6 @@ const cases = [
     type: "human",
     field: "한의원 원장",
     head: ["진료가 끝난 뒤,", "원장의 30분"],
-    scene: "불 꺼진 진료실, 차트를 정리하며",
     line: "오늘 받은 질문을 다시 적어 봅니다",
     target: "동네 한의원을 찾는 분",
     action: "궁금한 점은 댓글로 남겨 주세요.",
@@ -134,7 +131,6 @@ const cases = [
     type: "convert",
     field: "기업 컨설턴트",
     head: ["정책자금,", "1:1 상담 신청받습니다"],
-    scene: "사무실, 카메라를 바라보며",
     line: "지난 영상에서 질문이 많았던 서류, 직접 봐 드립니다",
     target: "정책자금을 알아보는 대표님",
     action: "프로필 링크에서 상담을 신청하세요.",
@@ -260,7 +256,15 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
                     {t(item.head[0])}
                     <em>{t(item.head[1])}</em>
                   </span>
-                  <span className="sf-phone-scene">{t(item.scene)}</span>
+                  <img
+                    className="sf-phone-photo"
+                    src={`/images/shortform/${item.id}.webp`}
+                    alt=""
+                    width={480}
+                    height={853}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="sf-phone-line">{t(item.line)}</span>
                 </figure>
                 <div className="sf-case-copy">
@@ -286,7 +290,7 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
           </ul>
           <p className="lean-footnote sf-case-note">
             {t(
-              "셀업랩스 대본 기준으로 쓴 기획 예시이며, 실제 고객 영상이 아닙니다. 병원 콘텐츠는 의료진 검토와 필요한 심의를 거쳐 게시합니다.",
+              "셀업랩스 대본 기준으로 쓴 기획 예시이며, 사진은 연출 예시로 실제 고객 영상이 아닙니다. 병원 콘텐츠는 의료진 검토와 필요한 심의를 거쳐 게시합니다.",
             )}
           </p>
         </div>

@@ -938,6 +938,15 @@ test("the short-form agency section explains the 3331 month and opens its own in
   await expect(examples.locator(":scope > li")).toHaveCount(6);
   await expect(examples).toContainText("사장님, 놓친 경비 5가지 체크");
   await expect(section.locator(".sf-case-note")).toContainText("실제 고객 영상이 아닙니다");
+  // Every example phone shows its staged photo.
+  const photos = examples.locator(".sf-phone-photo");
+  await expect(photos).toHaveCount(6);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
   await section.getByRole("button", { name: "숏폼 대행 상담 신청" }).click();
   // Its own form: a short-form consultation with no type picker and no
   // partnership talk.
