@@ -211,7 +211,7 @@ export function CompanySection({ onContact }: { onContact: () => void }) {
           </li>
         </ul>
         <button type="button" className="company-contact" onClick={onContact}>
-          {t("도입·제휴 문의")}
+          {t("제휴·협업 문의")}
           <ArrowUpRight size={16} aria-hidden="true" />
         </button>
       </div>

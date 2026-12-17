@@ -254,7 +254,7 @@ export default function App() {
         </section>
         <FinalCta />
         <ShortformSection onContact={() => openContact("shortform")} />
-        <CompanySection onContact={() => openContact()} />
+        <CompanySection onContact={() => openContact("other")} />
       </main>
       <footer className="site-footer">
         <div className="wrap">

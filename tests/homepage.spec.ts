@@ -301,7 +301,9 @@ test("contact form saves the inquiry to the site and confirms it", async ({
     await route.fulfill({ status: 201, json: { ok: true } });
   });
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "서비스 도입·협업 문의" });
+  await expect(page.getByRole("dialog", { name: "광고 이미지 제작 문의" })).toBeVisible();
+  // The heading follows the chosen inquiry type, so hold the dialog itself.
+  const dialog = page.locator(".contact-dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
   expect(
@@ -312,7 +314,7 @@ test("contact form saves the inquiry to the site and confirms it", async ({
   await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
   await dialog
     .getByLabel("문의 유형")
-    .selectOption({ label: "홈페이지 제작 문의" });
+    .selectOption({ label: "상세페이지 제작 문의" });
   await dialog.getByLabel("문의 내용").fill("자동 검증용 문의 내용입니다.");
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
   await expect(dialog.getByRole("status").last()).toContainText(
@@ -330,7 +332,7 @@ test("contact form saves the inquiry to the site and confirms it", async ({
   expect(sent[0]).toMatchObject({
     name: "브라우저 검증 회사",
     phone: "010-1234-5678",
-    type: "website",
+    type: "detail",
     language: "ko",
     website: "",
   });
@@ -350,7 +352,9 @@ test("contact form keeps the draft and offers email when saving fails", async ({
     route.fulfill({ status: 503, json: { error: "storage_unavailable" } }),
   );
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "서비스 도입·협업 문의" });
+  await expect(page.getByRole("dialog", { name: "광고 이미지 제작 문의" })).toBeVisible();
+  // The heading follows the chosen inquiry type, so hold the dialog itself.
+  const dialog = page.locator(".contact-dialog");
   await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
   await dialog.getByLabel("회신 이메일").fill("tester@example.com");
   await dialog
@@ -442,8 +446,10 @@ test("company contact information is accurate and actionable in both languages",
   ).toHaveText("selluplabs@gmail.com");
   await expect(page.locator("#about")).toContainText("특허 1건 출원");
   await expect(page.locator("#about")).toContainText("연구개발전담부서");
-  await page.getByRole("button", { name: "도입·제휴 문의" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  // Partnership talk has its own door, separate from the short-form consultation.
+  await page.getByRole("button", { name: "제휴·협업 문의" }).click();
+  await expect(page.getByRole("dialog", { name: "제휴·기타 문의" })).toBeVisible();
+  await expect(page.getByLabel("문의 유형")).toHaveValue("other");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -535,20 +541,20 @@ test("English contact form keeps the draft across languages and sends it", async
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
   await page.getByLabel("이름 / 회사명").fill("Example Company");
   await page.getByLabel("회신 이메일").fill("test@example.com");
-  await page.getByLabel("문의 유형").selectOption("website");
+  await page.getByLabel("문의 유형").selectOption("detail");
   await page
     .getByLabel("문의 내용")
-    .fill("We would like a new company website.");
+    .fill("We need a detail page for a new product.");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await page.getByRole("button", { name: "Contact", exact: true }).click();
   const dialog = page.getByRole("dialog", {
-    name: "Service & partnership inquiries",
+    name: "Detail pages",
   });
   await expect(dialog.getByLabel("Name / Company")).toHaveValue(
     "Example Company",
   );
-  await expect(dialog.getByLabel("Inquiry type")).toHaveValue("website");
+  await expect(dialog.getByLabel("Inquiry type")).toHaveValue("detail");
   expect(await dialog.innerText()).not.toMatch(/[가-힣]/);
   const accessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -907,11 +913,15 @@ test("the short-form agency section explains the 3331 month and opens its own in
   expect(await section.innerText()).not.toMatch(/만\s?원|₩/);
   await section.getByRole("button", { name: "숏폼 대행 상담 신청" }).click();
   await expect(page.getByLabel("문의 유형")).toHaveValue("shortform");
+  // The form reads as a short-form consultation, with no partnership talk.
+  const form = page.getByRole("dialog", { name: "숏폼 대행 상담 신청" });
+  await expect(form).toBeVisible();
+  expect(await form.innerText()).not.toMatch(/협업|협력|제휴/);
   // Four kinds of inquiry, in this order.
   await expect(page.getByLabel("문의 유형").locator("option")).toHaveText([
-    "콘텐츠 마케팅 관련 문의",
+    "광고 이미지 제작 문의",
+    "상세페이지 제작 문의",
     "숏폼 대행 문의",
-    "홈페이지 제작 문의",
     "기타 문의",
   ]);
   await page.keyboard.press("Escape");
