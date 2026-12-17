@@ -930,6 +930,14 @@ test("the short-form agency section explains the 3331 month and opens its own in
     "#shortform-plan",
   );
   expect(await section.innerText()).not.toMatch(/만\s?원|₩/);
+  // Personal branding for professionals: four fields, then six planning
+  // examples, clearly marked as examples rather than client work.
+  await expect(section.locator(".sf-pros-list > li")).toHaveCount(4);
+  await expect(section.locator(".sf-pros-list")).toContainText("세무사 · 회계사 · 변호사 · 노무사");
+  const examples = section.getByRole("list", { name: "업종별 릴스 기획 예시" });
+  await expect(examples.locator(":scope > li")).toHaveCount(6);
+  await expect(examples).toContainText("사장님, 놓친 경비 5가지 체크");
+  await expect(section.locator(".sf-case-note")).toContainText("실제 고객 영상이 아닙니다");
   await section.getByRole("button", { name: "숏폼 대행 상담 신청" }).click();
   // Its own form: a short-form consultation with no type picker and no
   // partnership talk.
