@@ -897,6 +897,10 @@ test("the short-form agency section explains the 3331 month and opens its own in
   await expect(section.locator(".sf-bar span")).toHaveCount(10);
   await expect(section.locator(".sf-types li")).toHaveCount(4);
   await expect(section.locator(".sf-plan-quote")).toHaveText("상담 후 견적");
+  await expect(section.getByRole("link", { name: "런칭 특가 진행 중" })).toHaveAttribute(
+    "href",
+    "#shortform-plan",
+  );
   expect(await section.innerText()).not.toMatch(/만\s?원|₩/);
   await section.getByRole("button", { name: "숏폼 대행 상담 신청" }).click();
   await expect(page.getByLabel("문의 유형")).toHaveValue("shortform");

@@ -30,7 +30,6 @@ const included = [
 /* No price on the page: a published figure anchors the offer before the
    value is shown, and the quote depends on field, filming location and
    contract length. The consultation itself is the next step instead. */
-const LAUNCH_PARTNERS = 10;
 const consultSteps = [
   { title: "문의 남기기", detail: "업종과 지금 운영 중인 계정을 알려주세요." },
   { title: "화상 상담", detail: "같은 업종의 레퍼런스와 대본 예시를 함께 봅니다." },
@@ -43,7 +42,13 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
     <section className="lean-section shortform-section" id="shortform" aria-labelledby="shortform-title">
       <div className="wrap">
         <div className="sf-head">
-          <p className="sf-eyebrow">{t("셀업랩스 숏폼 대행")}</p>
+          <p className="sf-eyebrow">
+            {t("셀업랩스 숏폼 대행")}
+            <a className="sf-offer" href="#shortform-plan">
+              {t("런칭 특가 진행 중")}
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </p>
           <h2 className="lean-title" id="shortform-title">
             {t("조회수보다,")}
             <br />
@@ -110,9 +115,10 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
           </ul>
         </div>
 
-        <div className="sf-block sf-plan">
+        <div className="sf-block sf-plan" id="shortform-plan">
           <p className="sf-plan-badge">
-            {t("런칭 파트너 {count}곳 모집", { count: String(LAUNCH_PARTNERS) })}
+            <span className="sf-live" aria-hidden="true" />
+            {t("런칭 특가 진행 중")}
           </p>
           <h3 className="sf-plan-name">{t("월 10편 올인원")}</h3>
           <p className="sf-plan-quote">{t("상담 후 견적")}</p>
@@ -131,7 +137,9 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
             {t("숏폼 대행 상담 신청")}
             <ArrowUpRight size={18} aria-hidden="true" />
           </button>
-          <p className="lean-footnote">{t("상담은 무료이며, 상담 후 진행 여부를 정하시면 됩니다.")}</p>
+          <p className="lean-footnote">
+            {t("런칭 특가 조건은 상담에서 안내해 드립니다. 상담은 무료입니다.")}
+          </p>
         </div>
       </div>
     </section>

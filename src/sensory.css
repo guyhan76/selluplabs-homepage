@@ -637,6 +637,52 @@ html[lang="en"] .campaign-intro h1 {
   letter-spacing: 0.02em;
   color: var(--accent-ink);
 }
+.sf-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+.sf-offer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(244 119 44 / 12%);
+  color: var(--accent-ink);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.sf-offer:hover {
+  background: rgb(244 119 44 / 20%);
+}
+.sf-offer:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* A small live dot: the offer is running now. */
+.sf-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgb(244 119 44 / 60%);
+  animation: sf-live 2s ease-out infinite;
+}
+@keyframes sf-live {
+  to {
+    box-shadow: 0 0 0 8px rgb(244 119 44 / 0%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-live {
+    animation: none;
+  }
+}
 .sf-audience {
   margin-top: 14px;
   font-size: 15px;
@@ -821,7 +867,9 @@ html[lang="en"] .campaign-intro h1 {
   background: #f5f5f7;
 }
 .sf-plan-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 7px 14px;
   border-radius: 999px;
   background: #fff;
