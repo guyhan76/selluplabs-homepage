@@ -39,6 +39,30 @@
   color: var(--accent-ink);
 }
 
+/* ---------- Header menu ----------
+   Eight destinations: each label stays on one line, and below 1200px
+   (1320px in English, whose labels run longer) they move into the menu
+   button instead of squeezing. */
+.desktop-nav a {
+  white-space: nowrap;
+}
+@media (max-width: 1200px) {
+  .desktop-nav {
+    display: none;
+  }
+  .menu-toggle {
+    display: block;
+  }
+}
+@media (max-width: 1320px) {
+  html[lang="en"] .desktop-nav {
+    display: none;
+  }
+  html[lang="en"] .menu-toggle {
+    display: block;
+  }
+}
+
 /* ---------- Format band ---------- */
 .format-links {
   margin-top: 0;

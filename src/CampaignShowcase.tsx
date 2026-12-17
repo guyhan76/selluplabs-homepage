@@ -13,7 +13,13 @@ import {
 } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
+import { GeneratedShowcase } from "./GeneratedShowcase";
 import { DetailShowcase, detailPages } from "./DetailShowcase";
+import {
+  allExamples,
+  generatedCategories,
+  totalExamples,
+} from "./generatedExamples";
 import series from "./campaigns.json";
 import singles from "./onePageCampaigns.json";
 
@@ -26,6 +32,9 @@ const singlePath = (id: string, preview = false) =>
 /* Finished one-page ads that lead the first screen, left to right; the
    middle one leads in front. */
 const heroIds = ["smart-tv", "running-shoe", "down-coat"] as const;
+/* Packaging ads shown up front: the first two of each category,
+   interleaved so every kind of packaging appears in the first five. */
+const packagingPicks = allExamples.slice(0, generatedCategories.length * 2);
 
 /* The original product photo each hero ad was made from, shown on the
    input side of the card before it turns over. Ads without one show a
@@ -100,7 +109,8 @@ function useHeroReveal() {
 
 type Selection =
   | { kind: "single"; index: number }
-  | { kind: "series"; index: number; card: number };
+  | { kind: "series"; index: number; card: number }
+  | { kind: "packaging"; index: number };
 
 /* A horizontally scrolling, snap-aligned list. The index follows the
    scroll position once scrolling settles, so touch swipes, trackpads,
@@ -169,11 +179,14 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [singleView, setSingleView] = useState<"rail" | "grid">("rail");
   const [activeSeries, setActiveSeries] = useState(0);
+  const [packagingView, setPackagingView] = useState<"rail" | "all">("rail");
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const singleRail = useRef<HTMLUListElement>(null);
   const seriesRail = useRef<HTMLUListElement>(null);
+  const packagingRail = useRef<HTMLUListElement>(null);
+  const packagingNav = useRail(packagingRail, packagingPicks.length);
   const singleNav = useRail(singleRail, singles.length);
   const campaign = series[activeSeries];
   const seriesNav = useRail(seriesRail, campaign.cards);
@@ -182,11 +195,11 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   // Each campaign starts again from its first card.
   const resetSeries = seriesNav.reset;
   useEffect(resetSeries, [activeSeries, resetSeries]);
-  // Direct links to #onepage, #carousel or #detail land on the section once
-  // the client-rendered gallery exists.
+  // Direct links to #onepage, #carousel, #detail or #packaging land on the section once the
+  // client-rendered gallery exists.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
-    if (id === "onepage" || id === "carousel" || id === "detail")
+    if (["onepage", "carousel", "detail", "packaging"].includes(id))
       document.getElementById(id)?.scrollIntoView();
   }, []);
 
@@ -198,7 +211,8 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
     setSelection((current) => {
       if (!current) return current;
       if (current.kind !== "series") {
-        const last = singles.length - 1;
+        const last =
+          (current.kind === "single" ? singles : packagingPicks).length - 1;
         return {
           ...current,
           index: Math.max(0, Math.min(last, current.index + step)),
@@ -225,7 +239,18 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
           previous: t("이전 광고"),
           next: t("다음 광고"),
         }
-      : {
+      : selection.kind === "packaging"
+        ? {
+            title: t(packagingPicks[selection.index].title),
+            src: packagingPicks[selection.index].src,
+            position: selection.index + 1,
+            total: packagingPicks.length,
+            alt: t(packagingPicks[selection.index].alt),
+            label: t("포장재 광고 이미지"),
+            previous: t("이전 광고"),
+            next: t("다음 광고"),
+          }
+        : {
           title: series[selection.index].title[lang],
           src: cardPath(series[selection.index].id, selection.card),
           position: selection.card,
@@ -396,6 +421,10 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
           <a href="#detail">
             {t("상세페이지 사례")}{" "}
             <span>{t("{count}개", { count: detailPages.length })}</span>
+          </a>
+          <a href="#packaging">
+            {t("포장재 사례")}{" "}
+            <span>{t("{count}장", { count: totalExamples })}</span>
           </a>
           <a href="#shortform">{t("숏폼 대행")}</a>
         </nav>
@@ -694,6 +723,121 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
         </section>
 
         <DetailShowcase />
+
+        <section
+          className="format-section packaging-section"
+          id="packaging"
+          aria-labelledby="packaging-title"
+        >
+          <header className="wrap format-head">
+            <p className="format-eyebrow">{t("포장재 광고")}</p>
+            <h2 id="packaging-title">{t("박스부터 용기까지.")}</h2>
+            <p>
+              {t(
+                "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.",
+                { categories: generatedCategories.length, count: totalExamples },
+              )}
+            </p>
+            <a className="plain-action" href={company.studioUrl + "#create"}>
+              {t("포장재 광고 만들기")} <ArrowUpRight size={17} />
+            </a>
+          </header>
+
+          {packagingView === "rail" ? (
+            <>
+              <ul
+                ref={packagingRail}
+                className="rail packaging-rail"
+                tabIndex={0}
+                aria-label={t("포장재 대표 사례 {count}장", {
+                  count: packagingPicks.length,
+                })}
+                onScroll={packagingNav.onScroll}
+                onKeyDown={packagingNav.onKeyDown}
+              >
+                {packagingPicks.map((example, index) => (
+                  <li key={example.id}>
+                    <button
+                      type="button"
+                      className="rail-card"
+                      aria-haspopup="dialog"
+                      aria-label={t("{title} 이미지 크게 보기", {
+                        title: t(example.title),
+                      })}
+                      onClick={() => open({ kind: "packaging", index })}
+                    >
+                      <span className="single-frame">
+                        <img
+                          src={example.thumbnail}
+                          alt=""
+                          width={example.width}
+                          height={example.height}
+                          loading={index < 5 ? "eager" : "lazy"}
+                          decoding="async"
+                        />
+                        <span className="zoom-mark" aria-hidden="true">
+                          <Maximize2 size={15} />
+                        </span>
+                      </span>
+                      <span className="rail-foot">
+                        <strong>{t(example.title)}</strong>
+                        <small>{t(example.categoryName)}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="wrap rail-controls">
+                <span className="rail-count" aria-live="polite">
+                  {packagingNav.index + 1} / {packagingPicks.length}
+                </span>
+                <div className="rail-buttons">
+                  <button
+                    type="button"
+                    aria-label={t("이전 포장재 광고")}
+                    aria-disabled={packagingNav.index === 0}
+                    onClick={() => packagingNav.move(-1)}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("다음 포장재 광고")}
+                    aria-disabled={
+                      packagingNav.index === packagingPicks.length - 1
+                    }
+                    onClick={() => packagingNav.move(1)}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="wrap packaging-archive">
+              <GeneratedShowcase />
+            </div>
+          )}
+          <div className="wrap collection-actions">
+            <button
+              type="button"
+              className="collection-pill"
+              aria-pressed={packagingView === "all"}
+              onClick={() => {
+                setPackagingView(packagingView === "all" ? "rail" : "all");
+                if (packagingView === "all")
+                  document
+                    .getElementById("packaging")
+                    ?.scrollIntoView({ block: "start" });
+              }}
+            >
+              <LayoutGrid size={16} aria-hidden="true" />
+              {packagingView === "all"
+                ? t("넘겨보기로 돌아가기")
+                : t("{count}장 모두 보기", { count: totalExamples })}
+            </button>
+          </div>
+        </section>
       </div>
       <div className="wrap app-preview-link">
         <button className="plain-action" type="button" onClick={onPreview}>

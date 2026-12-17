@@ -24,6 +24,7 @@ const navigationCopy = [
   { label: "원페이지", href: "#onepage" },
   { label: "캐러셀", href: "#carousel" },
   { label: "상세페이지", href: "#detail" },
+  { label: "포장재", href: "#packaging" },
   { label: "숏폼 대행", href: "#shortform" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
