@@ -938,6 +938,18 @@ test("detail pages: ten full pages that load, scroll on their own and pause", as
       .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0);
   }
+  // Each page opens full size, in its original resolution, and pages turn.
+  await section.getByRole("button", { name: /^화장품, .* 상세페이지 크게 보기$/ }).click();
+  const viewer = page.getByRole("dialog", { name: "랑콤 레네르지 콜라겐 리프트 크림" });
+  await expect(viewer).toBeVisible();
+  const full = viewer.locator(".detail-viewer-page img");
+  await expect
+    .poll(() => full.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+    .toBe(860);
+  await viewer.getByRole("button", { name: "다음 상세페이지" }).click();
+  await expect(page.getByRole("dialog", { name: "벨타로 코르사 01 러닝화" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".detail-viewer")).toBeHidden();
   await expect(section.getByRole("link", { name: "상세페이지 만들기" })).toHaveAttribute(
     "href",
     /#detail-page$/,
