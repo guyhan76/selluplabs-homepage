@@ -10,6 +10,7 @@ import {
 import { company } from "./config";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
+import { ShortformSection } from "./ShortformSection";
 import {
   CompanySection,
   CompareSection,
@@ -25,6 +26,7 @@ const navigationCopy = [
   { label: "포장재", href: "#packaging" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
+  { label: "숏폼 대행", href: "#shortform" },
   { label: "회사 소개", href: "#about" },
 ];
 // Only the doubts the sections above do not already settle.
@@ -50,7 +52,7 @@ const faqCopy = [
    with data attributes (not classes React owns), and skipped entirely for
    reduced motion, so content is never hidden without the effect. */
 const revealTargets =
-  ".format-head, .campaign-picker, .lean-title, .compare-pair, .plan-list, .faq-layout, .company-facts-line, .final-button";
+  ".format-head, .campaign-picker, .lean-title, .compare-pair, .plan-list, .faq-layout, .company-facts-line, .final-button, .sf-head, .sf-block";
 function useRevealOnScroll() {
   useEffect(() => {
     if (
@@ -106,8 +108,12 @@ export default function App() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const contactRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLDialogElement>(null);
-  const openContact = () => {
+  // A button can open the form on its own inquiry type (a new object each
+  // time, so it applies again); the plain contact buttons keep the draft.
+  const [contactPreset, setContactPreset] = useState<{ type: string } | null>(null);
+  const openContact = (type?: string) => {
     setMenuOpen(false);
+    if (type) setContactPreset({ type });
     contactRef.current?.showModal();
   };
   useEffect(() => {
@@ -165,7 +171,7 @@ export default function App() {
               className="header-contact"
               aria-label={t("문의하기")}
               title={t("문의하기")}
-              onClick={openContact}
+              onClick={() => openContact()}
             >
               <span className="header-contact-label">{t("문의하기")}</span>
               <ArrowUpRight className="header-contact-arrow" size={16} />
@@ -246,7 +252,8 @@ export default function App() {
           </div>
         </section>
         <FinalCta />
-        <CompanySection onContact={openContact} />
+        <ShortformSection onContact={() => openContact("shortform")} />
+        <CompanySection onContact={() => openContact()} />
       </main>
       <footer className="site-footer">
         <div className="wrap">
@@ -293,7 +300,7 @@ export default function App() {
           </div>
         </div>
       </footer>
-      <ContactDialog dialogRef={contactRef} />
+      <ContactDialog dialogRef={contactRef} preset={contactPreset} />
       <AppPreview dialogRef={previewRef} />
     </>
   );

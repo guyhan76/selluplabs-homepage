@@ -4,6 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const types = {
     service: "서비스 도입",
+    shortform: "숏폼 대행",
     partnership: "비즈니스·기술 협력",
     media: "투자·미디어",
     website: "홈페이지 제작",

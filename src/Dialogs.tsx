@@ -1,5 +1,5 @@
 import { useI18n } from "./i18n";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, RefObject } from "react";
 import {
   ArrowUpRight,
@@ -14,8 +14,10 @@ import { company } from "./config";
 
 export function ContactDialog({
   dialogRef,
+  preset = null,
 }: {
   dialogRef: RefObject<HTMLDialogElement | null>;
+  preset?: { type: string } | null;
 }) {
   const { t, language } = useI18n();
   // idle → sending → sent; "failed" keeps the draft and offers email.
@@ -30,8 +32,12 @@ export function ContactDialog({
     message: "",
     website: "",
   });
+  useEffect(() => {
+    if (preset) setForm((current) => ({ ...current, type: preset.type }));
+  }, [preset]);
   const inquiryTypes = {
     service: "서비스 도입 문의",
+    shortform: "숏폼 대행 문의",
     website: "홈페이지 제작 문의",
     partnership: "비즈니스·기술 협력",
     media: "투자·미디어 문의",
@@ -185,6 +191,7 @@ export function ContactDialog({
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
                 >
                   <option value="service">{t("서비스 도입 문의")}</option>
+                  <option value="shortform">{t("숏폼 대행 문의")}</option>
                   <option value="website">{t("홈페이지 제작 문의")}</option>
                   <option value="partnership">{t("비즈니스·기술 협력")}</option>
                   <option value="media">{t("투자·미디어 문의")}</option>

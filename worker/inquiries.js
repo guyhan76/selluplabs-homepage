@@ -14,7 +14,7 @@ const SEND_LIMIT = { minutes: 60, max: 5 };
 const LOGIN_LIMIT = { minutes: 15, max: 10 };
 const SESSION_HOURS = 12;
 const COOKIE = "sl_admin";
-const TYPES = new Set(["service", "partnership", "media", "website", "other"]);
+const TYPES = new Set(["service", "shortform", "partnership", "media", "website", "other"]);
 const MAX_BODY = 12_000;
 
 const json = (data, status = 200, headers = {}) =>

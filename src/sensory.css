@@ -615,6 +615,345 @@ html[lang="en"] .campaign-intro h1 {
   font-weight: 700;
 }
 
+/* ---------- Shortform agency ----------
+   A second chapter after the app's final call, on white. One idea per
+   block: the promise and its funnel, the 3331 month, the two hours asked
+   of the client, the price. Greys deepen along the funnel and only the
+   conversion reel takes the accent. */
+.shortform-section {
+  background: #fff;
+  color: #1d1d1f;
+}
+.shortform-section .lean-line {
+  max-width: 34em;
+  text-wrap: balance;
+  margin-inline: auto;
+  color: #515154;
+}
+.sf-eyebrow {
+  margin-bottom: 18px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent-ink);
+}
+.sf-audience {
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6e6e73;
+}
+.sf-funnel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 6px;
+  margin: 44px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-funnel li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 650;
+  color: #3a3a3c;
+}
+.sf-funnel li::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: #c7c7cc;
+}
+.sf-funnel li:first-child::before {
+  display: none;
+}
+.sf-funnel li:last-child span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #1d1d1f;
+  color: #fff;
+}
+.sf-block {
+  max-width: 1040px;
+  margin: clamp(96px, 10vw, 152px) auto 0;
+}
+.sf-title {
+  font-size: clamp(30px, 3.8vw, 56px);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  word-break: keep-all;
+}
+.sf-title span {
+  color: #86868b;
+}
+.sf-line {
+  max-width: 32em;
+  text-wrap: balance;
+  margin: 18px auto 0;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.6;
+  color: #515154;
+  word-break: keep-all;
+}
+
+/* 3331: ten cells, then what each kind does. */
+.sf-bar {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 760px;
+  margin: 48px auto 0;
+}
+.sf-bar span {
+  height: clamp(44px, 6vw, 72px);
+  border-radius: 10px;
+}
+.sf-bar .is-reach,
+.sf-types .is-reach .sf-count::before {
+  background: #e3e3e8;
+}
+.sf-bar .is-human,
+.sf-types .is-human .sf-count::before {
+  background: #aeaeb2;
+}
+.sf-bar .is-expert,
+.sf-types .is-expert .sf-count::before {
+  background: #48484a;
+}
+.sf-bar .is-convert,
+.sf-types .is-convert .sf-count::before {
+  background: var(--accent);
+}
+.sf-types {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.sf-types li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px 22px 26px;
+  border-radius: 22px;
+  background: #f5f5f7;
+}
+.sf-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6e6e73;
+}
+.sf-count::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.sf-types strong {
+  font-size: clamp(19px, 1.6vw, 23px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.sf-types small {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #515154;
+  word-break: keep-all;
+}
+
+/* Two hours a month: the ask on the left, what we do on the right. */
+.sf-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  padding: clamp(40px, 5vw, 72px);
+  border-radius: 32px;
+  background: var(--night);
+  color: var(--night-text);
+  text-align: left;
+}
+.sf-time .sf-title span {
+  color: #8e8e93;
+}
+.sf-time .sf-line {
+  margin-inline: 0;
+  color: var(--night-muted);
+}
+.sf-included {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-included li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  font-size: clamp(16px, 1.3vw, 18px);
+  font-weight: 600;
+}
+.sf-included li:last-child {
+  border-bottom: 0;
+}
+.sf-included svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* The price: one card. */
+.sf-plan {
+  max-width: 560px;
+  padding: clamp(40px, 5vw, 60px) clamp(24px, 4vw, 52px);
+  border-radius: 32px;
+  background: #f5f5f7;
+}
+.sf-plan-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+.sf-plan-name {
+  margin-top: 22px;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.sf-plan-price {
+  margin-top: 10px;
+  color: #6e6e73;
+  font-size: 17px;
+}
+.sf-plan-price strong {
+  font-size: clamp(48px, 6vw, 80px);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  color: #1d1d1f;
+}
+.sf-plan-regular {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #6e6e73;
+}
+.sf-terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 28px 0 0;
+}
+.sf-terms div {
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: #fff;
+}
+.sf-terms dt {
+  font-size: 14px;
+  color: #6e6e73;
+}
+.sf-terms dd {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.sf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  margin-top: 32px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  background: #1d1d1f;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s var(--ease);
+}
+.sf-button:hover {
+  background: #000;
+  transform: translateY(-1px);
+}
+.sf-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.sf-plan .lean-footnote {
+  max-width: 30em;
+  margin-inline: auto;
+  line-height: 1.6;
+}
+
+@media (max-width: 950px) {
+  .sf-types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sf-time {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .sf-funnel {
+    margin-top: 32px;
+  }
+  .sf-funnel li {
+    font-size: 14px;
+  }
+  .sf-funnel li::before {
+    width: 10px;
+  }
+  .sf-bar {
+    gap: 4px;
+  }
+  .sf-bar span {
+    height: 40px;
+    border-radius: 7px;
+  }
+  .sf-types {
+    gap: 10px;
+  }
+  .sf-types li {
+    padding: 18px 16px 20px;
+  }
+  .sf-types small {
+    font-size: 14px;
+  }
+  .sf-time {
+    padding: 36px 24px;
+    border-radius: 26px;
+  }
+  .sf-plan {
+    border-radius: 26px;
+  }
+  .sf-plan-price strong {
+    font-size: 44px;
+  }
+  .sf-terms dd {
+    font-size: 15px;
+  }
+}
+
 /* ---------- Reveal on scroll ---------- */
 [data-reveal="waiting"] {
   opacity: 0;

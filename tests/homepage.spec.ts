@@ -886,3 +886,23 @@ test("direct links open each format and English replaces the new copy", async ({
     for (const text of await page.locator(selector).allInnerTexts())
       expect(text, selector).not.toMatch(hangul);
 });
+
+test("the short-form agency section explains the 3331 month and opens its own inquiry", async ({
+  page,
+}) => {
+  await expect(page.locator('.desktop-nav a[href="#shortform"]')).toHaveText("숏폼 대행");
+  const section = page.locator("#shortform");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText("조회수보다,상담이 오는 릴스.");
+  await expect(section.locator(".sf-bar span")).toHaveCount(10);
+  await expect(section.locator(".sf-types li")).toHaveCount(4);
+  await expect(section.locator(".sf-plan-price strong")).toHaveText("200만 원");
+  await section.getByRole("button", { name: "숏폼 대행 상담 신청" }).click();
+  await expect(page.getByLabel("문의 유형")).toHaveValue("shortform");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText(
+    "Not more views.Reels that bring inquiries.",
+  );
+  expect(await section.innerText()).not.toMatch(/[가-힣]/);
+});
