@@ -414,6 +414,10 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             {t("원페이지 사례")}{" "}
             <span>{t("{count}장", { count: singles.length })}</span>
           </a>
+          <a href="#packaging">
+            {t("포장재 사례")}{" "}
+            <span>{t("{count}장", { count: totalExamples })}</span>
+          </a>
           <a href="#carousel">
             {t("캐러셀 사례")}{" "}
             <span>{t("{count}세트", { count: series.length })}</span>
@@ -421,10 +425,6 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
           <a href="#detail">
             {t("상세페이지 사례")}{" "}
             <span>{t("{count}개", { count: detailPages.length })}</span>
-          </a>
-          <a href="#packaging">
-            {t("포장재 사례")}{" "}
-            <span>{t("{count}장", { count: totalExamples })}</span>
           </a>
           <a href="#shortform">{t("숏폼 대행")}</a>
         </nav>
@@ -565,6 +565,121 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               {singleView === "grid"
                 ? t("넘겨보기로 돌아가기")
                 : t("{count}장 한눈에 보기", { count: singles.length })}
+            </button>
+          </div>
+        </section>
+
+        <section
+          className="format-section packaging-section"
+          id="packaging"
+          aria-labelledby="packaging-title"
+        >
+          <header className="wrap format-head">
+            <p className="format-eyebrow">{t("포장재 광고")}</p>
+            <h2 id="packaging-title">{t("박스부터 용기까지.")}</h2>
+            <p>
+              {t(
+                "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.",
+                { categories: generatedCategories.length, count: totalExamples },
+              )}
+            </p>
+            <a className="plain-action" href={company.studioUrl + "#create"}>
+              {t("포장재 광고 만들기")} <ArrowUpRight size={17} />
+            </a>
+          </header>
+
+          {packagingView === "rail" ? (
+            <>
+              <ul
+                ref={packagingRail}
+                className="rail packaging-rail"
+                tabIndex={0}
+                aria-label={t("포장재 대표 사례 {count}장", {
+                  count: packagingPicks.length,
+                })}
+                onScroll={packagingNav.onScroll}
+                onKeyDown={packagingNav.onKeyDown}
+              >
+                {packagingPicks.map((example, index) => (
+                  <li key={example.id}>
+                    <button
+                      type="button"
+                      className="rail-card"
+                      aria-haspopup="dialog"
+                      aria-label={t("{title} 이미지 크게 보기", {
+                        title: t(example.title),
+                      })}
+                      onClick={() => open({ kind: "packaging", index })}
+                    >
+                      <span className="single-frame">
+                        <img
+                          src={example.thumbnail}
+                          alt=""
+                          width={example.width}
+                          height={example.height}
+                          loading={index < 5 ? "eager" : "lazy"}
+                          decoding="async"
+                        />
+                        <span className="zoom-mark" aria-hidden="true">
+                          <Maximize2 size={15} />
+                        </span>
+                      </span>
+                      <span className="rail-foot">
+                        <strong>{t(example.title)}</strong>
+                        <small>{t(example.categoryName)}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="wrap rail-controls">
+                <span className="rail-count" aria-live="polite">
+                  {packagingNav.index + 1} / {packagingPicks.length}
+                </span>
+                <div className="rail-buttons">
+                  <button
+                    type="button"
+                    aria-label={t("이전 포장재 광고")}
+                    aria-disabled={packagingNav.index === 0}
+                    onClick={() => packagingNav.move(-1)}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("다음 포장재 광고")}
+                    aria-disabled={
+                      packagingNav.index === packagingPicks.length - 1
+                    }
+                    onClick={() => packagingNav.move(1)}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="wrap packaging-archive">
+              <GeneratedShowcase />
+            </div>
+          )}
+          <div className="wrap collection-actions">
+            <button
+              type="button"
+              className="collection-pill"
+              aria-pressed={packagingView === "all"}
+              onClick={() => {
+                setPackagingView(packagingView === "all" ? "rail" : "all");
+                if (packagingView === "all")
+                  document
+                    .getElementById("packaging")
+                    ?.scrollIntoView({ block: "start" });
+              }}
+            >
+              <LayoutGrid size={16} aria-hidden="true" />
+              {packagingView === "all"
+                ? t("넘겨보기로 돌아가기")
+                : t("{count}장 모두 보기", { count: totalExamples })}
             </button>
           </div>
         </section>
@@ -723,121 +838,6 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
         </section>
 
         <DetailShowcase />
-
-        <section
-          className="format-section packaging-section"
-          id="packaging"
-          aria-labelledby="packaging-title"
-        >
-          <header className="wrap format-head">
-            <p className="format-eyebrow">{t("포장재 광고")}</p>
-            <h2 id="packaging-title">{t("박스부터 용기까지.")}</h2>
-            <p>
-              {t(
-                "박스, 쇼핑백, 스티커, 파우치, 용기 사진으로 상세페이지와 홍보 이미지를 만듭니다. {categories}개 카테고리 실제 사례 {count}장을 확인하세요.",
-                { categories: generatedCategories.length, count: totalExamples },
-              )}
-            </p>
-            <a className="plain-action" href={company.studioUrl + "#create"}>
-              {t("포장재 광고 만들기")} <ArrowUpRight size={17} />
-            </a>
-          </header>
-
-          {packagingView === "rail" ? (
-            <>
-              <ul
-                ref={packagingRail}
-                className="rail packaging-rail"
-                tabIndex={0}
-                aria-label={t("포장재 대표 사례 {count}장", {
-                  count: packagingPicks.length,
-                })}
-                onScroll={packagingNav.onScroll}
-                onKeyDown={packagingNav.onKeyDown}
-              >
-                {packagingPicks.map((example, index) => (
-                  <li key={example.id}>
-                    <button
-                      type="button"
-                      className="rail-card"
-                      aria-haspopup="dialog"
-                      aria-label={t("{title} 이미지 크게 보기", {
-                        title: t(example.title),
-                      })}
-                      onClick={() => open({ kind: "packaging", index })}
-                    >
-                      <span className="single-frame">
-                        <img
-                          src={example.thumbnail}
-                          alt=""
-                          width={example.width}
-                          height={example.height}
-                          loading={index < 5 ? "eager" : "lazy"}
-                          decoding="async"
-                        />
-                        <span className="zoom-mark" aria-hidden="true">
-                          <Maximize2 size={15} />
-                        </span>
-                      </span>
-                      <span className="rail-foot">
-                        <strong>{t(example.title)}</strong>
-                        <small>{t(example.categoryName)}</small>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="wrap rail-controls">
-                <span className="rail-count" aria-live="polite">
-                  {packagingNav.index + 1} / {packagingPicks.length}
-                </span>
-                <div className="rail-buttons">
-                  <button
-                    type="button"
-                    aria-label={t("이전 포장재 광고")}
-                    aria-disabled={packagingNav.index === 0}
-                    onClick={() => packagingNav.move(-1)}
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={t("다음 포장재 광고")}
-                    aria-disabled={
-                      packagingNav.index === packagingPicks.length - 1
-                    }
-                    onClick={() => packagingNav.move(1)}
-                  >
-                    <ChevronRight size={20} />
-                  </button>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="wrap packaging-archive">
-              <GeneratedShowcase />
-            </div>
-          )}
-          <div className="wrap collection-actions">
-            <button
-              type="button"
-              className="collection-pill"
-              aria-pressed={packagingView === "all"}
-              onClick={() => {
-                setPackagingView(packagingView === "all" ? "rail" : "all");
-                if (packagingView === "all")
-                  document
-                    .getElementById("packaging")
-                    ?.scrollIntoView({ block: "start" });
-              }}
-            >
-              <LayoutGrid size={16} aria-hidden="true" />
-              {packagingView === "all"
-                ? t("넘겨보기로 돌아가기")
-                : t("{count}장 모두 보기", { count: totalExamples })}
-            </button>
-          </div>
-        </section>
       </div>
       <div className="wrap app-preview-link">
         <button className="plain-action" type="button" onClick={onPreview}>

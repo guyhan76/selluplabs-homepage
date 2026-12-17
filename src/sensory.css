@@ -34,9 +34,27 @@
 .campaign-picker button:focus-visible {
   outline-color: var(--accent);
 }
-.plain-action,
-.company-contact {
+.plain-action {
   color: var(--accent-ink);
+}
+/* The one door for every inquiry but short-form (which has its own). */
+.company-contact-note {
+  margin: 34px auto 0;
+  max-width: 30em;
+  color: #6e6e73;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.company-section .sf-button.company-contact {
+  margin-top: 18px;
+  color: #fff;
+}
+.company-section .sf-button.company-contact:hover {
+  text-decoration: none;
+}
+/* The short-form form has no type picker, so its email field takes the row. */
+.form-row > label:only-child {
+  grid-column: 1 / -1;
 }
 
 /* ---------- Header menu ----------

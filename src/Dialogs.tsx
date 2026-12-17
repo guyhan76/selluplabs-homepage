@@ -17,11 +17,13 @@ export function ContactDialog({
   preset = null,
 }: {
   dialogRef: RefObject<HTMLDialogElement | null>;
-  preset?: { type: string } | null;
+  preset?: { type: string | null } | null;
 }) {
   const { t, language } = useI18n();
   // idle → sending → sent; "failed" keeps the draft and offers email.
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">(
+    "idle",
+  );
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({
@@ -32,40 +34,60 @@ export function ContactDialog({
     message: "",
     website: "",
   });
+  /* Two doors: the short-form section opens its own consultation form, and
+     every other button opens one shared "상담 문의하기" form whose types are
+     the rest (ad images, detail pages, other). Opening that shared form keeps
+     the draft, but leaves the short-form type behind. */
   useEffect(() => {
-    if (preset) setForm((current) => ({ ...current, type: preset.type }));
+    if (!preset) return;
+    setForm((current) => ({
+      ...current,
+      type:
+        preset.type ??
+        (current.type === "shortform" ? "service" : current.type),
+    }));
   }, [preset]);
-  /* Each kind of inquiry has its own heading, line and prompt, so a
-     short-form consultation reads as one and partnership talk lives under
-     "other" (opened from the company section). */
   const inquiryTypes = {
     service: {
       label: "광고 이미지 제작 문의",
-      title: "광고 이미지 제작 문의",
-      intro: ["원페이지·캐러셀·포장재 광고 이미지,", "만들 상품과 쓰실 곳을 알려주세요."],
+      title: "상담 문의하기",
+      intro: [
+        "원페이지·캐러셀·포장재 광고 이미지,",
+        "만들 상품과 쓰실 곳을 알려주세요.",
+      ],
       prompt: "상품, 필요한 형식(원페이지·캐러셀), 쓰실 곳을 적어주세요.",
     },
     detail: {
       label: "상세페이지 제작 문의",
-      title: "상세페이지 제작 문의",
-      intro: ["쿠팡·스마트스토어에 올릴 상세페이지,", "상품과 일정을 알려주세요."],
+      title: "상담 문의하기",
+      intro: [
+        "쿠팡·스마트스토어에 올릴 상세페이지,",
+        "상품과 일정을 알려주세요.",
+      ],
       prompt: "상품, 판매 채널, 원하는 일정을 적어주세요.",
     },
     shortform: {
       label: "숏폼 대행 문의",
       title: "숏폼 대행 상담 신청",
-      intro: ["업종과 운영 중인 계정을 알려주시면,", "확인 후 화상 상담 일정을 잡아 드립니다."],
-      prompt: "업종, 인스타그램 계정, 원하는 목표(예: 상담 문의 늘리기)를 적어주세요.",
+      intro: [
+        "업종과 운영 중인 계정을 알려주시면,",
+        "확인 후 화상 상담 일정을 잡아 드립니다.",
+      ],
+      prompt:
+        "업종, 인스타그램 계정, 원하는 목표(예: 상담 문의 늘리기)를 적어주세요.",
     },
     other: {
-      label: "기타 문의",
-      title: "제휴·기타 문의",
+      label: "제휴·기타 문의",
+      title: "상담 문의하기",
       intro: ["제휴와 협업, 그 밖의 궁금한 점을", "남겨주세요."],
       prompt: "문의 내용을 자유롭게 남겨주세요.",
     },
   };
-  const kind = inquiryTypes[form.type as keyof typeof inquiryTypes] ?? inquiryTypes.service;
+  const kind =
+    inquiryTypes[form.type as keyof typeof inquiryTypes] ??
+    inquiryTypes.service;
   const inquiryType = t(kind.label);
+  const isShortform = form.type === "shortform";
   const body = `${t("문의 유형")}: ${inquiryType}\n${t("이름 / 회사명")}: ${form.name}\n${t("연락처")}: ${form.phone}\n${t("회신 이메일")}: ${form.email}\n\n${form.message}`;
   const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`[${t("셀업랩스")}] ${inquiryType} — ${form.name}`)}&body=${encodeURIComponent(body)}`;
   const submit = async (event: FormEvent) => {
@@ -129,7 +151,14 @@ export function ContactDialog({
         setCopied(false);
         if (state === "sent") {
           setState("idle");
-          setForm({ name: "", phone: "", email: "", type: "service", message: "", website: "" });
+          setForm({
+            name: "",
+            phone: "",
+            email: "",
+            type: "service",
+            message: "",
+            website: "",
+          });
         } else if (state !== "idle") {
           setState("idle");
         }
@@ -205,22 +234,26 @@ export function ContactDialog({
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
             </label>
-            <label>
-              {t("문의 유형")}
-              <span className="select-wrap">
-                <select
-                  value={form.type}
-                  onChange={(e) => setForm({ ...form, type: e.target.value })}
-                >
-                  {Object.entries(inquiryTypes).map(([value, item]) => (
-                    <option key={value} value={value}>
-                      {t(item.label)}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={17} />
-              </span>
-            </label>
+            {!isShortform && (
+              <label>
+                {t("문의 유형")}
+                <span className="select-wrap">
+                  <select
+                    value={form.type}
+                    onChange={(e) => setForm({ ...form, type: e.target.value })}
+                  >
+                    {Object.entries(inquiryTypes)
+                      .filter(([value]) => value !== "shortform")
+                      .map(([value, item]) => (
+                        <option key={value} value={value}>
+                          {t(item.label)}
+                        </option>
+                      ))}
+                  </select>
+                  <ChevronDown size={17} />
+                </span>
+              </label>
+            )}
           </div>
           <label>
             {t("문의 내용")}

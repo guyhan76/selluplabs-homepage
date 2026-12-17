@@ -22,9 +22,9 @@ import {
 // Ordered by what a visitor wants to know: examples, price, answers.
 const navigationCopy = [
   { label: "원페이지", href: "#onepage" },
+  { label: "포장재", href: "#packaging" },
   { label: "캐러셀", href: "#carousel" },
   { label: "상세페이지", href: "#detail" },
-  { label: "포장재", href: "#packaging" },
   { label: "숏폼 대행", href: "#shortform" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
@@ -111,10 +111,10 @@ export default function App() {
   const previewRef = useRef<HTMLDialogElement>(null);
   // A button can open the form on its own inquiry type (a new object each
   // time, so it applies again); the plain contact buttons keep the draft.
-  const [contactPreset, setContactPreset] = useState<{ type: string } | null>(null);
+  const [contactPreset, setContactPreset] = useState<{ type: string | null } | null>(null);
   const openContact = (type?: string) => {
     setMenuOpen(false);
-    if (type) setContactPreset({ type });
+    setContactPreset({ type: type ?? null });
     contactRef.current?.showModal();
   };
   useEffect(() => {
@@ -254,7 +254,7 @@ export default function App() {
         </section>
         <FinalCta />
         <ShortformSection onContact={() => openContact("shortform")} />
-        <CompanySection onContact={() => openContact("other")} />
+        <CompanySection onContact={() => openContact()} />
       </main>
       <footer className="site-footer">
         <div className="wrap">

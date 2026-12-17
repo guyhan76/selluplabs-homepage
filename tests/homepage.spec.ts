@@ -301,7 +301,7 @@ test("contact form saves the inquiry to the site and confirms it", async ({
     await route.fulfill({ status: 201, json: { ok: true } });
   });
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "광고 이미지 제작 문의" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
   // The heading follows the chosen inquiry type, so hold the dialog itself.
   const dialog = page.locator(".contact-dialog");
   await expect(dialog).toBeVisible();
@@ -352,14 +352,14 @@ test("contact form keeps the draft and offers email when saving fails", async ({
     route.fulfill({ status: 503, json: { error: "storage_unavailable" } }),
   );
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "광고 이미지 제작 문의" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
   // The heading follows the chosen inquiry type, so hold the dialog itself.
   const dialog = page.locator(".contact-dialog");
   await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
   await dialog.getByLabel("회신 이메일").fill("tester@example.com");
   await dialog
     .getByLabel("문의 유형")
-    .selectOption({ label: "숏폼 대행 문의" });
+    .selectOption({ label: "제휴·기타 문의" });
   await dialog.getByLabel("문의 내용").fill("자동 검증용 문의 내용입니다.");
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
   await expect(dialog.getByRole("status").last()).toContainText(
@@ -372,7 +372,7 @@ test("contact form keeps the draft and offers email when saving fails", async ({
   await dialog.getByRole("button", { name: "내용 복사", exact: true }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("selluplabs@gmail.com");
-  expect(copied).toContain("숏폼 대행 문의");
+  expect(copied).toContain("제휴·기타 문의");
 });
 
 test("FAQ answers expand and collapse and navigation reaches the right section", async ({
@@ -446,10 +446,14 @@ test("company contact information is accurate and actionable in both languages",
   ).toHaveText("selluplabs@gmail.com");
   await expect(page.locator("#about")).toContainText("특허 1건 출원");
   await expect(page.locator("#about")).toContainText("연구개발전담부서");
-  // Partnership talk has its own door, separate from the short-form consultation.
-  await page.getByRole("button", { name: "제휴·협업 문의" }).click();
-  await expect(page.getByRole("dialog", { name: "제휴·기타 문의" })).toBeVisible();
-  await expect(page.getByLabel("문의 유형")).toHaveValue("other");
+  // Every inquiry but short-form goes through one consultation form.
+  await page.getByRole("button", { name: "상담 문의하기" }).click();
+  await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
+  await expect(page.getByLabel("문의 유형").locator("option")).toHaveText([
+    "광고 이미지 제작 문의",
+    "상세페이지 제작 문의",
+    "제휴·기타 문의",
+  ]);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -549,7 +553,7 @@ test("English contact form keeps the draft across languages and sends it", async
   await page.getByRole("button", { name: "English", exact: true }).click();
   await page.getByRole("button", { name: "Contact", exact: true }).click();
   const dialog = page.getByRole("dialog", {
-    name: "Detail pages",
+    name: "Talk to us",
   });
   await expect(dialog.getByLabel("Name / Company")).toHaveValue(
     "Example Company",
@@ -857,6 +861,21 @@ test("the aiadcast logo appears in its supplied colours on light and dark", asyn
 test("direct links open each format and English replaces the new copy", async ({
   page,
 }) => {
+  // Formats run one-page, packaging, carousel, detail, in the menu and the page.
+  const order = await page
+    .locator(".format-section, #detail")
+    .evaluateAll((sections) => sections.map((section) => section.id));
+  expect(order).toEqual(["onepage", "packaging", "carousel", "detail"]);
+  expect(
+    await page.locator(".format-links a").evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href")),
+    ),
+  ).toEqual(["#onepage", "#packaging", "#carousel", "#detail", "#shortform"]);
+  expect(
+    (await page.locator(".desktop-nav a").evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href")),
+    )).slice(0, 4),
+  ).toEqual(["#onepage", "#packaging", "#carousel", "#detail"]);
   for (const id of ["onepage", "carousel", "detail", "packaging"]) {
     await page.goto(`/#${id}`);
     await expect(page.locator(`#${id}-title`)).toBeInViewport();
@@ -912,18 +931,17 @@ test("the short-form agency section explains the 3331 month and opens its own in
   );
   expect(await section.innerText()).not.toMatch(/만\s?원|₩/);
   await section.getByRole("button", { name: "숏폼 대행 상담 신청" }).click();
-  await expect(page.getByLabel("문의 유형")).toHaveValue("shortform");
-  // The form reads as a short-form consultation, with no partnership talk.
+  // Its own form: a short-form consultation with no type picker and no
+  // partnership talk.
   const form = page.getByRole("dialog", { name: "숏폼 대행 상담 신청" });
   await expect(form).toBeVisible();
+  await expect(form.getByLabel("문의 유형")).toHaveCount(0);
   expect(await form.innerText()).not.toMatch(/협업|협력|제휴/);
-  // Four kinds of inquiry, in this order.
-  await expect(page.getByLabel("문의 유형").locator("option")).toHaveText([
-    "광고 이미지 제작 문의",
-    "상세페이지 제작 문의",
-    "숏폼 대행 문의",
-    "기타 문의",
-  ]);
+  await page.keyboard.press("Escape");
+  // The shared form never offers short-form, and drops it when reopened.
+  await page.getByRole("button", { name: "문의하기", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
+  await expect(page.getByLabel("문의 유형")).toHaveValue("service");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(section.getByRole("heading", { level: 2 })).toHaveText(

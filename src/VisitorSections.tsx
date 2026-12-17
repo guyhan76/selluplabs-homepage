@@ -210,8 +210,11 @@ export function CompanySection({ onContact }: { onContact: () => void }) {
             <span>{t("운영 중")}</span>
           </li>
         </ul>
-        <button type="button" className="company-contact" onClick={onContact}>
-          {t("제휴·협업 문의")}
+        <p className="company-contact-note">
+          {t("광고 이미지·상세페이지 제작부터 제휴·협업까지, 한 곳에서 받습니다.")}
+        </p>
+        <button type="button" className="sf-button company-contact" onClick={onContact}>
+          {t("상담 문의하기")}
           <ArrowUpRight size={16} aria-hidden="true" />
         </button>
       </div>
