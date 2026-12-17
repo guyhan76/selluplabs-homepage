@@ -126,33 +126,19 @@
   font-size: 17px;
 }
 
-/* ---------- Carousel: dark, played inside a phone ---------- */
+/* ---------- Carousel: on white like the other formats, played inside a
+   phone ---------- */
 .series-section {
   overflow-x: clip;
-  background: var(--night-2);
-  color: var(--night-text);
-}
-.series-section .format-eyebrow,
-.series-section .plain-action {
-  color: var(--accent-bright);
-}
-.series-section .format-head > p:not(.format-eyebrow) {
-  color: var(--night-muted);
+  background: #fff;
+  color: #1d1d1f;
 }
 .series-section .campaign-picker button {
-  background: var(--night-card);
-  color: var(--night-text);
-}
-.series-section .campaign-picker button:hover {
-  border-color: #48484a;
+  background: #f5f5f7;
 }
 .series-section .campaign-picker button[aria-pressed="true"] {
   border-color: var(--accent);
-  background: #2a2a2d;
-}
-.series-section .campaign-picker small,
-.series-section .campaign-picker .card-total {
-  color: var(--night-muted);
+  background: #fff;
 }
 /* Desktop: campaigns on the left, the phone on the right. */
 .series-layout {
@@ -220,7 +206,7 @@
   touch-action: pan-y pinch-zoom;
   box-shadow:
     0 0 0 2px #3a3a3c,
-    0 60px 120px -50px rgb(0 0 0 / 90%);
+    0 50px 90px -50px rgb(0 0 0 / 55%);
 }
 .series-section .series-rail > li {
   width: 100%;
@@ -250,17 +236,10 @@
 }
 .series-section .rail-count,
 .series-section .sample-note {
-  color: #8e8e93;
+  color: #6e6e73;
 }
 .series-section .sample-note {
   text-align: center;
-}
-.series-section .rail-buttons button {
-  background: #2c2c2e;
-  color: #fff;
-}
-.series-section .rail-buttons button:hover {
-  background: #3a3a3c;
 }
 
 /* ---------- Detail pages: a wall of long pages ----------
@@ -816,6 +795,15 @@
   border-radius: 12px;
   background: #fff;
   color: #1d1d1f;
+}
+.sf-pros-group {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-ink);
 }
 .sf-pros-list strong {
   font-size: clamp(19px, 1.6vw, 23px);

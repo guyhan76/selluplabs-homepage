@@ -1,10 +1,10 @@
 import {
   ArrowUpRight,
-  BriefcaseBusiness,
-  Calculator,
   Check,
-  Presentation,
-  Stethoscope,
+  Flower2,
+  Leaf,
+  Smile,
+  Sparkles,
 } from "lucide-react";
 import { useI18n } from "./i18n";
 
@@ -27,7 +27,7 @@ const mix = [
     id: "human",
     count: 3,
     name: "인간미형",
-    role: "대표님의 태도와 분위기로 호감을 쌓습니다.",
+    role: "원장님의 태도와 분위기로 호감을 쌓습니다.",
   },
   {
     id: "expert",
@@ -45,73 +45,69 @@ const mix = [
 
 const funnel = ["노출", "호감", "신뢰", "잠재고객", "상담"];
 
-/* Who personal branding is for: the professionals the sales guide names
-   (원장, 변호사, 세무사, 회계사, 강사, 대표자), each with the moment they
-   lose a client today and what the reels do about it. */
+/* Who it is for, kept narrow on purpose: hospitals and beauty, the two
+   fields the sales guide starts with (directors who appear in their own
+   reels). Other fields wait until there is real work to show in them. */
 const professions = [
   {
-    icon: Calculator,
-    name: "세무사 · 회계사 · 변호사 · 노무사",
-    now: "실력은 자신 있지만, 상담이 ‘생각해 보고 연락드릴게요’로 끝납니다.",
-    reels: "자주 받는 질문에 30초로 답해, 상담 전에 신뢰를 먼저 쌓습니다.",
+    icon: Sparkles,
+    group: "병원",
+    name: "피부과 · 성형외과",
+    now: "시술 정보는 넘쳐나고, 비슷한 광고 사이에서 우리 병원이 보이지 않습니다.",
+    reels:
+      "원장님이 직접 설명하는 시술 이야기로, 상담 전에 신뢰를 먼저 쌓습니다.",
   },
   {
-    icon: Stethoscope,
-    name: "병원 · 치과 · 한의원 원장",
+    icon: Smile,
+    group: "병원",
+    name: "치과",
+    now: "임플란트·교정 상담이 ‘생각해 보고 올게요’로 끝나는 일이 많습니다.",
+    reels: "환자가 상담 때 묻는 질문에 30초로 미리 답해, 결정을 돕습니다.",
+  },
+  {
+    icon: Leaf,
+    group: "병원",
+    name: "한의원",
     now: "블로그 노출은 예전 같지 않고, 광고비만큼 신규 환자가 늘지 않습니다.",
-    reels: "원장님의 설명 방식과 진료 철학을 내원 전에 먼저 보여줍니다.",
+    reels: "원장님의 진료 철학과 설명 방식을 내원 전에 먼저 보여줍니다.",
   },
   {
-    icon: BriefcaseBusiness,
-    name: "기업 컨설턴트 · 법인 영업",
-    now: "관심 고객은 많은데, 비슷해 보여 결국 수수료로 비교됩니다.",
-    reels: "현장 노하우를 보여 ‘이 사람에게 맡기고 싶다’를 만듭니다.",
-  },
-  {
-    icon: Presentation,
-    name: "강사 · 코치 · 1인 전문가",
-    now: "브랜딩이 중요한 건 알지만, 무엇부터 말해야 할지 막막합니다.",
-    reels: "월 10편 기획표로 무엇을 말할지부터 정해 드립니다.",
+    icon: Flower2,
+    group: "뷰티",
+    name: "에스테틱 · 두피케어",
+    now: "관리에는 자신 있지만, 할인 말고는 알릴 방법이 마땅치 않습니다.",
+    reels:
+      "관리 과정과 원장님의 손길을 보여줘, 가격보다 사람을 보고 찾아오게 합니다.",
   },
 ] as const;
 
-/* Planning examples written to the team's script guide. Each phone shows
-   a stock photo (Unsplash licence) of the kind of scene the reel would be
-   shot in; the page says these are staged examples. (head 12–16
+/* Planning examples written to the team's script guide (head 12–16
    characters, target and number on the first screen, one action at the
-   end). They are drafts, not client work. */
+   end). Each phone shows a stock photo (Unsplash licence) of the kind of
+   scene the reel would be shot in; the page says these are staged. */
 const cases = [
-  {
-    id: "tax",
-    type: "expert",
-    field: "세무사",
-    head: ["사장님,", "놓친 경비 5가지 체크"],
-    line: "매출은 늘었는데, 통장은 왜 그대로죠?",
-    target: "연매출 3억 원 이상 사업자",
-    action: "체크리스트는 댓글로 받아 가세요.",
-  },
-  {
-    id: "law",
-    type: "expert",
-    field: "변호사",
-    head: ["재산분할,", "상담 전 정리할 3가지"],
-    line: "무엇부터 물어봐야 할지 막막하다면",
-    target: "이혼을 고민하는 분",
-    action: "정리 양식은 댓글로 보내 드립니다.",
-  },
   {
     id: "skin",
     type: "reach",
-    field: "피부과 원장",
+    field: "피부과",
     head: ["2030 피부과 시술,", "7가지 비교"],
     line: "처음이라면 무엇부터 받아야 할까요?",
     target: "피부과가 처음인 2030",
     action: "비교표는 저장해 두세요.",
   },
   {
+    id: "plastic",
+    type: "expert",
+    field: "성형외과",
+    head: ["첫 쌍꺼풀,", "회복 일정 3단계"],
+    line: "상담 전에 이것부터 물어보세요",
+    target: "첫 성형을 고민하는 20대",
+    action: "회복 일정표는 댓글로 받아 가세요.",
+  },
+  {
     id: "dental",
     type: "expert",
-    field: "치과 원장",
+    field: "치과",
     head: ["임플란트 상담 전", "물어볼 질문 3가지"],
     line: "상담 때 무엇을 물어야 할지 모르셨죠?",
     target: "임플란트를 고민하는 50대",
@@ -120,20 +116,29 @@ const cases = [
   {
     id: "clinic",
     type: "human",
-    field: "한의원 원장",
+    field: "한의원",
     head: ["진료가 끝난 뒤,", "원장의 30분"],
     line: "오늘 받은 질문을 다시 적어 봅니다",
     target: "동네 한의원을 찾는 분",
     action: "궁금한 점은 댓글로 남겨 주세요.",
   },
   {
-    id: "consult",
+    id: "scalp",
+    type: "expert",
+    field: "두피케어",
+    head: ["샴푸를 바꿔도 그대로라면,", "두피 타입 3가지 체크"],
+    line: "샴푸를 바꿔도 왜 그대로일까요?",
+    target: "두피 고민이 있는 30대",
+    action: "체크리스트는 댓글로 받아 가세요.",
+  },
+  {
+    id: "esthetic",
     type: "convert",
-    field: "기업 컨설턴트",
-    head: ["정책자금,", "1:1 상담 신청받습니다"],
-    line: "지난 영상에서 질문이 많았던 서류, 직접 봐 드립니다",
-    target: "정책자금을 알아보는 대표님",
-    action: "프로필 링크에서 상담을 신청하세요.",
+    field: "에스테틱",
+    head: ["이번 달,", "첫 관리 상담 받습니다"],
+    line: "지난 영상 보고 문의 주신 분들, 직접 봐 드릴게요",
+    target: "피부 관리를 처음 받아 보는 분",
+    action: "프로필 링크에서 예약하세요.",
   },
 ] as const;
 const typeName = {
@@ -188,10 +193,10 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
           </h2>
           <p className="lean-line">
             {t(
-              "대표님이 직접 출연하는 퍼스널 브랜딩 숏폼. 기획부터 업로드까지 셀업랩스가 맡습니다.",
+              "원장님이 직접 출연하는 퍼스널 브랜딩 숏폼. 기획부터 업로드까지 셀업랩스가 맡습니다.",
             )}
           </p>
-          <p className="sf-audience">{t("병원 · 뷰티 · 전문직 · 대표님")}</p>
+          <p className="sf-audience">{t("병원 · 뷰티 원장님")}</p>
           <ol className="sf-funnel" aria-label={t("시청자가 고객이 되는 흐름")}>
             {funnel.map((step) => (
               <li key={step}>
@@ -209,15 +214,16 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
           </h3>
           <p className="sf-line">
             {t(
-              "전문직 퍼스널 브랜딩은 매일 받는 질문에 대표님이 직접 답하는 일입니다. 상담 전에 신뢰가 먼저 쌓입니다.",
+              "병원과 뷰티에만 집중합니다. 매일 받는 질문에 원장님이 직접 답하고, 상담 전에 신뢰가 먼저 쌓입니다.",
             )}
           </p>
           <ul className="sf-pros-list">
-            {professions.map(({ icon: Icon, name, now, reels }) => (
+            {professions.map(({ icon: Icon, group, name, now, reels }) => (
               <li key={name}>
                 <span className="sf-pros-icon" aria-hidden="true">
                   <Icon size={22} />
                 </span>
+                <span className="sf-pros-group">{t(group)}</span>
                 <strong>{t(name)}</strong>
                 <p className="sf-pros-now">{t(now)}</p>
                 <p className="sf-pros-reels">
