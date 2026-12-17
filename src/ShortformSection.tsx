@@ -27,15 +27,18 @@ const included = [
   "댓글 자동 DM 세팅",
 ];
 
-// Prices from the shortform team's rate card, per month, VAT excluded.
-const MANWON = 10_000;
-const plan = { launch: 200, regular: 300, threeMonths: 290, sixMonths: 270, launchSeats: 10 };
+/* No price on the page: a published figure anchors the offer before the
+   value is shown, and the quote depends on field, filming location and
+   contract length. The consultation itself is the next step instead. */
+const LAUNCH_PARTNERS = 10;
+const consultSteps = [
+  { title: "문의 남기기", detail: "업종과 지금 운영 중인 계정을 알려주세요." },
+  { title: "화상 상담", detail: "같은 업종의 레퍼런스와 대본 예시를 함께 봅니다." },
+  { title: "맞춤 견적", detail: "업종, 촬영 지역, 계약 기간에 맞춰 드립니다." },
+];
 
 export function ShortformSection({ onContact }: { onContact: () => void }) {
-  const { t, language } = useI18n();
-  // Korean reads prices in 만 원 (200만 원); English in full won.
-  const price = (manwon: number) =>
-    language === "en" ? `₩${(manwon * MANWON).toLocaleString("en-US")}` : `${manwon}만 원`;
+  const { t } = useI18n();
   return (
     <section className="lean-section shortform-section" id="shortform" aria-labelledby="shortform-title">
       <div className="wrap">
@@ -109,33 +112,26 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
 
         <div className="sf-block sf-plan">
           <p className="sf-plan-badge">
-            {t("런칭 특가 · 선착순 {seats}곳", { seats: String(plan.launchSeats) })}
+            {t("런칭 파트너 {count}곳 모집", { count: String(LAUNCH_PARTNERS) })}
           </p>
           <h3 className="sf-plan-name">{t("월 10편 올인원")}</h3>
-          <p className="sf-plan-price">
-            <strong>{price(plan.launch)}</strong>
-            <span>{t(" / 월")}</span>
-          </p>
-          <p className="sf-plan-regular">
-            {t("정상가")} <s>{price(plan.regular)}</s>
-          </p>
-          <dl className="sf-terms">
-            <div>
-              <dt>{t("3개월 계약")}</dt>
-              <dd>{t("월 {price}", { price: price(plan.threeMonths) })}</dd>
-            </div>
-            <div>
-              <dt>{t("6개월 계약")}</dt>
-              <dd>{t("월 {price}", { price: price(plan.sixMonths) })}</dd>
-            </div>
-          </dl>
+          <p className="sf-plan-quote">{t("상담 후 견적")}</p>
+          <ol className="sf-consult">
+            {consultSteps.map((step, index) => (
+              <li key={step.title}>
+                <span className="sf-consult-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <strong>{t(step.title)}</strong>
+                <small>{t(step.detail)}</small>
+              </li>
+            ))}
+          </ol>
           <button type="button" className="sf-button" onClick={onContact}>
             {t("숏폼 대행 상담 신청")}
             <ArrowUpRight size={18} aria-hidden="true" />
           </button>
-          <p className="lean-footnote">
-            {t("부가세 별도. 서울·경기 외 지역은 출장비 20~30만 원이 추가됩니다. 직접 촬영하시면 월 50만 원을 빼 드립니다. 런칭 특가는 성과·포트폴리오 활용 동의 조건입니다.")}
-          </p>
+          <p className="lean-footnote">{t("상담은 무료이며, 상담 후 진행 여부를 정하시면 됩니다.")}</p>
         </div>
       </div>
     </section>
