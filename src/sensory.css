@@ -1,6 +1,6 @@
 /* Sensory layer, loaded last. One idea per screen, large type, and a
    steady light/dark rhythm:
-   hero (warm light, pinned) → one-page (light) → carousel (dark) → packaging (light)
+   hero (as on the live site) → one-page (light) → carousel (dark) → packaging (light)
    → compare (grey) → how (dark, pinned) → pricing (grey) → FAQ (light)
    → final call (dark) → company (grey) → footer (dark).
    The only accent is the orange of the aiadcast mark. */
@@ -15,44 +15,7 @@
   --night-muted: #a1a1a6;
 }
 
-/* Header: warm light glass, the colour of the first screen. */
-.site-header {
-  background: rgb(246 243 238 / 88%);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  color: #121212;
-  border-color: rgb(0 0 0 / 6%);
-}
-.site-header .brand-up,
-.site-header .brand-period {
-  color: var(--accent-ink);
-}
-.site-header .desktop-nav a,
-.site-header .language-switch button {
-  color: #55555a;
-}
-.site-header .desktop-nav a:hover,
-.site-header .language-switch button[aria-pressed="true"] {
-  color: #121212;
-}
-.header-contact {
-  background: #121212;
-  color: #fff;
-}
-.header-contact:hover {
-  background: #000;
-}
-.menu-toggle,
-.mobile-nav a {
-  color: #121212;
-}
-.mobile-nav,
-.mobile-nav a {
-  border-color: rgb(0 0 0 / 8%);
-}
-
 /* Buttons and links in the accent. Dark ink on orange keeps 7:1. */
-.studio-button,
 .final-button {
   background: var(--accent);
   color: #0b0b0c;
@@ -60,12 +23,10 @@
     background 0.2s ease,
     transform 0.2s var(--ease);
 }
-.studio-button:hover,
 .final-button:hover {
   background: var(--accent-bright);
   transform: translateY(-1px);
 }
-.studio-button:focus-visible,
 .final-button:focus-visible,
 .rail:focus-visible,
 .rail-card:focus-visible,
@@ -76,224 +37,6 @@
 .plain-action,
 .company-contact {
   color: var(--accent-ink);
-}
-
-/* ---------- Hero: a scroll story ----------
-   Words on the left, a tall frame on the right. While the hero is pinned,
-   scrolling draws the finished ad up over the original photo (--reveal,
-   0 to 1, set by useScrollScene) and the three step bars fill in turn. */
-.campaign-hero {
-  --story-bg: #f6f3ee;
-  padding: 0;
-  overflow: visible;
-  background: var(--story-bg);
-  color: #121212;
-  text-align: left;
-}
-.story-track {
-  --reveal: 1;
-}
-.campaign-hero.is-pinned .story-track {
-  height: 240vh;
-}
-.story-sticky {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 4vw;
-  padding-block: clamp(48px, 6vw, 88px);
-}
-.campaign-hero.is-pinned .story-sticky {
-  position: sticky;
-  top: 56px;
-  height: calc(100vh - 56px);
-  height: calc(100svh - 56px);
-  padding-block: 24px;
-}
-.product-signature img {
-  height: clamp(30px, 2.8vw, 44px);
-}
-.campaign-intro h1 {
-  margin: 14px 0 0;
-  font-size: clamp(42px, 6.2vw, 104px);
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 1.04;
-  color: #121212;
-  text-wrap: initial;
-}
-/* English runs longer; keep it to the same two lines. */
-html[lang="en"] .campaign-intro h1 {
-  font-size: clamp(36px, 4.8vw, 84px);
-}
-.campaign-intro h1 > span {
-  color: #85807a;
-}
-.campaign-description {
-  max-width: 30em;
-  margin: 20px 0 0;
-  font-size: clamp(16px, 1.35vw, 20px);
-  color: #55555a;
-}
-.studio-button {
-  margin-top: 30px;
-  min-height: 54px;
-  padding: 12px 34px;
-  font-size: 17px;
-  font-weight: 700;
-}
-.hero-facts {
-  margin-top: 14px;
-  color: #6f6b65;
-}
-.story-steps {
-  display: flex;
-  gap: 10px;
-  max-width: 640px;
-  margin: 40px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.story-steps li {
-  position: relative;
-  flex: 1;
-  padding-top: 14px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #8a857e;
-  transition: color 0.3s ease;
-}
-.story-steps li::before,
-.story-steps li > i {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 3px;
-  border-radius: 2px;
-}
-.story-steps li::before {
-  right: 0;
-  background: #dcd7cf;
-}
-.story-steps li > i {
-  width: 0;
-  background: var(--accent);
-}
-.story-steps li:nth-child(1) > i {
-  width: 100%;
-}
-.story-steps li:nth-child(2) > i {
-  width: calc(var(--reveal) * 100%);
-}
-.story-track[data-step="2"] .story-steps li:nth-child(3) > i {
-  width: 100%;
-  transition: width 0.4s ease;
-}
-.story-steps li:nth-child(1),
-.story-track:not([data-step="0"]) .story-steps li:nth-child(2),
-.story-track[data-step="2"] .story-steps li:nth-child(3) {
-  color: #121212;
-}
-.story-stage {
-  margin: 0;
-  justify-self: center;
-  text-align: center;
-}
-.story-stage .hero-ads {
-  display: block;
-  padding: 0;
-}
-.story-stage .hero-ads li.is-lead {
-  width: auto;
-}
-.story-stage .hero-ad {
-  position: relative;
-  display: block;
-  height: min(72vh, 700px);
-  width: auto;
-  aspect-ratio: 9 / 16;
-  border-radius: 34px;
-  overflow: hidden;
-  background: #ededed;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 6%),
-    0 60px 120px -50px rgb(0 0 0 / 45%);
-}
-.story-stage .hero-ad:hover {
-  transform: translateY(-4px);
-}
-.story-photo {
-  position: absolute;
-  inset: 0;
-  background: #ededed top / contain no-repeat;
-}
-.story-ad {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(calc((1 - var(--reveal)) * 100%) 0 0 0);
-}
-.story-ad img,
-.story-stage .hero-ad img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  object-fit: cover;
-}
-.story-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc((1 - var(--reveal)) * 100%);
-  height: 3px;
-  background: var(--accent);
-  box-shadow:
-    0 0 20px 5px rgb(244 119 44 / 70%),
-    0 0 60px 14px rgb(244 119 44 / 30%);
-  opacity: calc(min(1, min(var(--reveal), 1 - var(--reveal)) * 14));
-}
-.story-badge {
-  position: absolute;
-  left: 16px;
-  top: 16px;
-  padding: 7px 11px;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 72%);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  transition: opacity 0.4s ease;
-}
-.story-track[data-step="2"] .story-badge,
-.campaign-hero:not(.is-pinned) .story-badge {
-  opacity: 0;
-}
-.hero-caption {
-  padding: 16px 0 0;
-  color: #6f6b65;
-}
-
-/* Tablets: one column, so the tall frame never outgrows its half. */
-@media (max-width: 950px) {
-  .story-sticky {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    text-align: center;
-  }
-  .campaign-hero.is-pinned .story-sticky {
-    align-content: center;
-  }
-  .campaign-description,
-  .story-steps {
-    margin-inline: auto;
-  }
-  .story-steps {
-    width: 100%;
-  }
-  .story-stage .hero-ad {
-    height: min(46vh, 520px);
-  }
 }
 
 /* ---------- Format band ---------- */
@@ -1026,40 +769,6 @@ html[lang="en"] .campaign-intro h1 {
 
 /* ---------- Phones ---------- */
 @media (max-width: 680px) {
-  /* The story stacks: words, then the frame; the step bars hide. */
-  .story-sticky {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-    padding-block: 36px 48px;
-    text-align: center;
-  }
-  .campaign-hero.is-pinned .story-sticky {
-    top: 52px;
-    height: calc(100svh - 52px);
-    align-content: center;
-    padding-block: 12px;
-  }
-  .campaign-intro h1 {
-    font-size: clamp(32px, 9.4vw, 44px);
-  }
-  .campaign-description {
-    max-width: 22em;
-    margin-inline: auto;
-    font-size: 15px;
-  }
-  .studio-button {
-    margin-top: 18px;
-  }
-  .story-steps {
-    display: none;
-  }
-  .story-stage .hero-ad {
-    height: min(40svh, 400px);
-    border-radius: 24px;
-  }
-  .hero-caption {
-    display: none;
-  }
   .format-head h2 {
     font-size: clamp(36px, 10.4vw, 48px);
   }

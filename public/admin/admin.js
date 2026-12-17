@@ -3,7 +3,7 @@
 {
   const $ = (id) => document.getElementById(id);
   const types = {
-    service: "서비스 도입",
+    service: "콘텐츠 마케팅",
     shortform: "숏폼 대행",
     partnership: "비즈니스·기술 협력",
     media: "투자·미디어",

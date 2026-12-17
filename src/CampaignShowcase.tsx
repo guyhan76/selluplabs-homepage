@@ -3,14 +3,15 @@ import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  Camera,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
   Maximize2,
+  RotateCcw,
   X,
 } from "lucide-react";
 import { useI18n } from "./i18n";
-import { useScrollScene } from "./useScrollScene";
 import { company } from "./config";
 import { GeneratedShowcase } from "./GeneratedShowcase";
 import {
@@ -27,16 +28,83 @@ const cardPath = (id: string, card: number | "cover") =>
 const singlePath = (id: string, preview = false) =>
   `${assetRoot}/single/${id}${preview ? "-sm" : ""}.webp`;
 
-/* The first screen tells the product's story as the visitor scrolls: a
-   real product photo is overwritten, line by line, by the finished ad
-   aiadcast made from it. */
-const heroId = "running-shoe";
-const heroPhoto = `${assetRoot}/single/running-shoe-source.webp`;
-const heroIndex = Math.max(0, singles.findIndex((example) => example.id === heroId));
-
+/* Finished one-page ads that lead the first screen, left to right; the
+   middle one leads in front. */
+const heroIds = ["smart-tv", "running-shoe", "down-coat"] as const;
 /* Packaging ads shown up front: the first two of each category,
    interleaved so every kind of packaging appears in the first five. */
 const packagingPicks = allExamples.slice(0, generatedCategories.length * 2);
+
+/* The original product photo each hero ad was made from, shown on the
+   input side of the card before it turns over. Ads without one show a
+   camera placeholder instead. */
+const heroSourcePhotos: Partial<Record<string, string>> = {
+  "running-shoe": `${assetRoot}/single/running-shoe-source.webp`,
+};
+
+const heroAds = heroIds
+  .map((id) => singles.findIndex((example) => example.id === id))
+  .filter((index) => index >= 0);
+
+/* The first screen plays one short scene: the lead card shows the input
+   (a photo and a few details), turns over in 3D into the finished ad, and
+   the two side ads fan out behind it. It waits for the lead image so the
+   card never turns over onto a blank face, and skips straight to the
+   finished state when the visitor prefers reduced motion. */
+type HeroPhase = "input" | "making" | "done";
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function useHeroReveal() {
+  const reduced = useRef(prefersReducedMotion()).current;
+  const [phase, setPhase] = useState<HeroPhase>(reduced ? "done" : "input");
+  const [ready, setReady] = useState(false);
+  const [run, setRun] = useState(0);
+  const [percent, setPercent] = useState(0);
+  // Never hold the scene for longer than this if the image is slow.
+  useEffect(() => {
+    const fallback = window.setTimeout(() => setReady(true), 2500);
+    return () => window.clearTimeout(fallback);
+  }, []);
+  /* The bar counts up from 0 to 99% over a few seconds, easing out so the
+     last stretch is easy to follow; reaching 99% turns the card over and
+     brings in all three finished ads. */
+  useEffect(() => {
+    if (reduced || !ready) return;
+    const fillTime = 3600;
+    let frame = 0;
+    setPhase("input");
+    setPercent(0);
+    const start = window.setTimeout(() => {
+      setPhase("making");
+      const began = performance.now();
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - began) / fillTime);
+        const eased = 1 - (1 - progress) ** 2;
+        setPercent(Math.round(eased * 99));
+        if (progress < 1) frame = requestAnimationFrame(tick);
+        else setPhase("done");
+      };
+      frame = requestAnimationFrame(tick);
+    }, 700);
+    return () => {
+      window.clearTimeout(start);
+      cancelAnimationFrame(frame);
+    };
+  }, [reduced, ready, run]);
+  const markReady = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth > 0) setReady(true);
+  }, []);
+  return {
+    phase,
+    percent,
+    reduced,
+    markReady,
+    onLoad: () => setReady(true),
+    skip: () => setPhase("done"),
+    replay: () => setRun((count) => count + 1),
+  };
+}
 
 type Selection =
   | { kind: "single"; index: number }
@@ -121,12 +189,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   const singleNav = useRail(singleRail, singles.length);
   const campaign = series[activeSeries];
   const seriesNav = useRail(seriesRail, campaign.cards);
-  const story = useScrollScene();
-  // Two lines by design: the last words drop to the second line.
-  const title = t("사진을 광고로 바꾸세요.");
-  const cut =
-    language === "en" ? title.lastIndexOf(" into") : title.lastIndexOf(" ");
-  const titleLines = [title.slice(0, cut), title.slice(cut + 1)];
+  const reveal = useHeroReveal();
 
   // Each campaign starts again from its first card.
   const resetSeries = seriesNav.reset;
@@ -208,93 +271,137 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
 
   return (
     <>
-      <section
-        id="home"
-        className={"campaign-hero story-hero" + (story.pinned ? " is-pinned" : "")}
-        aria-labelledby="hero-title"
-      >
-        <div className="story-track" ref={story.track} data-step={story.step}>
-          <div className="story-sticky wrap">
-            <div className="campaign-intro">
-              <p className="product-signature">
-                <img
-                  src="/images/aiadcast-logo-light.webp"
-                  alt="aiadcast"
-                  width="1132"
-                  height="179"
-                  fetchPriority="high"
-                />
-              </p>
-              <h1 id="hero-title">
-                {titleLines[0]} <br />
-                <span>{titleLines[1]}</span>
-              </h1>
-              <p className="campaign-description">
-                {t(
-                  "디자이너 없이 사진과 설명만 넣으면, 원페이지 광고는 3분, 캐러셀은 5분이면 완성됩니다.",
-                )}
-              </p>
-              <a className="studio-button" href={company.studioUrl}>
-                {t("광고 만들기")}
-              </a>
-              <p className="hero-facts">
-                {t("1장당 약 1,700원 · 상업적 이용 가능")}
-              </p>
-              <ol className="story-steps">
-                {[t("사진 올리기"), t("AI가 배치"), t("3분 뒤 완성")].map(
-                  (label, index) => (
-                    <li
-                      key={label}
-                      aria-current={index === story.step ? "step" : undefined}
-                    >
-                      <i aria-hidden="true" />
-                      {label}
-                    </li>
-                  ),
-                )}
-              </ol>
-            </div>
-            <figure className="hero-stage story-stage">
-              <ul className="hero-ads">
-                <li className="is-lead">
-                  <button
-                    type="button"
-                    className="hero-ad"
-                    aria-haspopup="dialog"
-                    aria-label={t("{title} 원페이지 광고 크게 보기", {
-                      title: singles[heroIndex].title[lang],
-                    })}
-                    onClick={() => open({ kind: "single", index: heroIndex })}
-                  >
-                    {/* The original photo as a background, so the button
-                        holds exactly one image: the finished ad. */}
-                    <span
-                      className="story-photo"
-                      style={{ backgroundImage: `url(${heroPhoto})` }}
-                    />
-                    <span className="story-ad">
-                      <img
-                        src={singlePath(heroId)}
-                        alt=""
-                        width="1080"
-                        height="1920"
-                        fetchPriority="high"
-                        decoding="async"
-                      />
-                    </span>
-                    <span className="story-scan" aria-hidden="true" />
-                    <span className="story-badge" aria-hidden="true">
-                      {t("스크롤하면 광고가 완성됩니다")}
-                    </span>
-                  </button>
-                </li>
-              </ul>
-              <figcaption className="hero-caption">
-                {t("aiadcast로 만든 실제 광고입니다. 눌러서 크게 보세요.")}
-              </figcaption>
-            </figure>
-          </div>
+      <section id="home" className="campaign-hero" aria-labelledby="hero-title">
+        <div className="wrap campaign-intro">
+          <p className="product-signature">
+            <img
+              src="/images/aiadcast-logo-light.webp"
+              alt="aiadcast"
+              width="1132"
+              height="179"
+              fetchPriority="high"
+            />
+          </p>
+          <h1 id="hero-title">{t("사진을 광고로 바꾸세요.")}</h1>
+          <p className="campaign-description">
+            {t(
+              "디자이너 없이 사진과 설명만 넣으면, 원페이지 광고는 3분, 캐러셀은 5분이면 완성됩니다.",
+            )}
+          </p>
+          <a className="studio-button" href={company.studioUrl}>
+            {t("광고 만들기")}
+          </a>
+          <p className="hero-facts">
+            {t("1장당 약 1,700원 · 상업적 이용 가능")}
+          </p>
         </div>
+        <figure className="hero-stage">
+          <ul className={`hero-ads is-${reveal.phase}`}>
+            {heroAds.map((index, position) => {
+              const example = singles[index];
+              const lead = position === 1;
+              const ad = (
+                <button
+                  type="button"
+                  className="hero-ad"
+                  aria-haspopup="dialog"
+                  aria-label={t("{title} 원페이지 광고 크게 보기", {
+                    title: example.title[lang],
+                  })}
+                  onClick={() => open({ kind: "single", index })}
+                >
+                  <img
+                    ref={lead ? reveal.markReady : undefined}
+                    src={singlePath(example.id, !lead)}
+                    alt=""
+                    width={lead ? 1080 : 300}
+                    height={lead ? 1920 : 533}
+                    fetchPriority={lead ? "high" : "auto"}
+                    decoding="async"
+                    onLoad={lead ? reveal.onLoad : undefined}
+                  />
+                </button>
+              );
+              return (
+                <li key={example.id} className={lead ? "is-lead" : "is-side"}>
+                  {lead ? (
+                    <div className="hero-flip">
+                      {/* The input side of the card: decorative, so a tap
+                          on it simply jumps to the finished ad. */}
+                      <div
+                        className="hero-input"
+                        aria-hidden="true"
+                        onClick={reveal.skip}
+                      >
+                        {/* The supplied logo as a background, keeping the
+                            card's single <img> for the finished ad. */}
+                        <span className="hero-input-brand" />
+                        {heroSourcePhotos[example.id] ? (
+                          /* A background image, not an <img>, so the lead
+                             card still holds exactly one image: the ad. */
+                          <span
+                            className="hero-input-photo has-photo"
+                            style={{
+                              backgroundImage: `url(${heroSourcePhotos[example.id]})`,
+                            }}
+                          >
+                            <small>
+                              <Camera size={13} strokeWidth={2} />
+                              {t("원본 사진")}
+                            </small>
+                          </span>
+                        ) : (
+                          <span className="hero-input-photo">
+                            <Camera size={30} strokeWidth={1.6} />
+                            <small>{t("상품 사진 1장")}</small>
+                          </span>
+                        )}
+                        <span className="hero-input-field">
+                          <small>{t("상품명")}</small>
+                          <strong>{example.title[lang]}</strong>
+                        </span>
+                        <span className="hero-input-field">
+                          <small>{t("비율")}</small>
+                          <strong>9:16</strong>
+                        </span>
+                        <span className="hero-input-progress">
+                          <span
+                            style={{ width: `${Math.max(4, reveal.percent)}%` }}
+                          />
+                        </span>
+                        <span className="hero-input-status">
+                          <span>
+                            {reveal.phase === "input"
+                              ? t("사진과 설명 입력")
+                              : t("광고 만드는 중")}
+                          </span>
+                          <strong>{reveal.percent}%</strong>
+                        </span>
+                      </div>
+                      {ad}
+                    </div>
+                  ) : (
+                    ad
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <figcaption className="hero-caption">
+            {t("aiadcast로 만든 실제 광고입니다. 눌러서 크게 보세요.")}
+            {!reveal.reduced && (
+              <button
+                type="button"
+                className="hero-replay"
+                aria-label={t("광고가 만들어지는 장면 다시 보기")}
+                onClick={reveal.replay}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                {t("다시 보기")}
+              </button>
+            )}
+          </figcaption>
+        </figure>
       </section>
       <div id="cases">
         <nav

@@ -36,11 +36,9 @@ export function ContactDialog({
     if (preset) setForm((current) => ({ ...current, type: preset.type }));
   }, [preset]);
   const inquiryTypes = {
-    service: "서비스 도입 문의",
+    service: "콘텐츠 마케팅 관련 문의",
     shortform: "숏폼 대행 문의",
     website: "홈페이지 제작 문의",
-    partnership: "비즈니스·기술 협력",
-    media: "투자·미디어 문의",
     other: "기타 문의",
   };
   const inquiryType = t(inquiryTypes[form.type as keyof typeof inquiryTypes]);
@@ -190,11 +188,9 @@ export function ContactDialog({
                   value={form.type}
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
                 >
-                  <option value="service">{t("서비스 도입 문의")}</option>
+                  <option value="service">{t("콘텐츠 마케팅 관련 문의")}</option>
                   <option value="shortform">{t("숏폼 대행 문의")}</option>
                   <option value="website">{t("홈페이지 제작 문의")}</option>
-                  <option value="partnership">{t("비즈니스·기술 협력")}</option>
-                  <option value="media">{t("투자·미디어 문의")}</option>
                   <option value="other">{t("기타 문의")}</option>
                 </select>
                 <ChevronDown size={17} />

@@ -27,22 +27,23 @@ test("first screen explains the business and loads real product output without J
     "캐러셀은\u00a05분이면 완성됩니다",
   );
   await expect(page.locator(".hero-facts")).toContainText("상업적 이용 가능");
-  // The heading breaks once, by design, and never more on any screen.
+  // The heading stays on one line on every tested screen.
   const heading = await page
     .getByRole("heading", { level: 1 })
     .evaluate((element) => {
       const style = getComputedStyle(element);
       return element.getBoundingClientRect().height / parseFloat(style.lineHeight);
     });
-  expect(heading).toBeLessThan(2.5);
+  expect(heading).toBeLessThan(1.5);
   await expect(page.locator(".campaign-description")).toBeInViewport();
   await expect(
     page.getByRole("link", { name: "광고 만들기", exact: true }),
   ).toBeInViewport();
   await expect(page.locator("footer")).toContainText("셀업랩스 주식회사");
+  await expect(page.locator("footer")).toContainText("대표이사 한동석");
   await expect(page.locator("#technology")).toContainText("특허 1건 출원");
   await expect(page.locator("#technology")).toContainText("10-2026-0158120");
-  await expect(page.locator(".hero-ad img")).toHaveCount(1);
+  await expect(page.locator(".hero-ad img")).toHaveCount(3);
   const photo = page.locator(".hero-ads .is-lead img");
   await expect(photo).toBeInViewport();
   await expect
@@ -354,7 +355,7 @@ test("contact form keeps the draft and offers email when saving fails", async ({
   await dialog.getByLabel("회신 이메일").fill("tester@example.com");
   await dialog
     .getByLabel("문의 유형")
-    .selectOption({ label: "비즈니스·기술 협력" });
+    .selectOption({ label: "숏폼 대행 문의" });
   await dialog.getByLabel("문의 내용").fill("자동 검증용 문의 내용입니다.");
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
   await expect(dialog.getByRole("status").last()).toContainText(
@@ -367,7 +368,7 @@ test("contact form keeps the draft and offers email when saving fails", async ({
   await dialog.getByRole("button", { name: "내용 복사", exact: true }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("selluplabs@gmail.com");
-  expect(copied).toContain("비즈니스·기술 협력");
+  expect(copied).toContain("숏폼 대행 문의");
 });
 
 test("FAQ answers expand and collapse and navigation reaches the right section", async ({
@@ -534,10 +535,10 @@ test("English contact form keeps the draft across languages and sends it", async
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
   await page.getByLabel("이름 / 회사명").fill("Example Company");
   await page.getByLabel("회신 이메일").fill("test@example.com");
-  await page.getByLabel("문의 유형").selectOption("partnership");
+  await page.getByLabel("문의 유형").selectOption("website");
   await page
     .getByLabel("문의 내용")
-    .fill("We would like to discuss a technology partnership.");
+    .fill("We would like a new company website.");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await page.getByRole("button", { name: "Contact", exact: true }).click();
@@ -547,7 +548,7 @@ test("English contact form keeps the draft across languages and sends it", async
   await expect(dialog.getByLabel("Name / Company")).toHaveValue(
     "Example Company",
   );
-  await expect(dialog.getByLabel("Inquiry type")).toHaveValue("partnership");
+  await expect(dialog.getByLabel("Inquiry type")).toHaveValue("website");
   expect(await dialog.innerText()).not.toMatch(/[가-힣]/);
   const accessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -774,8 +775,7 @@ test("the hero opens real finished ads and links distinguish formats", async ({
         (image as HTMLImageElement).src.replace(/^.*\/|(-sm)?\.webp$/g, ""),
       ),
     );
-  // The first screen tells one story: the running-shoe photo becoming its ad.
-  expect(order).toEqual(["running-shoe"]);
+  expect(order).toEqual(["smart-tv", "running-shoe", "down-coat"]);
   await page
     .getByRole("button", { name: "러닝화 원페이지 광고 크게 보기" })
     .click();
@@ -904,6 +904,13 @@ test("the short-form agency section explains the 3331 month and opens its own in
   expect(await section.innerText()).not.toMatch(/만\s?원|₩/);
   await section.getByRole("button", { name: "숏폼 대행 상담 신청" }).click();
   await expect(page.getByLabel("문의 유형")).toHaveValue("shortform");
+  // Four kinds of inquiry, in this order.
+  await expect(page.getByLabel("문의 유형").locator("option")).toHaveText([
+    "콘텐츠 마케팅 관련 문의",
+    "숏폼 대행 문의",
+    "홈페이지 제작 문의",
+    "기타 문의",
+  ]);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(section.getByRole("heading", { level: 2 })).toHaveText(

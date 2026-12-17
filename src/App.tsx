@@ -270,7 +270,7 @@ export default function App() {
             <div>
               <strong>{t(company.name)}</strong>
               <p>
-                {t("대표 ")}
+                {t("대표이사 ")}
                 {language === "en" ? "Dong-seok Han" : company.representative}
                 <span>
                   {t("사업자등록번호 ")}
