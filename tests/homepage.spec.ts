@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { generatedCategories, allExamples } from "../src/generatedExamples";
+import { allExamples } from "../src/generatedExamples";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
@@ -89,149 +89,6 @@ test("all 60 supplied originals remain intact and all delivery previews are avai
       ),
     ).toBeLessThan(0.002);
   }
-});
-
-test("five categories expose every result with accurate formats and working original images", async ({
-  page,
-}) => {
-  await page.getByRole("button", { name: "60장 모두 보기" }).click();
-  const gallery = page.locator(".generated-showcase");
-  for (const category of generatedCategories) {
-    const button = gallery.getByRole("button", {
-      name: category.name,
-      exact: true,
-    });
-    await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("generated-image")).toHaveCount(8);
-    await gallery
-      .getByRole("button", {
-        name: `전체 ${category.examples.length}개 펼치기`,
-        exact: true,
-      })
-      .click();
-    await expect(page.getByTestId("generated-image")).toHaveCount(
-      category.examples.length,
-    );
-    const ids = await page
-      .getByTestId("generated-image")
-      .evaluateAll((images) =>
-        images.map((img) => img.getAttribute("data-original")),
-      );
-    expect(ids).toEqual(category.examples.map((example) => example.src));
-    const last = category.examples.at(-1)!;
-    await gallery
-      .getByRole("button", {
-        name: `${last.title} 이미지 크게 보기`,
-        exact: true,
-      })
-      .click();
-    const image = page.locator(".case-dialog-image");
-    await expect
-      .poll(() =>
-        image.evaluate((img: HTMLImageElement) => [
-          img.naturalWidth,
-          img.naturalHeight,
-        ]),
-      )
-      .toEqual([last.width, last.height]);
-    await page.keyboard.press("Escape");
-  }
-  await gallery.getByRole("button", { name: "쇼핑백", exact: true }).click();
-  await gallery
-    .getByRole("button", { name: "2:3 포스터", exact: true })
-    .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(3);
-  await gallery
-    .getByRole("button", { name: "9:16 카드뉴스", exact: true })
-    .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(7);
-  await gallery.getByRole("button", { name: "용기", exact: true }).click();
-  await expect(
-    gallery.getByRole("button", { name: "2:3 포스터", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    gallery.getByRole("button", { name: "전체 비율", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-});
-
-test("gallery search, pagination, full expansion, and empty state work together", async ({
-  page,
-}) => {
-  await page.getByRole("button", { name: "60장 모두 보기" }).click();
-  const gallery = page.locator(".generated-showcase");
-  await expect(page.getByTestId("generated-image")).toHaveCount(8);
-  await gallery
-    .getByRole("button", { name: "12개 더 보기", exact: true })
-    .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(20);
-  await gallery
-    .getByRole("button", { name: "전체 60개 펼치기", exact: true })
-    .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(60);
-  await expect(gallery.getByRole("status")).toHaveText("60 / 60 CASES");
-  await gallery
-    .getByRole("button", { name: "대표 사례만 보기", exact: true })
-    .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(8);
-  await gallery
-    .getByRole("button", { name: "2:3 포스터", exact: true })
-    .click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(6);
-  await gallery.getByRole("button", { name: "전체 비율", exact: true }).click();
-  await gallery.getByRole("searchbox", { name: "상품 검색" }).fill("화장품");
-  await expect(page.getByTestId("generated-image")).toHaveCount(1);
-  await gallery.getByRole("searchbox", { name: "상품 검색" }).fill("유리 용기");
-  await expect(page.getByTestId("generated-image")).toHaveCount(4);
-  await gallery
-    .getByRole("searchbox", { name: "상품 검색" })
-    .fill("검색결과없는상품");
-  await expect(
-    gallery.getByText("검색 조건에 맞는 사례가 없습니다."),
-  ).toBeVisible();
-  await expect(page.getByTestId("generated-image")).toHaveCount(0);
-  await gallery.getByRole("button", { name: "필터 초기화" }).click();
-  await expect(page.getByTestId("generated-image")).toHaveCount(8);
-  await expect(
-    gallery.getByRole("searchbox", { name: "상품 검색" }),
-  ).toHaveValue("");
-});
-
-test("lightbox navigates all filtered results beyond the first page and restores focus", async ({
-  page,
-}) => {
-  await page.getByRole("button", { name: "60장 모두 보기" }).click();
-  const gallery = page.locator(".generated-showcase");
-  await gallery.getByRole("button", { name: "쇼핑백", exact: true }).click();
-  const trigger = gallery.getByRole("button", {
-    name: "브랜드 쇼핑백 이미지 크게 보기",
-    exact: true,
-  });
-  await trigger.click();
-  const dialog = page.locator(".case-dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("link", { name: "원본 보기" })).toHaveAttribute(
-    "href",
-    "/images/examples/bag-1.png",
-  );
-  await page.keyboard.press("ArrowLeft");
-  await expect(dialog.locator("h2")).toHaveText("맞춤형 쇼핑백");
-  await expect(dialog.getByRole("link", { name: "원본 보기" })).toHaveAttribute(
-    "href",
-    "/images/examples/bag-10.png",
-  );
-  await page.keyboard.press("ArrowRight");
-  await expect(dialog.locator("h2")).toHaveText("브랜드 쇼핑백");
-  await expect(
-    dialog.getByRole("link", { name: "내 상품도 aiadcast로 만들어보기" }),
-  ).toHaveAttribute("href", WEB_STUDIO);
-  const result = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-    .analyze();
-  expect(result.violations).toEqual([]);
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(trigger).toBeFocused();
 });
 
 test("the final call to action starts on the web until the upgraded app is on Google Play", async ({
@@ -480,28 +337,12 @@ test("language choice has shareable URLs, persistence, explicit overrides and br
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
 });
 
-test("English gallery, FAQ and app introduction are translated and functional", async ({
+test("English detail pages, FAQ and app introduction are translated and functional", async ({
   page,
 }) => {
   await page.goto("/?lang=en");
-  await page.getByRole("button", { name: "See all 60" }).click();
-  await page
-    .getByRole("button", { name: "Show all 60 examples", exact: true })
-    .click();
-  await expect(page.locator(".gallery-card")).toHaveCount(60);
-  expect(await page.locator(".gallery-grid").innerText()).not.toMatch(
-    /[가-힣]/,
-  );
-  await page.getByRole("searchbox", { name: "Search products" }).fill("glass");
-  await expect(page.locator(".gallery-card")).toHaveCount(4);
-  await page
-    .getByRole("button", { name: "Enlarge Glass perfume bottle", exact: true })
-    .click();
-  await expect(
-    page.getByRole("dialog", { name: "Glass perfume bottle" }),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page.locator("#detail-title")).toHaveText("Read to the very end.");
+  expect(await page.locator("#detail").innerText()).not.toMatch(/[가-힣]/);
   await page
     .getByRole("button", {
       name: "Which image formats are available?",
@@ -795,43 +636,6 @@ test("the hero opens real finished ads and links distinguish formats", async ({
   ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#carousel");
 });
 
-test("packaging ads have their own section with featured picks and the full archive", async ({
-  page,
-}) => {
-  await page.locator(".format-links").getByRole("link", { name: /포장재 사례/ }).click();
-  await expect(page).toHaveURL(/#packaging$/);
-  const section = page.locator("#packaging");
-  await expect(page.locator("#packaging-title")).toBeInViewport();
-  await expect(section.locator(".packaging-rail > li")).toHaveCount(10);
-  const picks = await section
-    .locator(".packaging-rail .rail-foot small")
-    .allInnerTexts();
-  expect(new Set(picks.slice(0, 5)).size).toBe(5);
-  await section
-    .getByRole("button", { name: "크라프트 택배박스 이미지 크게 보기" })
-    .click();
-  const viewer = page.getByRole("dialog", { name: "크라프트 택배박스" });
-  await expect(viewer).toBeVisible();
-  await expect(viewer.getByText("1 / 10")).toBeVisible();
-  await viewer.getByRole("button", { name: "다음 광고" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "브랜드 쇼핑백" }).getByText("2 / 10"),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await section.getByRole("button", { name: "다음 포장재 광고" }).click();
-  await expect(section.locator(".rail-count")).toHaveText("2 / 10");
-  await section.getByRole("button", { name: "60장 모두 보기" }).click();
-  await expect(section.locator(".generated-showcase")).toBeVisible();
-  await expect(section.locator(".gallery-total")).toContainText(
-    "5개 포장재 카테고리",
-  );
-  await section.getByRole("button", { name: "넘겨보기로 돌아가기" }).click();
-  await expect(section.locator(".packaging-rail > li")).toHaveCount(10);
-  await expect(
-    page.getByRole("link", { name: "포장재 광고 만들기", exact: true }),
-  ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#create");
-});
-
 test("the aiadcast logo appears in its supplied colours on light and dark", async ({
   page,
 }) => {
@@ -851,7 +655,7 @@ test("the aiadcast logo appears in its supplied colours on light and dark", asyn
 test("direct links open each format and English replaces the new copy", async ({
   page,
 }) => {
-  for (const id of ["onepage", "carousel", "packaging"]) {
+  for (const id of ["onepage", "carousel", "detail"]) {
     await page.goto(`/#${id}`);
     await expect(page.locator(`#${id}-title`)).toBeInViewport();
   }
@@ -865,8 +669,8 @@ test("direct links open each format and English replaces the new copy", async ({
   await expect(page.locator("#carousel-title")).toHaveText(
     "Every swipe makes the case.",
   );
-  await expect(page.locator("#packaging-title")).toHaveText(
-    "From boxes to bottles.",
+  await expect(page.locator("#detail-title")).toHaveText(
+    "Read to the very end.",
   );
   await expect(
     page.getByRole("link", { name: "Create an ad", exact: true }),
@@ -917,4 +721,44 @@ test("the short-form agency section explains the 3331 month and opens its own in
     "Not more views.Reels that bring inquiries.",
   );
   expect(await section.innerText()).not.toMatch(/[가-힣]/);
+});
+
+test("detail pages: ten full pages that load, scroll on their own and pause", async ({
+  page,
+}) => {
+  await expect(page.locator('.desktop-nav a[href="#detail"]')).toHaveText("상세페이지");
+  await expect(page.locator('.format-links a[href="#detail"]')).toContainText("상세페이지 사례");
+  const section = page.locator("#detail");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator("#detail-title")).toHaveText("끝까지 읽히게 만듭니다.");
+  const images = section.locator(".detail-screen img");
+  await expect(images).toHaveCount(10);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  await expect(section.getByRole("link", { name: "상세페이지 만들기" })).toHaveAttribute(
+    "href",
+    /#detail-page$/,
+  );
+  // The test browser prefers reduced motion: the pages stay still and the
+  // pause button, which would have nothing to stop, is hidden.
+  await expect(section.getByRole("button", { name: "움직임 멈추기" })).toBeHidden();
+});
+
+test("detail pages move until the visitor pauses them", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "no-preference" });
+  const page = await context.newPage();
+  await page.goto("/#detail");
+  const toggle = page.getByRole("button", { name: "움직임 멈추기" });
+  await expect(toggle).toBeVisible();
+  const state = () =>
+    page.locator(".detail-screen img").first().evaluate((element) => getComputedStyle(element).animationPlayState);
+  expect(await state()).toBe("running");
+  await toggle.click();
+  await expect(page.getByRole("button", { name: "다시 재생" })).toHaveAttribute("aria-pressed", "true");
+  expect(await state()).toBe("paused");
+  await context.close();
 });

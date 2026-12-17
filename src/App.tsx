@@ -23,10 +23,10 @@ import {
 const navigationCopy = [
   { label: "원페이지", href: "#onepage" },
   { label: "캐러셀", href: "#carousel" },
-  { label: "포장재", href: "#packaging" },
+  { label: "상세페이지", href: "#detail" },
+  { label: "숏폼 대행", href: "#shortform" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
-  { label: "숏폼 대행", href: "#shortform" },
   { label: "회사 소개", href: "#about" },
 ];
 // Only the doubts the sections above do not already settle.
@@ -52,7 +52,7 @@ const faqCopy = [
    with data attributes (not classes React owns), and skipped entirely for
    reduced motion, so content is never hidden without the effect. */
 const revealTargets =
-  ".format-head, .campaign-picker, .lean-title, .compare-pair, .plan-list, .faq-layout, .company-facts-line, .final-button, .sf-head, .sf-block";
+  ".format-head, .campaign-picker, .detail-wall, .lean-title, .compare-pair, .plan-list, .faq-layout, .company-facts-line, .final-button, .sf-head, .sf-block";
 function useRevealOnScroll() {
   useEffect(() => {
     if (

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
 
-/* Everything below the packaging examples, written the way a product page
+/* Everything below the format examples, written the way a product page
    reads: one large line, one short line, the number that matters, one
    button. Each section answers one question a visitor actually has:
    is it worth it, how does it work, what does it cost, what about my
@@ -76,7 +76,7 @@ export function HowSection() {
   const { t } = useI18n();
   const steps = [
     { title: t("사진 올리기"), detail: t("상품 사진 한 장과 짧은 설명이면 됩니다.") },
-    { title: t("원페이지·캐러셀 선택"), detail: t("한 장짜리 광고인지, 넘겨보는 캐러셀인지 고릅니다.") },
+    { title: t("형식 고르기"), detail: t("원페이지, 캐러셀, 상세페이지 중에서 고릅니다.") },
     { title: t("3분 뒤 완성"), detail: t("문구, 배치, 구매 안내까지 갖춘 광고가 나옵니다.") },
   ];
   return (

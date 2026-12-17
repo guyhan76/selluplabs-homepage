@@ -590,5 +590,17 @@
   "런칭 특가 진행 중": "Launch offer now on",
   "런칭 특가 조건은 상담에서 안내해 드립니다. 상담은 무료입니다.": "We share the launch offer's terms in the consultation. The consultation is free.",
   "대표이사": "CEO",
-  "콘텐츠 마케팅 관련 문의": "Content marketing"
+  "콘텐츠 마케팅 관련 문의": "Content marketing",
+  "상세페이지": "Detail pages",
+  "끝까지 읽히게 만듭니다.": "Read to the very end.",
+  "사진과 핵심 특징만 넣으면, 첫 화면의 후킹부터 구매 안내까지 한 페이지로 이어집니다. 실제 사례 {count}개를 확인하세요.": "Add photos and key features. From the opening hook to the buy button, it flows as one long page. See {count} real examples.",
+  "상세페이지 만들기": "Make a detail page",
+  "상세페이지 사례 {count}개": "{count} detail page examples",
+  "{label} 상세페이지 전체": "Full {label} detail page",
+  "다시 재생": "Play",
+  "움직임 멈추기": "Pause motion",
+  "상세페이지 사례": "Detail pages",
+  "{count}개": "{count}",
+  "형식 고르기": "Pick a format",
+  "원페이지, 캐러셀, 상세페이지 중에서 고릅니다.": "One-page, carousel or detail page."
 }
