@@ -600,6 +600,7 @@ test("English layout and language controls fit phones, tablets and desktop scree
 
 test("visitors can inspect every one-page ad in order and page through each complete carousel", async ({
   page,
+  isMobile,
 }) => {
   const singles = JSON.parse(
     await readFile("src/onePageCampaigns.json", "utf8"),
@@ -675,8 +676,9 @@ test("visitors can inspect every one-page ad in order and page through each comp
     expect(sources).toEqual(
       Array.from({ length: count }, (_, index) => `${index + 1}.webp`),
     );
+    // Desktop shows up to four cards side by side and counts the range.
     await expect(page.locator(".series-rail + .rail-controls .rail-count")).toHaveText(
-      `1 / ${count}`,
+      isMobile ? `1 / ${count}` : `1–${Math.min(4, count)} / ${count}`,
     );
     for (const image of await cards.locator("img").all()) {
       const ratio = await image.evaluate(async (img: HTMLImageElement) => {
@@ -735,7 +737,10 @@ test("the carousel rail moves with arrows, keys and swipes", async ({
     .locator(".campaign-picker button")
     .filter({ hasText: "성형외과" })
     .click();
-  await expect(count).toHaveText("1 / 8");
+  // Desktop shows four cards side by side and counts the range on screen.
+  const shown = (first: number) =>
+    isMobile ? `${first} / 8` : `${first}–${first + 3} / 8`;
+  await expect(count).toHaveText(shown(1));
   if (isMobile) {
     // A touch swipe scrolls the snap rail; the counter follows the scroll.
     const box = (await rail.boundingBox())!;
@@ -757,12 +762,12 @@ test("the carousel rail moves with arrows, keys and swipes", async ({
     await expect(count).toHaveText("2 / 8");
   } else {
     await page.getByRole("button", { name: "캐러셀 다음 장" }).click();
-    await expect(count).toHaveText("2 / 8");
+    await expect(count).toHaveText(shown(2));
     await rail.focus();
     await page.keyboard.press("ArrowRight");
-    await expect(count).toHaveText("3 / 8");
+    await expect(count).toHaveText(shown(3));
     await page.keyboard.press("ArrowLeft");
-    await expect(count).toHaveText("2 / 8");
+    await expect(count).toHaveText(shown(2));
   }
   // Wide screens show the last cards together, so the end may come sooner.
   const next = page.getByRole("button", { name: "캐러셀 다음 장" });
@@ -770,14 +775,14 @@ test("the carousel rail moves with arrows, keys and swipes", async ({
     if ((await next.getAttribute("aria-disabled")) === "true") break;
     await next.click();
   }
-  await expect(count).toHaveText("8 / 8");
+  await expect(count).toHaveText(isMobile ? "8 / 8" : "5–8 / 8");
   await expect(rail.locator("li").last()).toContainText("마지막 장 · 행동 유도");
   await expect(rail.locator("li").last()).toBeInViewport({ ratio: 0.9 });
   await expect(
     page.getByRole("button", { name: "캐러셀 다음 장" }),
   ).toBeDisabled();
   await page.locator(".campaign-picker button").first().click();
-  await expect(count).toHaveText("1 / 4");
+  await expect(count).toHaveText(isMobile ? "1 / 4" : "1–4 / 4");
 });
 
 test("the hero opens real finished ads and links distinguish formats", async ({

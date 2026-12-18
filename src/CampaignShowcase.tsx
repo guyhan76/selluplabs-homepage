@@ -115,8 +115,15 @@ type Selection =
 /* A horizontally scrolling, snap-aligned list. The index follows the
    scroll position once scrolling settles, so touch swipes, trackpads,
    buttons and keys agree without fighting an animation in progress. */
-function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
+/* `paged` rails can show several cards at once (the desktop carousel): they
+   also report how many fit, so the counter can name the range on screen. */
+function useRail(
+  rail: RefObject<HTMLUListElement | null>,
+  count: number,
+  paged = false,
+) {
   const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(1);
   const target = useRef(0);
   const settle = useRef<number | undefined>(undefined);
   const step = useCallback(() => {
@@ -126,16 +133,22 @@ function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
     if (!first) return 1;
     return second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
   }, [rail]);
+  const fit = useCallback(() => {
+    const list = rail.current;
+    if (!paged || !list) return 1;
+    return Math.max(1, Math.min(count, Math.round(list.clientWidth / step())));
+  }, [rail, paged, count, step]);
   const measure = useCallback(() => {
     const list = rail.current;
     if (!list || count < 1) return;
+    setVisible(fit());
     const end = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
     const next = end
       ? count - 1
       : Math.max(0, Math.min(count - 1, Math.round(list.scrollLeft / step())));
     target.current = next;
     setIndex(next);
-  }, [rail, count, step]);
+  }, [rail, count, step, fit]);
   const onScroll = useCallback(() => {
     window.clearTimeout(settle.current);
     settle.current = window.setTimeout(measure, 90);
@@ -146,12 +159,21 @@ function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
     rail.current?.scrollTo({ left: 0 });
     target.current = 0;
     setIndex(0);
-  }, [rail]);
+    setVisible(fit());
+  }, [rail, fit]);
+  useEffect(() => {
+    if (!paged) return;
+    const update = () => setVisible(fit());
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [paged, fit]);
   const go = useCallback(
     (next: number) => {
       const list = rail.current;
       if (!list) return;
-      next = Math.max(0, Math.min(count - 1, next));
+      const shown = fit();
+      setVisible(shown);
+      next = Math.max(0, Math.min(count - shown, next));
       target.current = next;
       setIndex(next);
       const reduce = window.matchMedia(
@@ -162,15 +184,19 @@ function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
         behavior: reduce ? "auto" : "smooth",
       });
     },
-    [rail, count, step],
+    [rail, count, step, fit],
   );
-  const move = (direction: number) => go(target.current + direction);
+  const move = (direction: number) =>
+    go(Math.min(target.current, count - fit()) + direction);
   const onKeyDown = (event: ReactKeyboardEvent) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
     move(event.key === "ArrowRight" ? 1 : -1);
   };
-  return { index, reset, move, onScroll, onKeyDown };
+  /* First card on screen, counted from 0, and the last one, counted from 1. */
+  const first = Math.max(0, Math.min(index, count - visible));
+  const last = Math.min(count, first + visible);
+  return { index, first, last, reset, move, onScroll, onKeyDown };
 }
 
 export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
@@ -189,7 +215,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   const packagingNav = useRail(packagingRail, packagingPicks.length);
   const singleNav = useRail(singleRail, singles.length);
   const campaign = series[activeSeries];
-  const seriesNav = useRail(seriesRail, campaign.cards);
+  const seriesNav = useRail(seriesRail, campaign.cards, true);
   const reveal = useHeroReveal();
 
   // Each campaign starts again from its first card.
@@ -737,7 +763,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               ))}
             </ul>
           </div>
-          {/* The carousel plays inside a phone, the way it is seen on a feed. */}
+          {/* Desktop: the cards side by side. Mobile: inside a phone, one at a time. */}
           <div className="phone-stage">
           <span className="phone-island" aria-hidden="true" />
           <ul
@@ -805,15 +831,22 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               );
             })}
           </ul>
-          <div className="wrap rail-controls">
+          {/* On desktop four cards fit side by side; arrows only when more. */}
+          <div
+            className="wrap rail-controls"
+            data-fits={campaign.cards <= 4 ? "true" : undefined}
+          >
             <span className="rail-count" aria-live="polite">
-              {seriesNav.index + 1} / {campaign.cards}
+              {seriesNav.last - seriesNav.first > 1
+                ? `${seriesNav.first + 1}–${seriesNav.last}`
+                : seriesNav.first + 1}{" "}
+              / {campaign.cards}
             </span>
             <div className="rail-buttons">
               <button
                 type="button"
                 aria-label={t("캐러셀 이전 장")}
-                aria-disabled={seriesNav.index === 0}
+                aria-disabled={seriesNav.first === 0}
                 onClick={() => seriesNav.move(-1)}
               >
                 <ChevronLeft size={20} />
@@ -821,7 +854,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               <button
                 type="button"
                 aria-label={t("캐러셀 다음 장")}
-                aria-disabled={seriesNav.index === campaign.cards - 1}
+                aria-disabled={seriesNav.last === campaign.cards}
                 onClick={() => seriesNav.move(1)}
               >
                 <ChevronRight size={20} />
