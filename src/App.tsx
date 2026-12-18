@@ -1,12 +1,6 @@
 import { useI18n } from "./i18n";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  Mail,
-  Menu,
-  Plus,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Mail, Menu, Plus, X } from "lucide-react";
 import { company } from "./config";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
@@ -34,7 +28,8 @@ const navigationCopy = [
 const faqCopy = [
   {
     question: "AI가 만든 티가 나거나 내 상품과 다르게 나오지 않나요?",
-    answer: "올린 실제 상품 사진을 기준으로 만들어요. 마음에 들지 않는 부분은 정밀편집에서 말하듯 요청해 고칠 수 있어요.",
+    answer:
+      "올린 실제 상품 사진을 기준으로 만들어요. 마음에 들지 않는 부분은 정밀편집에서 말하듯 요청해 고칠 수 있어요.",
   },
   {
     question: "만든 광고를 상업적으로 써도 되나요?",
@@ -46,14 +41,15 @@ const faqCopy = [
   },
   {
     question: "아이폰에서도 쓸 수 있나요?",
-    answer: "네. 휴대폰과 PC 웹에서 바로 쓸 수 있어요. Google Play 앱은 출시 예정, iOS 앱은 준비 중이에요.",
+    answer:
+      "네. 휴대폰과 PC 웹에서 바로 쓸 수 있어요. Google Play 앱은 출시 예정, iOS 앱은 준비 중이에요.",
   },
 ];
 /* Headings and blocks rise into place as they scroll into view. Marked
    with data attributes (not classes React owns), and skipped entirely for
    reduced motion, so content is never hidden without the effect. */
 const revealTargets =
-  ".format-head, .campaign-picker, .detail-wall, .lean-title, .compare-pair, .plan-list, .faq-layout, .company-facts-line, .final-button, .sf-head, .sf-block";
+  ".format-head, .campaign-picker, .detail-wall, .lean-title, .compare-pair, .plan-list, .faq-layout, .closing-formats, .final-button, .sf-head, .sf-block";
 function useRevealOnScroll() {
   useEffect(() => {
     if (
@@ -111,7 +107,9 @@ export default function App() {
   const previewRef = useRef<HTMLDialogElement>(null);
   // A button can open the form on its own inquiry type (a new object each
   // time, so it applies again); the plain contact buttons keep the draft.
-  const [contactPreset, setContactPreset] = useState<{ type: string | null } | null>(null);
+  const [contactPreset, setContactPreset] = useState<{
+    type: string | null;
+  } | null>(null);
   const openContact = (type?: string) => {
     setMenuOpen(false);
     setContactPreset({ type: type ?? null });
@@ -254,7 +252,10 @@ export default function App() {
         </section>
         <FinalCta />
         <ShortformSection onContact={() => openContact("shortform")} />
-        <CompanySection onContact={() => openContact()} />
+        <CompanySection
+          onContact={() => openContact()}
+          onShortform={() => openContact("shortform")}
+        />
       </main>
       <footer className="site-footer">
         <div className="wrap">

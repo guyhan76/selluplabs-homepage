@@ -37,20 +37,133 @@
 .plain-action {
   color: var(--accent-ink);
 }
-/* The one door for every inquiry but short-form (which has its own). */
-.company-contact-note {
-  margin: 34px auto 0;
-  max-width: 30em;
-  color: #6e6e73;
+/* Closing: one statement, the formats as quiet links, two doors, then the
+   credentials small as a signature. */
+.company-section {
+  padding-block: clamp(96px, 11vw, 160px) 56px;
+  background: #f5f5f7;
+}
+.closing-eyebrow {
+  margin-bottom: 16px;
   font-size: 15px;
-  line-height: 1.6;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+.closing-title {
+  font-size: clamp(36px, 5vw, 72px);
+}
+.closing-title span {
+  color: #86868b;
+}
+.closing-formats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 36px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.closing-formats a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #d2d2d7;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1d1d1f;
+  transition: border-color 0.2s ease;
+}
+.closing-formats a:hover {
+  border-color: #1d1d1f;
+}
+.closing-formats a:focus-visible,
+.closing-link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 28px;
+  margin-top: 44px;
 }
 .company-section .sf-button.company-contact {
-  margin-top: 18px;
+  margin-top: 0;
   color: #fff;
 }
 .company-section .sf-button.company-contact:hover {
   text-decoration: none;
+}
+.closing-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.closing-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.closing-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 32px;
+  max-width: 640px;
+  margin: clamp(72px, 8vw, 104px) auto 0;
+  padding: 28px 0 0;
+  border-top: 1px solid #d2d2d7;
+  list-style: none;
+  font-size: 14px;
+  color: #6e6e73;
+}
+.closing-facts li {
+  display: flex;
+  gap: 8px;
+}
+.closing-facts strong {
+  font-weight: 650;
+  color: #3a3a3c;
+}
+@media (max-width: 680px) {
+  .company-section {
+    padding-block: 88px 40px;
+  }
+  .closing-formats {
+    max-width: 320px;
+    gap: 6px;
+  }
+  .closing-formats a {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .closing-actions {
+    flex-direction: column;
+  }
+  .closing-actions {
+    margin-top: 36px;
+  }
+  .closing-facts {
+    flex-direction: column;
+    align-items: center;
+    margin-top: 48px;
+    padding-top: 22px;
+  }
 }
 /* The short-form form has no type picker, so its email field takes the row. */
 .form-row > label:only-child {
