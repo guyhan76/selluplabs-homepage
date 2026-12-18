@@ -277,10 +277,8 @@ const closingFormats = [
 
 export function CompanySection({
   onContact,
-  onShortform,
 }: {
   onContact: () => void;
-  onShortform: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -290,11 +288,10 @@ export function CompanySection({
       aria-labelledby="about-title"
     >
       <div className="wrap">
-        <p className="closing-eyebrow">{t("셀업랩스")}</p>
         <h2 className="lean-title closing-title" id="about-title">
           {t("광고 이미지부터 숏폼까지,")}
           <br />
-          <span>{t("한 팀이 끝까지 만듭니다.")}</span>
+          <span>{t("셀업랩스가 만듭니다.")}</span>
         </h2>
         <ul className="closing-formats" aria-label={t("셀업랩스가 만드는 것")}>
           {closingFormats.map((item) => (
@@ -311,10 +308,6 @@ export function CompanySection({
           >
             {t("상담 문의하기")}
             <ArrowUpRight size={17} aria-hidden="true" />
-          </button>
-          <button type="button" className="closing-link" onClick={onShortform}>
-            {t("숏폼 대행 상담 신청")}
-            <ArrowUpRight size={16} aria-hidden="true" />
           </button>
         </div>
         <ul className="closing-facts" id="technology">

@@ -446,14 +446,19 @@ test("company contact information is accurate and actionable in both languages",
   ).toHaveText("selluplabs@gmail.com");
   await expect(page.locator("#about")).toContainText("특허 1건 출원");
   await expect(page.locator("#about")).toContainText("연구개발전담부서");
-  // Every inquiry but short-form goes through one consultation form.
+  // Every inquiry, short-form included, goes through one consultation form.
+  await expect(page.locator("#about")).toContainText("셀업랩스가 만듭니다.");
+  await expect(page.locator("#about").getByRole("button")).toHaveCount(1);
   await page.getByRole("button", { name: "상담 문의하기" }).click();
   await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
   await expect(page.getByLabel("문의 유형").locator("option")).toHaveText([
     "광고 이미지 제작 문의",
     "상세페이지 제작 문의",
+    "숏폼 대행 문의",
     "제휴·기타 문의",
   ]);
+  await page.getByLabel("문의 유형").selectOption("shortform");
+  await expect(page.getByLabel("문의 내용")).toHaveAttribute("placeholder", /인스타그램 계정/);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -915,7 +920,7 @@ test("direct links open each format and English replaces the new copy", async ({
       expect(text, selector).not.toMatch(hangul);
 });
 
-test("the short-form agency section explains the 3331 month and opens its own inquiry", async ({
+test("the short-form agency section explains the 3331 month and is reached through the one consultation form", async ({
   page,
 }) => {
   await expect(page.locator('.desktop-nav a[href="#shortform"]')).toHaveText("숏폼 대행");
@@ -948,19 +953,9 @@ test("the short-form agency section explains the 3331 month and opens its own in
       .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
       .toBeGreaterThan(0);
   }
-  await section.getByRole("button", { name: "숏폼 대행 상담 신청" }).click();
-  // Its own form: a short-form consultation with no type picker and no
-  // partnership talk.
-  const form = page.getByRole("dialog", { name: "숏폼 대행 상담 신청" });
-  await expect(form).toBeVisible();
-  await expect(form.getByLabel("문의 유형")).toHaveCount(0);
-  expect(await form.innerText()).not.toMatch(/협업|협력|제휴/);
-  await page.keyboard.press("Escape");
-  // The shared form never offers short-form, and drops it when reopened.
-  await page.getByRole("button", { name: "문의하기", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
-  await expect(page.getByLabel("문의 유형")).toHaveValue("service");
-  await page.keyboard.press("Escape");
+  // No separate door: the section has no consultation button of its own.
+  await expect(section.getByRole("button", { name: /상담/ })).toHaveCount(0);
+  expect(await section.innerText()).not.toContain("상담은 무료입니다");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(section.getByRole("heading", { level: 2 })).toHaveText(
     "Not more views.Reels that bring inquiries.",

@@ -34,18 +34,11 @@ export function ContactDialog({
     message: "",
     website: "",
   });
-  /* Two doors: the short-form section opens its own consultation form, and
-     every other button opens one shared "상담 문의하기" form whose types are
-     the rest (ad images, detail pages, other). Opening that shared form keeps
-     the draft, but leaves the short-form type behind. */
+  /* One door: every button opens the same "상담 문의하기" form, and the
+     visitor picks the kind of work (short-form included) in it. */
   useEffect(() => {
-    if (!preset) return;
-    setForm((current) => ({
-      ...current,
-      type:
-        preset.type ??
-        (current.type === "shortform" ? "service" : current.type),
-    }));
+    if (!preset?.type) return;
+    setForm((current) => ({ ...current, type: preset.type ?? current.type }));
   }, [preset]);
   const inquiryTypes = {
     service: {
@@ -68,7 +61,7 @@ export function ContactDialog({
     },
     shortform: {
       label: "숏폼 대행 문의",
-      title: "숏폼 대행 상담 신청",
+      title: "상담 문의하기",
       intro: [
         "업종과 운영 중인 계정을 알려주시면,",
         "확인 후 화상 상담 일정을 잡아 드립니다.",
@@ -87,7 +80,6 @@ export function ContactDialog({
     inquiryTypes[form.type as keyof typeof inquiryTypes] ??
     inquiryTypes.service;
   const inquiryType = t(kind.label);
-  const isShortform = form.type === "shortform";
   const body = `${t("문의 유형")}: ${inquiryType}\n${t("이름 / 회사명")}: ${form.name}\n${t("연락처")}: ${form.phone}\n${t("회신 이메일")}: ${form.email}\n\n${form.message}`;
   const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`[${t("셀업랩스")}] ${inquiryType} — ${form.name}`)}&body=${encodeURIComponent(body)}`;
   const submit = async (event: FormEvent) => {
@@ -234,26 +226,22 @@ export function ContactDialog({
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
             </label>
-            {!isShortform && (
-              <label>
-                {t("문의 유형")}
-                <span className="select-wrap">
-                  <select
-                    value={form.type}
-                    onChange={(e) => setForm({ ...form, type: e.target.value })}
-                  >
-                    {Object.entries(inquiryTypes)
-                      .filter(([value]) => value !== "shortform")
-                      .map(([value, item]) => (
-                        <option key={value} value={value}>
-                          {t(item.label)}
-                        </option>
-                      ))}
-                  </select>
-                  <ChevronDown size={17} />
-                </span>
-              </label>
-            )}
+            <label>
+              {t("문의 유형")}
+              <span className="select-wrap">
+                <select
+                  value={form.type}
+                  onChange={(e) => setForm({ ...form, type: e.target.value })}
+                >
+                  {Object.entries(inquiryTypes).map(([value, item]) => (
+                    <option key={value} value={value}>
+                      {t(item.label)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={17} />
+              </span>
+            </label>
           </div>
           <label>
             {t("문의 내용")}

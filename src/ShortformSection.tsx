@@ -169,7 +169,7 @@ const consultSteps = [
   { title: "맞춤 견적", detail: "업종, 촬영 지역, 계약 기간에 맞춰 드립니다." },
 ];
 
-export function ShortformSection({ onContact }: { onContact: () => void }) {
+export function ShortformSection() {
   const { t } = useI18n();
   return (
     <section
@@ -373,13 +373,6 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
               </li>
             ))}
           </ol>
-          <button type="button" className="sf-button" onClick={onContact}>
-            {t("숏폼 대행 상담 신청")}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </button>
-          <p className="lean-footnote">
-            {t("런칭 특가 조건은 상담에서 안내해 드립니다. 상담은 무료입니다.")}
-          </p>
         </div>
       </div>
     </section>
