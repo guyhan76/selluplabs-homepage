@@ -312,6 +312,10 @@ export function CompanySection({
         </div>
         <ul className="closing-facts" id="technology">
           <li>
+            <strong>{t("벤처기업 확인")}</strong>
+            <span>{t("혁신성장유형")}</span>
+          </li>
+          <li>
             <strong>{t("특허 1건 출원")}</strong>
             <span>{company.patent}</span>
           </li>

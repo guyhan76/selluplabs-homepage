@@ -444,6 +444,7 @@ test("company contact information is accurate and actionable in both languages",
   await expect(
     footer.locator("a[href='mailto:selluplabs@gmail.com']"),
   ).toHaveText("selluplabs@gmail.com");
+  await expect(page.locator("#about")).toContainText("벤처기업 확인");
   await expect(page.locator("#about")).toContainText("특허 1건 출원");
   await expect(page.locator("#about")).toContainText("연구개발전담부서");
   // Every inquiry, short-form included, goes through one consultation form.
@@ -466,6 +467,7 @@ test("company contact information is accurate and actionable in both languages",
   await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
     "+82 10-5635-6211",
   );
+  await expect(page.locator("#about")).toContainText("Certified venture company");
   await expect(page.locator("#about")).toContainText("1 patent application");
 });
 
