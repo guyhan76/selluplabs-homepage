@@ -40,6 +40,7 @@ test("first screen explains the business and loads real product output without J
     page.getByRole("link", { name: "광고 만들기", exact: true }),
   ).toBeInViewport();
   await expect(page.locator("footer")).toContainText("셀업랩스 주식회사");
+  await expect(page.locator("footer")).toContainText("대표이사 한동석");
   await expect(page.locator("#technology")).toContainText("특허 1건 출원");
   await expect(page.locator("#technology")).toContainText("10-2026-0158120");
   await expect(page.locator(".hero-ad img")).toHaveCount(3);
@@ -300,7 +301,9 @@ test("contact form saves the inquiry to the site and confirms it", async ({
     await route.fulfill({ status: 201, json: { ok: true } });
   });
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "서비스 도입·협업 문의" });
+  await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
+  // The heading follows the chosen inquiry type, so hold the dialog itself.
+  const dialog = page.locator(".contact-dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
   expect(
@@ -311,7 +314,7 @@ test("contact form saves the inquiry to the site and confirms it", async ({
   await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
   await dialog
     .getByLabel("문의 유형")
-    .selectOption({ label: "홈페이지 제작 문의" });
+    .selectOption({ label: "상세페이지 제작 문의" });
   await dialog.getByLabel("문의 내용").fill("자동 검증용 문의 내용입니다.");
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
   await expect(dialog.getByRole("status").last()).toContainText(
@@ -329,7 +332,7 @@ test("contact form saves the inquiry to the site and confirms it", async ({
   expect(sent[0]).toMatchObject({
     name: "브라우저 검증 회사",
     phone: "010-1234-5678",
-    type: "website",
+    type: "detail",
     language: "ko",
     website: "",
   });
@@ -349,12 +352,14 @@ test("contact form keeps the draft and offers email when saving fails", async ({
     route.fulfill({ status: 503, json: { error: "storage_unavailable" } }),
   );
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "서비스 도입·협업 문의" });
+  await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
+  // The heading follows the chosen inquiry type, so hold the dialog itself.
+  const dialog = page.locator(".contact-dialog");
   await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
   await dialog.getByLabel("회신 이메일").fill("tester@example.com");
   await dialog
     .getByLabel("문의 유형")
-    .selectOption({ label: "비즈니스·기술 협력" });
+    .selectOption({ label: "제휴·기타 문의" });
   await dialog.getByLabel("문의 내용").fill("자동 검증용 문의 내용입니다.");
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
   await expect(dialog.getByRole("status").last()).toContainText(
@@ -367,7 +372,7 @@ test("contact form keeps the draft and offers email when saving fails", async ({
   await dialog.getByRole("button", { name: "내용 복사", exact: true }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("selluplabs@gmail.com");
-  expect(copied).toContain("비즈니스·기술 협력");
+  expect(copied).toContain("제휴·기타 문의");
 });
 
 test("FAQ answers expand and collapse and navigation reaches the right section", async ({
@@ -441,8 +446,19 @@ test("company contact information is accurate and actionable in both languages",
   ).toHaveText("selluplabs@gmail.com");
   await expect(page.locator("#about")).toContainText("특허 1건 출원");
   await expect(page.locator("#about")).toContainText("연구개발전담부서");
-  await page.getByRole("button", { name: "도입·제휴 문의" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  // Every inquiry, short-form included, goes through one consultation form.
+  await expect(page.locator("#about")).toContainText("셀업랩스가 만듭니다.");
+  await expect(page.locator("#about").getByRole("button")).toHaveCount(1);
+  await page.getByRole("button", { name: "상담 문의하기" }).click();
+  await expect(page.getByRole("dialog", { name: "상담 문의하기" })).toBeVisible();
+  await expect(page.getByLabel("문의 유형").locator("option")).toHaveText([
+    "광고 이미지 제작 문의",
+    "상세페이지 제작 문의",
+    "숏폼 대행 문의",
+    "제휴·기타 문의",
+  ]);
+  await page.getByLabel("문의 유형").selectOption("shortform");
+  await expect(page.getByLabel("문의 내용")).toHaveAttribute("placeholder", /인스타그램 계정/);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -534,20 +550,20 @@ test("English contact form keeps the draft across languages and sends it", async
   await page.getByRole("button", { name: "문의하기", exact: true }).click();
   await page.getByLabel("이름 / 회사명").fill("Example Company");
   await page.getByLabel("회신 이메일").fill("test@example.com");
-  await page.getByLabel("문의 유형").selectOption("partnership");
+  await page.getByLabel("문의 유형").selectOption("detail");
   await page
     .getByLabel("문의 내용")
-    .fill("We would like to discuss a technology partnership.");
+    .fill("We need a detail page for a new product.");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "English", exact: true }).click();
   await page.getByRole("button", { name: "Contact", exact: true }).click();
   const dialog = page.getByRole("dialog", {
-    name: "Service & partnership inquiries",
+    name: "Talk to us",
   });
   await expect(dialog.getByLabel("Name / Company")).toHaveValue(
     "Example Company",
   );
-  await expect(dialog.getByLabel("Inquiry type")).toHaveValue("partnership");
+  await expect(dialog.getByLabel("Inquiry type")).toHaveValue("detail");
   expect(await dialog.innerText()).not.toMatch(/[가-힣]/);
   const accessibility = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -584,6 +600,7 @@ test("English layout and language controls fit phones, tablets and desktop scree
 
 test("visitors can inspect every one-page ad in order and page through each complete carousel", async ({
   page,
+  isMobile,
 }) => {
   const singles = JSON.parse(
     await readFile("src/onePageCampaigns.json", "utf8"),
@@ -659,8 +676,9 @@ test("visitors can inspect every one-page ad in order and page through each comp
     expect(sources).toEqual(
       Array.from({ length: count }, (_, index) => `${index + 1}.webp`),
     );
+    // Desktop shows up to four cards side by side and counts the range.
     await expect(page.locator(".series-rail + .rail-controls .rail-count")).toHaveText(
-      `1 / ${count}`,
+      isMobile ? `1 / ${count}` : `1–${Math.min(4, count)} / ${count}`,
     );
     for (const image of await cards.locator("img").all()) {
       const ratio = await image.evaluate(async (img: HTMLImageElement) => {
@@ -719,7 +737,10 @@ test("the carousel rail moves with arrows, keys and swipes", async ({
     .locator(".campaign-picker button")
     .filter({ hasText: "성형외과" })
     .click();
-  await expect(count).toHaveText("1 / 8");
+  // Desktop shows four cards side by side and counts the range on screen.
+  const shown = (first: number) =>
+    isMobile ? `${first} / 8` : `${first}–${first + 3} / 8`;
+  await expect(count).toHaveText(shown(1));
   if (isMobile) {
     // A touch swipe scrolls the snap rail; the counter follows the scroll.
     const box = (await rail.boundingBox())!;
@@ -741,12 +762,12 @@ test("the carousel rail moves with arrows, keys and swipes", async ({
     await expect(count).toHaveText("2 / 8");
   } else {
     await page.getByRole("button", { name: "캐러셀 다음 장" }).click();
-    await expect(count).toHaveText("2 / 8");
+    await expect(count).toHaveText(shown(2));
     await rail.focus();
     await page.keyboard.press("ArrowRight");
-    await expect(count).toHaveText("3 / 8");
+    await expect(count).toHaveText(shown(3));
     await page.keyboard.press("ArrowLeft");
-    await expect(count).toHaveText("2 / 8");
+    await expect(count).toHaveText(shown(2));
   }
   // Wide screens show the last cards together, so the end may come sooner.
   const next = page.getByRole("button", { name: "캐러셀 다음 장" });
@@ -754,14 +775,14 @@ test("the carousel rail moves with arrows, keys and swipes", async ({
     if ((await next.getAttribute("aria-disabled")) === "true") break;
     await next.click();
   }
-  await expect(count).toHaveText("8 / 8");
+  await expect(count).toHaveText(isMobile ? "8 / 8" : "5–8 / 8");
   await expect(rail.locator("li").last()).toContainText("마지막 장 · 행동 유도");
   await expect(rail.locator("li").last()).toBeInViewport({ ratio: 0.9 });
   await expect(
     page.getByRole("button", { name: "캐러셀 다음 장" }),
   ).toBeDisabled();
   await page.locator(".campaign-picker button").first().click();
-  await expect(count).toHaveText("1 / 4");
+  await expect(count).toHaveText(isMobile ? "1 / 4" : "1–4 / 4");
 });
 
 test("the hero opens real finished ads and links distinguish formats", async ({
@@ -850,7 +871,22 @@ test("the aiadcast logo appears in its supplied colours on light and dark", asyn
 test("direct links open each format and English replaces the new copy", async ({
   page,
 }) => {
-  for (const id of ["onepage", "carousel", "packaging"]) {
+  // Formats run one-page, packaging, carousel, detail, in the menu and the page.
+  const order = await page
+    .locator(".format-section, #detail")
+    .evaluateAll((sections) => sections.map((section) => section.id));
+  expect(order).toEqual(["onepage", "packaging", "carousel", "detail"]);
+  expect(
+    await page.locator(".format-links a").evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href")),
+    ),
+  ).toEqual(["#onepage", "#packaging", "#carousel", "#detail", "#shortform"]);
+  expect(
+    (await page.locator(".desktop-nav a").evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href")),
+    )).slice(0, 4),
+  ).toEqual(["#onepage", "#packaging", "#carousel", "#detail"]);
+  for (const id of ["onepage", "carousel", "detail", "packaging"]) {
     await page.goto(`/#${id}`);
     await expect(page.locator(`#${id}-title`)).toBeInViewport();
   }
@@ -863,6 +899,9 @@ test("direct links open each format and English replaces the new copy", async ({
   );
   await expect(page.locator("#carousel-title")).toHaveText(
     "Every swipe makes the case.",
+  );
+  await expect(page.locator("#detail-title")).toHaveText(
+    "Read to the very end.",
   );
   await expect(page.locator("#packaging-title")).toHaveText(
     "From boxes to bottles.",
@@ -884,4 +923,99 @@ test("direct links open each format and English replaces the new copy", async ({
   ])
     for (const text of await page.locator(selector).allInnerTexts())
       expect(text, selector).not.toMatch(hangul);
+});
+
+test("the short-form agency section explains the 3331 month and is reached through the one consultation form", async ({
+  page,
+}) => {
+  await expect(page.locator('.desktop-nav a[href="#shortform"]')).toHaveText("숏폼 대행");
+  const section = page.locator("#shortform");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText("조회수보다,상담이 오는 릴스.");
+  await expect(section.locator(".sf-bar span")).toHaveCount(10);
+  await expect(section.locator(".sf-types li")).toHaveCount(4);
+  await expect(section.locator(".sf-plan-quote")).toHaveText("상담 후 견적");
+  await expect(section.getByRole("link", { name: "런칭 특가 진행 중" })).toHaveAttribute(
+    "href",
+    "#shortform-plan",
+  );
+  expect(await section.innerText()).not.toMatch(/만\s?원|₩/);
+  // Personal branding kept to clinics and beauty for now: four fields, then six planning
+  // examples, clearly marked as examples rather than client work.
+  await expect(section.locator(".sf-pros-list > li")).toHaveCount(4);
+  await expect(section.locator(".sf-pros-list")).toContainText("피부과 · 성형외과");
+  expect(await section.innerText()).not.toMatch(/세무사|변호사|노무사|컨설턴트/);
+  const examples = section.getByRole("list", { name: "업종별 릴스 기획 예시" });
+  await expect(examples.locator(":scope > li")).toHaveCount(6);
+  await expect(examples).toContainText("2030 피부과 시술, 7가지 비교");
+  await expect(section.locator(".sf-case-note")).toContainText("실제 고객 영상이 아닙니다");
+  // Every example phone shows its staged photo.
+  const photos = examples.locator(".sf-phone-photo");
+  await expect(photos).toHaveCount(6);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  // No separate door: the section has no consultation button of its own.
+  await expect(section.getByRole("button", { name: /상담/ })).toHaveCount(0);
+  expect(await section.innerText()).not.toContain("상담은 무료입니다");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(section.getByRole("heading", { level: 2 })).toHaveText(
+    "Not more views.Reels that bring inquiries.",
+  );
+  expect(await section.innerText()).not.toMatch(/[가-힣]/);
+});
+
+test("detail pages: ten full pages that load, scroll on their own and pause", async ({
+  page,
+}) => {
+  await expect(page.locator('.desktop-nav a[href="#detail"]')).toHaveText("상세페이지");
+  await expect(page.locator('.format-links a[href="#detail"]')).toContainText("상세페이지 사례");
+  const section = page.locator("#detail");
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator("#detail-title")).toHaveText("끝까지 읽히게 만듭니다.");
+  const images = section.locator(".detail-screen img");
+  await expect(images).toHaveCount(10);
+  for (const image of await images.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  // Each page opens full size, in its original resolution, and pages turn.
+  await section.getByRole("button", { name: /^화장품, .* 상세페이지 크게 보기$/ }).click();
+  const viewer = page.getByRole("dialog", { name: "랑콤 레네르지 콜라겐 리프트 크림" });
+  await expect(viewer).toBeVisible();
+  const full = viewer.locator(".detail-viewer-page img");
+  await expect
+    .poll(() => full.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+    .toBe(860);
+  await viewer.getByRole("button", { name: "다음 상세페이지" }).click();
+  await expect(page.getByRole("dialog", { name: "벨타로 코르사 01 러닝화" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".detail-viewer")).toBeHidden();
+  await expect(section.getByRole("link", { name: "상세페이지 만들기" })).toHaveAttribute(
+    "href",
+    /#detail-page$/,
+  );
+  // The test browser prefers reduced motion: the pages stay still and the
+  // pause button, which would have nothing to stop, is hidden.
+  await expect(section.getByRole("button", { name: "움직임 멈추기" })).toBeHidden();
+});
+
+test("detail pages move until the visitor pauses them", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "no-preference" });
+  const page = await context.newPage();
+  await page.goto("/#detail");
+  const toggle = page.getByRole("button", { name: "움직임 멈추기" });
+  await expect(toggle).toBeVisible();
+  const state = () =>
+    page.locator(".detail-screen img").first().evaluate((element) => getComputedStyle(element).animationPlayState);
+  expect(await state()).toBe("running");
+  await toggle.click();
+  await expect(page.getByRole("button", { name: "다시 재생" })).toHaveAttribute("aria-pressed", "true");
+  expect(await state()).toBe("paused");
+  await context.close();
 });

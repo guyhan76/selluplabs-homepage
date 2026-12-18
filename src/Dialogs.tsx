@@ -1,5 +1,5 @@
 import { useI18n } from "./i18n";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, RefObject } from "react";
 import {
   ArrowUpRight,
@@ -14,12 +14,16 @@ import { company } from "./config";
 
 export function ContactDialog({
   dialogRef,
+  preset = null,
 }: {
   dialogRef: RefObject<HTMLDialogElement | null>;
+  preset?: { type: string | null } | null;
 }) {
   const { t, language } = useI18n();
   // idle → sending → sent; "failed" keeps the draft and offers email.
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">(
+    "idle",
+  );
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({
@@ -30,14 +34,52 @@ export function ContactDialog({
     message: "",
     website: "",
   });
+  /* One door: every button opens the same "상담 문의하기" form, and the
+     visitor picks the kind of work (short-form included) in it. */
+  useEffect(() => {
+    if (!preset?.type) return;
+    setForm((current) => ({ ...current, type: preset.type ?? current.type }));
+  }, [preset]);
   const inquiryTypes = {
-    service: "서비스 도입 문의",
-    website: "홈페이지 제작 문의",
-    partnership: "비즈니스·기술 협력",
-    media: "투자·미디어 문의",
-    other: "기타 문의",
+    service: {
+      label: "광고 이미지 제작 문의",
+      title: "상담 문의하기",
+      intro: [
+        "원페이지·캐러셀·포장재 광고 이미지,",
+        "만들 상품과 쓰실 곳을 알려주세요.",
+      ],
+      prompt: "상품, 필요한 형식(원페이지·캐러셀), 쓰실 곳을 적어주세요.",
+    },
+    detail: {
+      label: "상세페이지 제작 문의",
+      title: "상담 문의하기",
+      intro: [
+        "쿠팡·스마트스토어에 올릴 상세페이지,",
+        "상품과 일정을 알려주세요.",
+      ],
+      prompt: "상품, 판매 채널, 원하는 일정을 적어주세요.",
+    },
+    shortform: {
+      label: "숏폼 대행 문의",
+      title: "상담 문의하기",
+      intro: [
+        "업종과 운영 중인 계정을 알려주시면,",
+        "확인 후 화상 상담 일정을 잡아 드립니다.",
+      ],
+      prompt:
+        "업종, 인스타그램 계정, 원하는 목표(예: 상담 문의 늘리기)를 적어주세요.",
+    },
+    other: {
+      label: "제휴·기타 문의",
+      title: "상담 문의하기",
+      intro: ["제휴와 협업, 그 밖의 궁금한 점을", "남겨주세요."],
+      prompt: "문의 내용을 자유롭게 남겨주세요.",
+    },
   };
-  const inquiryType = t(inquiryTypes[form.type as keyof typeof inquiryTypes]);
+  const kind =
+    inquiryTypes[form.type as keyof typeof inquiryTypes] ??
+    inquiryTypes.service;
+  const inquiryType = t(kind.label);
   const body = `${t("문의 유형")}: ${inquiryType}\n${t("이름 / 회사명")}: ${form.name}\n${t("연락처")}: ${form.phone}\n${t("회신 이메일")}: ${form.email}\n\n${form.message}`;
   const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`[${t("셀업랩스")}] ${inquiryType} — ${form.name}`)}&body=${encodeURIComponent(body)}`;
   const submit = async (event: FormEvent) => {
@@ -101,7 +143,14 @@ export function ContactDialog({
         setCopied(false);
         if (state === "sent") {
           setState("idle");
-          setForm({ name: "", phone: "", email: "", type: "service", message: "", website: "" });
+          setForm({
+            name: "",
+            phone: "",
+            email: "",
+            type: "service",
+            message: "",
+            website: "",
+          });
         } else if (state !== "idle") {
           setState("idle");
         }
@@ -116,11 +165,11 @@ export function ContactDialog({
         <X size={23} />
       </button>
       <span className="eyebrow">CONTACT SELLUPLABS</span>
-      <h2 id="contact-dialog-title">{t("서비스 도입·협업 문의")}</h2>
+      <h2 id="contact-dialog-title">{t(kind.title)}</h2>
       <p className="dialog-intro">
-        {t("서비스 도입부터 기술 협력까지,")}
+        {t(kind.intro[0])}
         <br />
-        {t("문의 내용을 남겨주세요.")}
+        {t(kind.intro[1])}
       </p>
       {state === "sent" ? (
         <div className="inquiry-sent" role="status">
@@ -184,11 +233,11 @@ export function ContactDialog({
                   value={form.type}
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
                 >
-                  <option value="service">{t("서비스 도입 문의")}</option>
-                  <option value="website">{t("홈페이지 제작 문의")}</option>
-                  <option value="partnership">{t("비즈니스·기술 협력")}</option>
-                  <option value="media">{t("투자·미디어 문의")}</option>
-                  <option value="other">{t("기타 문의")}</option>
+                  {Object.entries(inquiryTypes).map(([value, item]) => (
+                    <option key={value} value={value}>
+                      {t(item.label)}
+                    </option>
+                  ))}
                 </select>
                 <ChevronDown size={17} />
               </span>
@@ -203,9 +252,7 @@ export function ContactDialog({
               minLength={5}
               maxLength={2000}
               value={form.message}
-              placeholder={t(
-                "관심 있는 서비스나 협업 아이디어를 자유롭게 남겨주세요.",
-              )}
+              placeholder={t(kind.prompt)}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
             />
           </label>

@@ -3,7 +3,9 @@
 {
   const $ = (id) => document.getElementById(id);
   const types = {
-    service: "서비스 도입",
+    service: "광고 이미지 제작",
+    detail: "상세페이지 제작",
+    shortform: "숏폼 대행",
     partnership: "비즈니스·기술 협력",
     media: "투자·미디어",
     website: "홈페이지 제작",

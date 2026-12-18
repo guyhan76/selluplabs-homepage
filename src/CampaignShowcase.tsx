@@ -14,6 +14,7 @@ import {
 import { useI18n } from "./i18n";
 import { company } from "./config";
 import { GeneratedShowcase } from "./GeneratedShowcase";
+import { DetailShowcase, detailPages } from "./DetailShowcase";
 import {
   allExamples,
   generatedCategories,
@@ -114,8 +115,15 @@ type Selection =
 /* A horizontally scrolling, snap-aligned list. The index follows the
    scroll position once scrolling settles, so touch swipes, trackpads,
    buttons and keys agree without fighting an animation in progress. */
-function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
+/* `paged` rails can show several cards at once (the desktop carousel): they
+   also report how many fit, so the counter can name the range on screen. */
+function useRail(
+  rail: RefObject<HTMLUListElement | null>,
+  count: number,
+  paged = false,
+) {
   const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(1);
   const target = useRef(0);
   const settle = useRef<number | undefined>(undefined);
   const step = useCallback(() => {
@@ -125,16 +133,22 @@ function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
     if (!first) return 1;
     return second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
   }, [rail]);
+  const fit = useCallback(() => {
+    const list = rail.current;
+    if (!paged || !list) return 1;
+    return Math.max(1, Math.min(count, Math.round(list.clientWidth / step())));
+  }, [rail, paged, count, step]);
   const measure = useCallback(() => {
     const list = rail.current;
     if (!list || count < 1) return;
+    setVisible(fit());
     const end = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
     const next = end
       ? count - 1
       : Math.max(0, Math.min(count - 1, Math.round(list.scrollLeft / step())));
     target.current = next;
     setIndex(next);
-  }, [rail, count, step]);
+  }, [rail, count, step, fit]);
   const onScroll = useCallback(() => {
     window.clearTimeout(settle.current);
     settle.current = window.setTimeout(measure, 90);
@@ -145,12 +159,21 @@ function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
     rail.current?.scrollTo({ left: 0 });
     target.current = 0;
     setIndex(0);
-  }, [rail]);
+    setVisible(fit());
+  }, [rail, fit]);
+  useEffect(() => {
+    if (!paged) return;
+    const update = () => setVisible(fit());
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [paged, fit]);
   const go = useCallback(
     (next: number) => {
       const list = rail.current;
       if (!list) return;
-      next = Math.max(0, Math.min(count - 1, next));
+      const shown = fit();
+      setVisible(shown);
+      next = Math.max(0, Math.min(count - shown, next));
       target.current = next;
       setIndex(next);
       const reduce = window.matchMedia(
@@ -161,15 +184,19 @@ function useRail(rail: RefObject<HTMLUListElement | null>, count: number) {
         behavior: reduce ? "auto" : "smooth",
       });
     },
-    [rail, count, step],
+    [rail, count, step, fit],
   );
-  const move = (direction: number) => go(target.current + direction);
+  const move = (direction: number) =>
+    go(Math.min(target.current, count - fit()) + direction);
   const onKeyDown = (event: ReactKeyboardEvent) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
     move(event.key === "ArrowRight" ? 1 : -1);
   };
-  return { index, reset, move, onScroll, onKeyDown };
+  /* First card on screen, counted from 0, and the last one, counted from 1. */
+  const first = Math.max(0, Math.min(index, count - visible));
+  const last = Math.min(count, first + visible);
+  return { index, first, last, reset, move, onScroll, onKeyDown };
 }
 
 export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
@@ -181,23 +208,24 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   const [packagingView, setPackagingView] = useState<"rail" | "all">("rail");
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const singleRail = useRef<HTMLUListElement>(null);
   const seriesRail = useRef<HTMLUListElement>(null);
   const packagingRail = useRef<HTMLUListElement>(null);
   const packagingNav = useRail(packagingRail, packagingPicks.length);
   const singleNav = useRail(singleRail, singles.length);
   const campaign = series[activeSeries];
-  const seriesNav = useRail(seriesRail, campaign.cards);
+  const seriesNav = useRail(seriesRail, campaign.cards, true);
   const reveal = useHeroReveal();
 
   // Each campaign starts again from its first card.
   const resetSeries = seriesNav.reset;
   useEffect(resetSeries, [activeSeries, resetSeries]);
-  // Direct links to #onepage, #carousel or #packaging land on the section once the
+  // Direct links to #onepage, #carousel, #detail or #packaging land on the section once the
   // client-rendered gallery exists.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
-    if (id === "onepage" || id === "carousel" || id === "packaging")
+    if (["onepage", "carousel", "detail", "packaging"].includes(id))
       document.getElementById(id)?.scrollIntoView();
   }, []);
 
@@ -412,14 +440,19 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             {t("원페이지 사례")}{" "}
             <span>{t("{count}장", { count: singles.length })}</span>
           </a>
-          <a href="#carousel">
-            {t("캐러셀 사례")}{" "}
-            <span>{t("{count}세트", { count: series.length })}</span>
-          </a>
           <a href="#packaging">
             {t("포장재 사례")}{" "}
             <span>{t("{count}장", { count: totalExamples })}</span>
           </a>
+          <a href="#carousel">
+            {t("캐러셀 사례")}{" "}
+            <span>{t("{count}세트", { count: series.length })}</span>
+          </a>
+          <a href="#detail">
+            {t("상세페이지 사례")}{" "}
+            <span>{t("{count}개", { count: detailPages.length })}</span>
+          </a>
+          <a href="#shortform">{t("숏폼 대행")}</a>
         </nav>
 
         <section
@@ -563,134 +596,6 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
         </section>
 
         <section
-          className="format-section series-section"
-          id="carousel"
-          aria-labelledby="carousel-title"
-        >
-          <header className="wrap format-head">
-            <p className="format-eyebrow">{t("캐러셀 광고")}</p>
-            <h2 id="carousel-title">{t("넘길수록 설득합니다.")}</h2>
-            <p>
-              {t(
-                "첫 장에서 시선을 끌고, 마지막 장에서 구매나 상담으로 안내합니다. 캠페인을 골라 처음부터 끝까지 넘겨보세요.",
-              )}
-            </p>
-            <a className="plain-action" href={company.studioUrl + "#carousel"}>
-              {t("캐러셀 만들기")} <ArrowUpRight size={17} />
-            </a>
-          </header>
-          <div className="wrap">
-            <ul
-              className="campaign-picker"
-              aria-label={t("캐러셀 캠페인 {count}세트", {
-                count: series.length,
-              })}
-            >
-              {series.map((example, index) => (
-                <li key={example.id}>
-                  <button
-                    type="button"
-                    aria-pressed={index === activeSeries}
-                    aria-controls="carousel-cards"
-                    onClick={() => setActiveSeries(index)}
-                  >
-                    <img
-                      src={cardPath(example.id, "cover")}
-                      alt=""
-                      width="360"
-                      height="450"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <span>
-                      <small>{example.category[lang]}</small>
-                      <strong>{example.title[lang]}</strong>
-                    </span>
-                    <span className="card-total">
-                      {t("{count}장", { count: example.cards })}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ul
-            ref={seriesRail}
-            id="carousel-cards"
-            className="rail series-rail"
-            tabIndex={0}
-            aria-label={t("{title} 캐러셀 {count}장", {
-              title: campaign.title[lang],
-              count: campaign.cards,
-            })}
-            onScroll={seriesNav.onScroll}
-            onKeyDown={seriesNav.onKeyDown}
-          >
-            {Array.from({ length: campaign.cards }, (_, offset) => {
-              const card = offset + 1;
-              return (
-                <li key={`${campaign.id}-${card}`}>
-                  <button
-                    type="button"
-                    className="rail-card"
-                    aria-haspopup="dialog"
-                    onClick={() =>
-                      open({ kind: "series", index: activeSeries, card })
-                    }
-                  >
-                    <span className="series-frame">
-                      <img
-                        src={cardPath(campaign.id, card)}
-                        alt={t("{title} 광고 {card}번째 이미지", {
-                          title: campaign.title[lang],
-                          card,
-                        })}
-                        width="1080"
-                        height="1350"
-                        loading={card < 4 ? "eager" : "lazy"}
-                        decoding="async"
-                      />
-                    </span>
-                    <span className="rail-foot stage-foot">
-                      <b>{card}</b>
-                      <small>{stage(card, campaign.cards)}</small>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="wrap rail-controls">
-            <span className="rail-count" aria-live="polite">
-              {seriesNav.index + 1} / {campaign.cards}
-            </span>
-            <div className="rail-buttons">
-              <button
-                type="button"
-                aria-label={t("캐러셀 이전 장")}
-                aria-disabled={seriesNav.index === 0}
-                onClick={() => seriesNav.move(-1)}
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                aria-label={t("캐러셀 다음 장")}
-                aria-disabled={seriesNav.index === campaign.cards - 1}
-                onClick={() => seriesNav.move(1)}
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          </div>
-          <p className="wrap sample-note">
-            {t(
-              "aiadcast 제작 예시입니다. 이미지 속 브랜드·가격·혜택은 예시의 일부입니다.",
-            )}
-          </p>
-        </section>
-
-        <section
           className="format-section packaging-section"
           id="packaging"
           aria-labelledby="packaging-title"
@@ -804,6 +709,168 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             </button>
           </div>
         </section>
+
+        <section
+          className="format-section series-section"
+          id="carousel"
+          aria-labelledby="carousel-title"
+        >
+          <header className="wrap format-head">
+            <p className="format-eyebrow">{t("캐러셀 광고")}</p>
+            <h2 id="carousel-title">{t("넘길수록 설득합니다.")}</h2>
+            <p>
+              {t(
+                "첫 장에서 시선을 끌고, 마지막 장에서 구매나 상담으로 안내합니다. 캠페인을 골라 처음부터 끝까지 넘겨보세요.",
+              )}
+            </p>
+            <a className="plain-action" href={company.studioUrl + "#carousel"}>
+              {t("캐러셀 만들기")} <ArrowUpRight size={17} />
+            </a>
+          </header>
+          <div className="wrap series-layout">
+          <div className="series-picker">
+            <ul
+              className="campaign-picker"
+              aria-label={t("캐러셀 캠페인 {count}세트", {
+                count: series.length,
+              })}
+            >
+              {series.map((example, index) => (
+                <li key={example.id}>
+                  <button
+                    type="button"
+                    aria-pressed={index === activeSeries}
+                    aria-controls="carousel-cards"
+                    onClick={() => setActiveSeries(index)}
+                  >
+                    <img
+                      src={cardPath(example.id, "cover")}
+                      alt=""
+                      width="360"
+                      height="450"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span>
+                      <small>{example.category[lang]}</small>
+                      <strong>{example.title[lang]}</strong>
+                    </span>
+                    <span className="card-total">
+                      {t("{count}장", { count: example.cards })}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {/* Desktop: the cards side by side. Mobile: inside a phone, one at a time. */}
+          <div className="phone-stage">
+          <span className="phone-island" aria-hidden="true" />
+          <ul
+            ref={seriesRail}
+            id="carousel-cards"
+            className="rail series-rail"
+            tabIndex={0}
+            aria-label={t("{title} 캐러셀 {count}장", {
+              title: campaign.title[lang],
+              count: campaign.cards,
+            })}
+            onScroll={seriesNav.onScroll}
+            onKeyDown={seriesNav.onKeyDown}
+            /* Inside the phone a swipe turns exactly one card, as on a
+               feed; vertical moves are left to the page. */
+            onTouchStart={(e) => {
+              swipe.current = {
+                x: e.touches[0].clientX,
+                y: e.touches[0].clientY,
+              };
+            }}
+            onTouchCancel={() => {
+              swipe.current = null;
+            }}
+            onTouchEnd={(e) => {
+              if (!swipe.current) return;
+              const dx = e.changedTouches[0].clientX - swipe.current.x,
+                dy = e.changedTouches[0].clientY - swipe.current.y;
+              swipe.current = null;
+              if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy))
+                seriesNav.move(dx < 0 ? 1 : -1);
+            }}
+          >
+            {Array.from({ length: campaign.cards }, (_, offset) => {
+              const card = offset + 1;
+              return (
+                <li key={`${campaign.id}-${card}`}>
+                  <button
+                    type="button"
+                    className="rail-card"
+                    aria-haspopup="dialog"
+                    onClick={() =>
+                      open({ kind: "series", index: activeSeries, card })
+                    }
+                  >
+                    <span className="series-frame">
+                      <img
+                        src={cardPath(campaign.id, card)}
+                        alt={t("{title} 광고 {card}번째 이미지", {
+                          title: campaign.title[lang],
+                          card,
+                        })}
+                        width="1080"
+                        height="1350"
+                        loading={card < 4 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    </span>
+                    <span className="rail-foot stage-foot">
+                      <b>{card}</b>
+                      <small>{stage(card, campaign.cards)}</small>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {/* On desktop four cards fit side by side; arrows only when more. */}
+          <div
+            className="wrap rail-controls"
+            data-fits={campaign.cards <= 4 ? "true" : undefined}
+          >
+            <span className="rail-count" aria-live="polite">
+              {seriesNav.last - seriesNav.first > 1
+                ? `${seriesNav.first + 1}–${seriesNav.last}`
+                : seriesNav.first + 1}{" "}
+              / {campaign.cards}
+            </span>
+            <div className="rail-buttons">
+              <button
+                type="button"
+                aria-label={t("캐러셀 이전 장")}
+                aria-disabled={seriesNav.first === 0}
+                onClick={() => seriesNav.move(-1)}
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <button
+                type="button"
+                aria-label={t("캐러셀 다음 장")}
+                aria-disabled={seriesNav.last === campaign.cards}
+                onClick={() => seriesNav.move(1)}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </div>
+          </div>
+          </div>
+          <p className="wrap sample-note">
+            {t(
+              "aiadcast 제작 예시입니다. 이미지 속 브랜드·가격·혜택은 예시의 일부입니다.",
+            )}
+          </p>
+        </section>
+
+        <DetailShowcase />
       </div>
       <div className="wrap app-preview-link">
         <button className="plain-action" type="button" onClick={onPreview}>

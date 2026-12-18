@@ -1,15 +1,10 @@
 import { useI18n } from "./i18n";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  Mail,
-  Menu,
-  Plus,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Mail, Menu, Plus, X } from "lucide-react";
 import { company } from "./config";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
+import { ShortformSection } from "./ShortformSection";
 import {
   CompanySection,
   CompareSection,
@@ -21,8 +16,10 @@ import {
 // Ordered by what a visitor wants to know: examples, price, answers.
 const navigationCopy = [
   { label: "원페이지", href: "#onepage" },
-  { label: "캐러셀", href: "#carousel" },
   { label: "포장재", href: "#packaging" },
+  { label: "캐러셀", href: "#carousel" },
+  { label: "상세페이지", href: "#detail" },
+  { label: "숏폼 대행", href: "#shortform" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
   { label: "회사 소개", href: "#about" },
@@ -31,7 +28,8 @@ const navigationCopy = [
 const faqCopy = [
   {
     question: "AI가 만든 티가 나거나 내 상품과 다르게 나오지 않나요?",
-    answer: "올린 실제 상품 사진을 기준으로 만들어요. 마음에 들지 않는 부분은 정밀편집에서 말하듯 요청해 고칠 수 있어요.",
+    answer:
+      "올린 실제 상품 사진을 기준으로 만들어요. 마음에 들지 않는 부분은 정밀편집에서 말하듯 요청해 고칠 수 있어요.",
   },
   {
     question: "만든 광고를 상업적으로 써도 되나요?",
@@ -43,13 +41,52 @@ const faqCopy = [
   },
   {
     question: "아이폰에서도 쓸 수 있나요?",
-    answer: "네. 휴대폰과 PC 웹에서 바로 쓸 수 있어요. Google Play 앱은 출시 예정, iOS 앱은 준비 중이에요.",
+    answer:
+      "네. 휴대폰과 PC 웹에서 바로 쓸 수 있어요. Google Play 앱은 출시 예정, iOS 앱은 준비 중이에요.",
   },
 ];
-function Brand() {
+/* Headings and blocks rise into place as they scroll into view. Marked
+   with data attributes (not classes React owns), and skipped entirely for
+   reduced motion, so content is never hidden without the effect. */
+const revealTargets =
+  ".format-head, .campaign-picker, .detail-wall, .lean-title, .compare-pair, .plan-list, .faq-layout, .closing-formats, .final-button, .sf-head, .sf-block";
+function useRevealOnScroll() {
+  useEffect(() => {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          (entry.target as HTMLElement).dataset.reveal = "shown";
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
+    );
+    document.querySelectorAll<HTMLElement>(revealTargets).forEach((element) => {
+      if (element.closest(".how-sticky")) return;
+      if (element.getBoundingClientRect().top < window.innerHeight) return;
+      element.dataset.reveal = "waiting";
+      observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, []);
+}
+/* On the dark footer the mark is the white cut-out version, so the
+   square does not disappear into the background. */
+function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className="brand">
-      <img src="/favicon.svg?v=2" width="32" height="32" alt="" />
+      <img
+        src={light ? "/logo-mark-light.svg" : "/favicon.svg?v=2"}
+        width="32"
+        height="32"
+        alt=""
+      />
       <span>
         sell<span className="brand-up">up</span>labs
         <span className="brand-period">.</span>
@@ -64,11 +101,18 @@ export default function App() {
   const address =
     language === "en" ? company.englishLocation : company.location;
   const [menuOpen, setMenuOpen] = useState(false);
+  useRevealOnScroll();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const contactRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLDialogElement>(null);
-  const openContact = () => {
+  // A button can open the form on its own inquiry type (a new object each
+  // time, so it applies again); the plain contact buttons keep the draft.
+  const [contactPreset, setContactPreset] = useState<{
+    type: string | null;
+  } | null>(null);
+  const openContact = (type?: string) => {
     setMenuOpen(false);
+    setContactPreset({ type: type ?? null });
     contactRef.current?.showModal();
   };
   useEffect(() => {
@@ -126,7 +170,7 @@ export default function App() {
               className="header-contact"
               aria-label={t("문의하기")}
               title={t("문의하기")}
-              onClick={openContact}
+              onClick={() => openContact()}
             >
               <span className="header-contact-label">{t("문의하기")}</span>
               <ArrowUpRight className="header-contact-arrow" size={16} />
@@ -207,13 +251,16 @@ export default function App() {
           </div>
         </section>
         <FinalCta />
-        <CompanySection onContact={openContact} />
+        <ShortformSection />
+        <CompanySection
+          onContact={() => openContact()}
+        />
       </main>
       <footer className="site-footer">
         <div className="wrap">
           <div className="footer-top">
             <a href="#home" aria-label={t("셀업랩스 홈")}>
-              <Brand />
+              <Brand light />
             </a>
             <a href="#home" className="back-top">
               {t("맨 위로 ")}
@@ -224,7 +271,7 @@ export default function App() {
             <div>
               <strong>{t(company.name)}</strong>
               <p>
-                {t("대표 ")}
+                {t("대표이사 ")}
                 {language === "en" ? "Dong-seok Han" : company.representative}
                 <span>
                   {t("사업자등록번호 ")}
@@ -254,7 +301,7 @@ export default function App() {
           </div>
         </div>
       </footer>
-      <ContactDialog dialogRef={contactRef} />
+      <ContactDialog dialogRef={contactRef} preset={contactPreset} />
       <AppPreview dialogRef={previewRef} />
     </>
   );
