@@ -83,8 +83,8 @@ const professions = [
 
 /* Planning examples written to the team's script guide (head 12–16
    characters, target and number on the first screen, one action at the
-   end). Each phone shows a stock photo (Unsplash licence) of the kind of
-   scene the reel would be shot in; the page says these are staged. */
+   end). Each phone shows an AI-generated image of the kind of scene the reel
+   would be shot in; the page labels them as AI-made and staged. */
 const cases = [
   {
     id: "skin",
@@ -267,7 +267,7 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
                     src={`/images/shortform/${item.id}.webp`}
                     alt=""
                     width={480}
-                    height={853}
+                    height={640}
                     loading="lazy"
                     decoding="async"
                   />
@@ -296,7 +296,7 @@ export function ShortformSection({ onContact }: { onContact: () => void }) {
           </ul>
           <p className="lean-footnote sf-case-note">
             {t(
-              "셀업랩스 대본 기준으로 쓴 기획 예시이며, 사진은 연출 예시로 실제 고객 영상이 아닙니다. 병원 콘텐츠는 의료진 검토와 필요한 심의를 거쳐 게시합니다.",
+              "셀업랩스 대본 기준으로 쓴 기획 예시입니다. 사진은 AI로 만든 연출 이미지이며 실제 고객 영상이 아닙니다. 병원 콘텐츠는 의료진 검토와 필요한 심의를 거쳐 게시합니다.",
             )}
           </p>
         </div>
