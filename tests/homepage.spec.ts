@@ -970,7 +970,7 @@ test("the short-form agency section explains the 3331 month and is reached throu
   expect(await section.innerText()).not.toMatch(/[가-힣]/);
 });
 
-test("detail pages: ten full pages that load, scroll on their own and pause", async ({
+test("detail pages: every full page loads, scroll on their own and pause", async ({
   page,
 }) => {
   await expect(page.locator('.desktop-nav a[href="#detail"]')).toHaveText("상세페이지");
@@ -979,7 +979,7 @@ test("detail pages: ten full pages that load, scroll on their own and pause", as
   await section.scrollIntoViewIfNeeded();
   await expect(section.locator("#detail-title")).toHaveText("끝까지 읽히게 만듭니다.");
   const images = section.locator(".detail-screen img");
-  await expect(images).toHaveCount(10);
+  await expect(images).toHaveCount(13);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await expect

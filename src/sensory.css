@@ -343,8 +343,8 @@
 }
 .detail-pages {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: clamp(10px, 1.2vw, 18px);
+  grid-template-columns: repeat(var(--columns, 10), minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 44px) clamp(10px, 1.2vw, 18px);
   margin: 0;
   padding: 0;
   list-style: none;

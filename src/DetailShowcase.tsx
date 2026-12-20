@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Pause, Play, X } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
 
 /* Detail pages: the long product pages made for Coupang and Smart Store.
-   Ten finished pages stand side by side, each one scrolling slowly through
+   The finished pages stand side by side (in two even rows past ten), each one scrolling slowly through
    its own screen so the whole page reads at a glance, from the hook at the
    top to the buy button at the bottom. A pause button stops the motion,
    and reduced motion shows each page from its top without moving.
@@ -20,8 +20,14 @@ export const detailPages = [
   { id: "maxmara", label: ["코트", "Coat"], title: ["막스마라 벨트 코트", "Max Mara belted coat"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675 },
   { id: "gucci", label: ["선글라스", "Sunglasses"], title: ["구찌 라운드 선글라스", "Gucci round sunglasses"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
   { id: "stuart", label: ["구두", "Shoes"], title: ["스튜어트 와이츠먼 스타시 뮬", "Stuart Weitzman Stacie mule"], width: 320, height: 2800, fullWidth: 860, fullHeight: 7525 },
+  { id: "ariel-mask", label: ["마스크팩", "Sheet mask"], title: ["아리얼 엑스퍼트 펩타이드 콜라겐 레티놀 겔 마스크", "Ariel Expert peptide collagen retinol gel mask"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "pineroam-tent", label: ["텐트", "Tent"], title: ["파인로엄 원터치 팝업 텐트", "Pineroam one-touch pop-up tent"], width: 320, height: 4240, fullWidth: 860, fullHeight: 11395 },
+  { id: "melloway-stroller", label: ["유모차", "Stroller"], title: ["멜로웨이 휴대용 유모차 M2", "Melloway M2 travel stroller"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
 ] as const;
 
+/* Up to ten pages share one row; past ten they split into two even rows. */
+const wallColumns =
+  detailPages.length > 10 ? Math.ceil(detailPages.length / 2) : detailPages.length;
 const wallPath = (id: string) => `/images/detail/${id}.webp`;
 const fullPath = (id: string) => `/images/detail/${id}-full.webp`;
 
@@ -61,7 +67,12 @@ export function DetailShowcase() {
         </a>
       </header>
       <div className={"wrap detail-wall" + (paused ? " is-paused" : "")}>
-        <ul className="detail-pages" tabIndex={0} aria-label={t("상세페이지 사례 {count}개", { count: detailPages.length })}>
+        <ul
+          className="detail-pages"
+          tabIndex={0}
+          aria-label={t("상세페이지 사례 {count}개", { count: detailPages.length })}
+          style={{ "--columns": wallColumns } as CSSProperties}
+        >
           {detailPages.map((item, index) => (
             <li key={item.id}>
               <button
