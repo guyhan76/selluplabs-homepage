@@ -341,10 +341,24 @@
   --screen: clamp(440px, 46vw, 640px);
   position: relative;
 }
+/* Two rows on desktop: shorter screens, so all twenty fit one screen. */
+@media (min-width: 1101px) {
+  .detail-wall.is-two-rows {
+    --screen: clamp(280px, calc((100svh - 290px) / 2), 440px);
+  }
+  .detail-wall.is-two-rows .detail-pages {
+    row-gap: 20px;
+  }
+  .detail-wall.is-two-rows .detail-label {
+    margin-top: 8px;
+  }
+}
 .detail-pages {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: clamp(10px, 1.2vw, 18px);
+  --gap: clamp(10px, 1.2vw, 18px);
+  grid-template-columns: repeat(var(--columns, 10), calc((100% - 9 * var(--gap)) / 10));
+  justify-content: center;
+  gap: clamp(28px, 3vw, 44px) var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -557,6 +571,7 @@
   }
   .detail-pages {
     display: flex;
+    justify-content: flex-start;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
