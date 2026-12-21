@@ -9,7 +9,8 @@ import { company } from "./config";
    top to the buy button at the bottom. A pause button stops the motion,
    and reduced motion shows each page from its top without moving.
    Pressing a page opens it full size, to read from top to bottom. */
-/* Grouped by category, in the order the filter buttons show them. */
+/* Pages run in category order: beauty, fashion, food and health,
+   electronics, home and kitchen, then kids, pets and outdoors. */
 export const detailGroups = [
   { id: "beauty", label: ["뷰티", "Beauty"] },
   { id: "fashion", label: ["패션·잡화", "Fashion"] },
@@ -43,8 +44,7 @@ export const detailPages = [
   { id: "pineroam-tent", group: "family" as DetailGroup, label: ["텐트", "Tent"], title: ["파인로엄 원터치 팝업 텐트", "Pineroam one-touch pop-up tent"], width: 320, height: 4240, fullWidth: 860, fullHeight: 11395 },
 ] as const;
 
-/* Ten screens fit a row on desktop; past ten the wall takes more rows. A
-   category shows its few screens at the same size, centred. */
+/* Ten screens fit a row on desktop; past ten the wall takes more rows. */
 const wallPath = (id: string) => `/images/detail/${id}.webp`;
 const fullPath = (id: string) => `/images/detail/${id}-full.webp`;
 
@@ -52,8 +52,7 @@ export function DetailShowcase() {
   const { t, language } = useI18n();
   const [paused, setPaused] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
-  const [group, setGroup] = useState<DetailGroup | "all">("all");
-  const shown = group === "all" ? detailPages : detailPages.filter((item) => item.group === group);
+  const shown = detailPages;
   const viewer = useRef<HTMLDialogElement>(null);
   const reader = useRef<HTMLDivElement>(null);
   const pick = (pair: readonly [string, string]) => (language === "en" ? pair[1] : pair[0]);
@@ -85,26 +84,6 @@ export function DetailShowcase() {
           {t("상세페이지 만들기")} <ArrowUpRight size={17} />
         </a>
       </header>
-      <div className="wrap detail-filters" role="group" aria-label={t("상세페이지 카테고리")}>
-        {[{ id: "all" as const, label: ["전체", "All"] as const }, ...detailGroups].map((item) => {
-          const count =
-            item.id === "all"
-              ? detailPages.length
-              : detailPages.filter((entry) => entry.group === item.id).length;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={group === item.id}
-              aria-controls="detail-pages"
-              onClick={() => setGroup(item.id)}
-            >
-              {pick(item.label)}
-              <small>{count}</small>
-            </button>
-          );
-        })}
-      </div>
       <div
         className={
           "wrap detail-wall" +
@@ -113,7 +92,6 @@ export function DetailShowcase() {
         }
       >
         <ul
-          id="detail-pages"
           className="detail-pages"
           tabIndex={0}
           aria-label={t("상세페이지 사례 {count}개", { count: shown.length })}

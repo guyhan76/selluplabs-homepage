@@ -344,7 +344,7 @@
 /* Two rows on desktop: shorter screens, so all twenty fit one screen. */
 @media (min-width: 1101px) {
   .detail-wall.is-two-rows {
-    --screen: clamp(280px, calc((100svh - 360px) / 2), 420px);
+    --screen: clamp(280px, calc((100svh - 290px) / 2), 440px);
   }
   .detail-wall.is-two-rows .detail-pages {
     row-gap: 20px;
@@ -362,49 +362,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-/* Category buttons above the wall. */
-.detail-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: clamp(24px, 3vw, 36px);
-}
-.detail-filters button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid #d2d2d7;
-  border-radius: 999px;
-  background: #fff;
-  color: #1d1d1f;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-.detail-filters button:hover {
-  border-color: #1d1d1f;
-}
-.detail-filters button[aria-pressed="true"] {
-  border-color: #1d1d1f;
-  background: #1d1d1f;
-  color: #fff;
-}
-.detail-filters small {
-  font-size: 13px;
-  font-weight: 500;
-  color: #6e6e73;
-}
-.detail-filters button[aria-pressed="true"] small {
-  color: #d2d2d7;
-}
-.detail-filters button:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
 }
 .detail-card {
   display: block;
@@ -627,17 +584,6 @@
     flex: none;
     width: 150px;
     scroll-snap-align: start;
-  }
-  .detail-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .detail-filters::-webkit-scrollbar {
-    display: none;
-  }
-  .detail-filters button {
-    flex: none;
   }
 }
 @media (max-width: 680px) {
