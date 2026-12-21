@@ -4,30 +4,47 @@ import { useI18n } from "./i18n";
 import { company } from "./config";
 
 /* Detail pages: the long product pages made for Coupang and Smart Store.
-   The finished pages stand side by side (in two even rows past ten), each one scrolling slowly through
+   The finished pages stand side by side, ten to a row, each one scrolling slowly through
    its own screen so the whole page reads at a glance, from the hook at the
    top to the buy button at the bottom. A pause button stops the motion,
    and reduced motion shows each page from its top without moving.
    Pressing a page opens it full size, to read from top to bottom. */
+/* Grouped by category, in the order the filter buttons show them. */
+export const detailGroups = [
+  { id: "beauty", label: ["뷰티", "Beauty"] },
+  { id: "fashion", label: ["패션·잡화", "Fashion"] },
+  { id: "food", label: ["식품·건강", "Food & health"] },
+  { id: "tech", label: ["디지털·가전", "Electronics"] },
+  { id: "living", label: ["생활·주방", "Home & kitchen"] },
+  { id: "family", label: ["유아·반려·레저", "Kids, pets & outdoors"] },
+] as const;
+type DetailGroup = (typeof detailGroups)[number]["id"];
+
 export const detailPages = [
-  { id: "renergie", label: ["화장품", "Cosmetics"], title: ["랑콤 레네르지 콜라겐 리프트 크림", "Lancôme Rénergie collagen lift cream"], width: 320, height: 4320, fullWidth: 860, fullHeight: 11610 },
-  { id: "corsa", label: ["러닝화", "Running shoes"], title: ["벨타로 코르사 01 러닝화", "Veltaro Corsa 01 running shoes"], width: 320, height: 3631, fullWidth: 705, fullHeight: 8000 },
-  { id: "seolhyang", label: ["딸기", "Strawberries"], title: ["설향 딸기 500g", "Seolhyang strawberries, 500 g"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
-  { id: "monitor", label: ["모니터", "Monitor"], title: ["49인치 퀀텀닷 커브드 모니터", "49-inch quantum-dot curved monitor"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
-  { id: "valdessi", label: ["가방", "Bag"], title: ["발데시 노도 위빙백", "Valdessi Nodo woven bag"], width: 320, height: 3520, fullWidth: 860, fullHeight: 9460 },
-  { id: "patek", label: ["시계", "Watch"], title: ["파텍필립 곤돌로 여성 시계", "Patek Philippe Gondolo women's watch"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
-  { id: "earphone", label: ["이어폰", "Earphones"], title: ["아이리버 C타입 이어폰", "iriver USB-C earphones"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675 },
-  { id: "maxmara", label: ["코트", "Coat"], title: ["막스마라 벨트 코트", "Max Mara belted coat"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675 },
-  { id: "gucci", label: ["선글라스", "Sunglasses"], title: ["구찌 라운드 선글라스", "Gucci round sunglasses"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
-  { id: "stuart", label: ["구두", "Shoes"], title: ["스튜어트 와이츠먼 스타시 뮬", "Stuart Weitzman Stacie mule"], width: 320, height: 2800, fullWidth: 860, fullHeight: 7525 },
-  { id: "ariel-mask", label: ["마스크팩", "Sheet mask"], title: ["아리얼 엑스퍼트 펩타이드 콜라겐 레티놀 겔 마스크", "Ariel Expert peptide collagen retinol gel mask"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
-  { id: "pineroam-tent", label: ["텐트", "Tent"], title: ["파인로엄 원터치 팝업 텐트", "Pineroam one-touch pop-up tent"], width: 320, height: 4240, fullWidth: 860, fullHeight: 11395 },
-  { id: "melloway-stroller", label: ["유모차", "Stroller"], title: ["멜로웨이 휴대용 유모차 M2", "Melloway M2 travel stroller"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
+  { id: "renergie", group: "beauty" as DetailGroup, label: ["화장품", "Cosmetics"], title: ["랑콤 레네르지 콜라겐 리프트 크림", "Lancôme Rénergie collagen lift cream"], width: 320, height: 4320, fullWidth: 860, fullHeight: 11610 },
+  { id: "ariel-mask", group: "beauty" as DetailGroup, label: ["마스크팩", "Sheet mask"], title: ["아리얼 엑스퍼트 펩타이드 콜라겐 레티놀 겔 마스크", "Ariel Expert peptide collagen retinol gel mask"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "corsa", group: "fashion" as DetailGroup, label: ["러닝화", "Running shoes"], title: ["벨타로 코르사 01 러닝화", "Veltaro Corsa 01 running shoes"], width: 320, height: 3631, fullWidth: 705, fullHeight: 8000 },
+  { id: "valdessi", group: "fashion" as DetailGroup, label: ["가방", "Bag"], title: ["발데시 노도 위빙백", "Valdessi Nodo woven bag"], width: 320, height: 3520, fullWidth: 860, fullHeight: 9460 },
+  { id: "patek", group: "fashion" as DetailGroup, label: ["시계", "Watch"], title: ["파텍필립 곤돌로 여성 시계", "Patek Philippe Gondolo women's watch"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "maxmara", group: "fashion" as DetailGroup, label: ["코트", "Coat"], title: ["막스마라 벨트 코트", "Max Mara belted coat"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675 },
+  { id: "gucci", group: "fashion" as DetailGroup, label: ["선글라스", "Sunglasses"], title: ["구찌 라운드 선글라스", "Gucci round sunglasses"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
+  { id: "stuart", group: "fashion" as DetailGroup, label: ["구두", "Shoes"], title: ["스튜어트 와이츠먼 스타시 뮬", "Stuart Weitzman Stacie mule"], width: 320, height: 2800, fullWidth: 860, fullHeight: 7525 },
+  { id: "seolhyang", group: "food" as DetailGroup, label: ["딸기", "Strawberries"], title: ["설향 딸기 500g", "Seolhyang strawberries, 500 g"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
+  { id: "nesquik", group: "food" as DetailGroup, label: ["코코아", "Cocoa powder"], title: ["네스퀵 초콜릿 파우더", "Nesquik chocolate powder"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "centrum", group: "food" as DetailGroup, label: ["영양제", "Multivitamin"], title: ["센트룸 남녀 종합영양제", "Centrum multivitamins for men and women"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
+  { id: "monitor", group: "tech" as DetailGroup, label: ["모니터", "Monitor"], title: ["49인치 퀀텀닷 커브드 모니터", "49-inch quantum-dot curved monitor"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "earphone", group: "tech" as DetailGroup, label: ["이어폰", "Earphones"], title: ["아이리버 C타입 이어폰", "iriver USB-C earphones"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675 },
+  { id: "mijia-dryer", group: "tech" as DetailGroup, label: ["드라이어", "Hair dryer"], title: ["샤오미 미지아 H501 드라이어", "Xiaomi Mijia H501 hair dryer"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "persil-baby", group: "living" as DetailGroup, label: ["세제", "Detergent"], title: ["퍼실 딥클린 엑스퍼트 베이비젤", "Persil Deep Clean Expert baby gel"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
+  { id: "ondam-pan", group: "living" as DetailGroup, label: ["프라이팬", "Frying pan"], title: ["온담 맥반석 후라이팬 22cm", "Ondam stone-coated frying pan, 22 cm"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
+  { id: "graybull-bedding", group: "living" as DetailGroup, label: ["침구", "Bedding"], title: ["그레이불 오가닉 호텔 침구", "Graybull organic hotel bedding"], width: 320, height: 4640, fullWidth: 860, fullHeight: 12470 },
+  { id: "melloway-stroller", group: "family" as DetailGroup, label: ["유모차", "Stroller"], title: ["멜로웨이 휴대용 유모차 M2", "Melloway M2 travel stroller"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
+  { id: "realtree-redoak", group: "family" as DetailGroup, label: ["사료", "Dog food"], title: ["리얼트리 레드오크 하이퍼포먼스 사료", "Realtree Red Oak high-performance dog food"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "pineroam-tent", group: "family" as DetailGroup, label: ["텐트", "Tent"], title: ["파인로엄 원터치 팝업 텐트", "Pineroam one-touch pop-up tent"], width: 320, height: 4240, fullWidth: 860, fullHeight: 11395 },
 ] as const;
 
-/* Up to ten pages share one row; past ten they split into two even rows. */
-const wallColumns =
-  detailPages.length > 10 ? Math.ceil(detailPages.length / 2) : detailPages.length;
+/* Ten screens fit a row on desktop; past ten the wall takes more rows. A
+   category shows its few screens at the same size, centred. */
 const wallPath = (id: string) => `/images/detail/${id}.webp`;
 const fullPath = (id: string) => `/images/detail/${id}-full.webp`;
 
@@ -35,6 +52,8 @@ export function DetailShowcase() {
   const { t, language } = useI18n();
   const [paused, setPaused] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  const [group, setGroup] = useState<DetailGroup | "all">("all");
+  const shown = group === "all" ? detailPages : detailPages.filter((item) => item.group === group);
   const viewer = useRef<HTMLDialogElement>(null);
   const reader = useRef<HTMLDivElement>(null);
   const pick = (pair: readonly [string, string]) => (language === "en" ? pair[1] : pair[0]);
@@ -44,13 +63,13 @@ export function DetailShowcase() {
   };
   const turn = (step: number) =>
     setOpen((current) =>
-      current === null ? current : Math.max(0, Math.min(detailPages.length - 1, current + step)),
+      current === null ? current : Math.max(0, Math.min(shown.length - 1, current + step)),
     );
   // Each page starts reading from its top.
   useEffect(() => {
     reader.current?.scrollTo({ top: 0 });
   }, [open]);
-  const page = open === null ? null : detailPages[open];
+  const page = open === null ? null : shown[open];
   return (
     <section className="format-section detail-section" id="detail" aria-labelledby="detail-title">
       <header className="wrap format-head">
@@ -66,14 +85,35 @@ export function DetailShowcase() {
           {t("상세페이지 만들기")} <ArrowUpRight size={17} />
         </a>
       </header>
+      <div className="wrap detail-filters" role="group" aria-label={t("상세페이지 카테고리")}>
+        {[{ id: "all" as const, label: ["전체", "All"] as const }, ...detailGroups].map((item) => {
+          const count =
+            item.id === "all"
+              ? detailPages.length
+              : detailPages.filter((entry) => entry.group === item.id).length;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={group === item.id}
+              aria-controls="detail-pages"
+              onClick={() => setGroup(item.id)}
+            >
+              {pick(item.label)}
+              <small>{count}</small>
+            </button>
+          );
+        })}
+      </div>
       <div className={"wrap detail-wall" + (paused ? " is-paused" : "")}>
         <ul
+          id="detail-pages"
           className="detail-pages"
           tabIndex={0}
-          aria-label={t("상세페이지 사례 {count}개", { count: detailPages.length })}
-          style={{ "--columns": wallColumns } as CSSProperties}
+          aria-label={t("상세페이지 사례 {count}개", { count: shown.length })}
+          style={{ "--columns": Math.min(10, shown.length) } as CSSProperties}
         >
-          {detailPages.map((item, index) => (
+          {shown.map((item, index) => (
             <li key={item.id}>
               <button
                 type="button"
@@ -138,7 +178,7 @@ export function DetailShowcase() {
               <div>
                 <h3 id="detail-viewer-title">{pick(page.title)}</h3>
                 <p>
-                  {pick(page.label)} · {open + 1} / {detailPages.length}
+                  {pick(page.label)} · {open + 1} / {shown.length}
                 </p>
               </div>
               <div className="detail-viewer-actions">
@@ -153,7 +193,7 @@ export function DetailShowcase() {
                 <button
                   type="button"
                   aria-label={t("다음 상세페이지")}
-                  aria-disabled={open === detailPages.length - 1}
+                  aria-disabled={open === shown.length - 1}
                   onClick={() => turn(1)}
                 >
                   <ChevronRight size={20} />

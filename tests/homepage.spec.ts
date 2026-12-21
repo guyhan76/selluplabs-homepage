@@ -979,7 +979,7 @@ test("detail pages: every full page loads, scroll on their own and pause", async
   await section.scrollIntoViewIfNeeded();
   await expect(section.locator("#detail-title")).toHaveText("끝까지 읽히게 만듭니다.");
   const images = section.locator(".detail-screen img");
-  await expect(images).toHaveCount(13);
+  await expect(images).toHaveCount(20);
   for (const image of await images.all()) {
     await image.scrollIntoViewIfNeeded();
     await expect
@@ -995,8 +995,22 @@ test("detail pages: every full page loads, scroll on their own and pause", async
     .poll(() => full.evaluate((element) => (element as HTMLImageElement).naturalWidth))
     .toBe(860);
   await viewer.getByRole("button", { name: "다음 상세페이지" }).click();
-  await expect(page.getByRole("dialog", { name: "벨타로 코르사 01 러닝화" })).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "아리얼 엑스퍼트 펩타이드 콜라겐 레티놀 겔 마스크" }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
+  // A category shows only its own pages, and the viewer pages within it.
+  await section.getByRole("button", { name: /^식품·건강/ }).click();
+  await expect(section.getByRole("button", { name: /^식품·건강/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(images).toHaveCount(3);
+  await section.getByRole("button", { name: /^딸기, .* 크게 보기$/ }).click();
+  await expect(page.getByText("딸기 · 1 / 3")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await section.getByRole("button", { name: /^전체/ }).click();
+  await expect(images).toHaveCount(20);
   await expect(page.locator(".detail-viewer")).toBeHidden();
   await expect(section.getByRole("link", { name: "상세페이지 만들기" })).toHaveAttribute(
     "href",
