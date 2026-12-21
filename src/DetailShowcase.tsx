@@ -105,7 +105,13 @@ export function DetailShowcase() {
           );
         })}
       </div>
-      <div className={"wrap detail-wall" + (paused ? " is-paused" : "")}>
+      <div
+        className={
+          "wrap detail-wall" +
+          (shown.length > 10 ? " is-two-rows" : "") +
+          (paused ? " is-paused" : "")
+        }
+      >
         <ul
           id="detail-pages"
           className="detail-pages"
