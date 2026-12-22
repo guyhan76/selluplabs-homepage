@@ -30,7 +30,7 @@ type DetailPage = {
   height: number;
   fullWidth: number;
   fullHeight: number;
-  /** Heights of the page's 720-wide sections, when it is shown section by section. */
+  /** Section heights at 720 wide (files may be larger), when it is shown section by section. */
   sections?: readonly number[];
   /** Sections (counted from 1) followed by a short motion clip, as in the app. */
   motion?: readonly number[];
@@ -46,17 +46,17 @@ export const detailPages: readonly DetailPage[] = [
   { id: "gucci", group: "fashion" as DetailGroup, label: ["선글라스", "Sunglasses"], title: ["구찌 라운드 선글라스", "Gucci round sunglasses"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
   { id: "stuart", group: "fashion" as DetailGroup, label: ["구두", "Shoes"], title: ["스튜어트 와이츠먼 스타시 뮬", "Stuart Weitzman Stacie mule"], width: 320, height: 2800, fullWidth: 860, fullHeight: 7525, sections: [1260, 720, 1080, 1080, 1080, 1080], motion: [1, 5] },
   { id: "seolhyang", group: "food" as DetailGroup, label: ["딸기", "Strawberries"], title: ["설향 딸기 500g", "Seolhyang strawberries, 500 g"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
-  { id: "nesquik", group: "food" as DetailGroup, label: ["코코아", "Cocoa powder"], title: ["네스퀵 초콜릿 파우더", "Nesquik chocolate powder"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "nesquik", group: "food" as DetailGroup, label: ["코코아", "Cocoa powder"], title: ["네스퀵 초콜릿 파우더", "Nesquik chocolate powder"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040, sections: [1260, 900, 1080, 900, 1080, 1080, 1080, 1080, 900, 720], motion: [5, 6] },
   { id: "centrum", group: "food" as DetailGroup, label: ["영양제", "Multivitamin"], title: ["센트룸 남녀 종합영양제", "Centrum multivitamins for men and women"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
   { id: "monitor", group: "tech" as DetailGroup, label: ["모니터", "Monitor"], title: ["49인치 퀀텀닷 커브드 모니터", "49-inch quantum-dot curved monitor"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
   { id: "earphone", group: "tech" as DetailGroup, label: ["이어폰", "Earphones"], title: ["아이리버 C타입 이어폰", "iriver USB-C earphones"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675, sections: [1260, 720, 1080, 1080, 1080, 1080, 900, 900], motion: [4, 5] },
-  { id: "mijia-dryer", group: "tech" as DetailGroup, label: ["드라이어", "Hair dryer"], title: ["샤오미 미지아 H501 드라이어", "Xiaomi Mijia H501 hair dryer"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
+  { id: "mijia-dryer", group: "tech" as DetailGroup, label: ["드라이어", "Hair dryer"], title: ["샤오미 미지아 H501 드라이어", "Xiaomi Mijia H501 hair dryer"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040, sections: [1260, 720, 1080, 1080, 1080, 1260, 1080, 1080, 720, 720], motion: [1, 3] },
   { id: "persil-baby", group: "living" as DetailGroup, label: ["세제", "Detergent"], title: ["퍼실 딥클린 엑스퍼트 베이비젤", "Persil Deep Clean Expert baby gel"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
   { id: "ondam-pan", group: "living" as DetailGroup, label: ["프라이팬", "Frying pan"], title: ["온담 맥반석 후라이팬 22cm", "Ondam stone-coated frying pan, 22 cm"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
   { id: "graybull-bedding", group: "living" as DetailGroup, label: ["침구", "Bedding"], title: ["그레이불 오가닉 호텔 침구", "Graybull organic hotel bedding"], width: 320, height: 4640, fullWidth: 860, fullHeight: 12470 },
   { id: "melloway-stroller", group: "family" as DetailGroup, label: ["유모차", "Stroller"], title: ["멜로웨이 휴대용 유모차 M2", "Melloway M2 travel stroller"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
   { id: "realtree-redoak", group: "family" as DetailGroup, label: ["사료", "Dog food"], title: ["리얼트리 레드오크 하이퍼포먼스 사료", "Realtree Red Oak high-performance dog food"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
-  { id: "pineroam-tent", group: "family" as DetailGroup, label: ["텐트", "Tent"], title: ["파인로엄 원터치 팝업 텐트", "Pineroam one-touch pop-up tent"], width: 320, height: 4240, fullWidth: 860, fullHeight: 11395 },
+  { id: "pineroam-tent", group: "family" as DetailGroup, label: ["텐트", "Tent"], title: ["파인로엄 원터치 팝업 텐트", "Pineroam one-touch pop-up tent"], width: 320, height: 4240, fullWidth: 860, fullHeight: 11395, sections: [1260, 720, 1080, 1080, 900, 1080, 900, 1080, 720, 720], motion: [5, 8] },
 ];
 
 /* Ten screens fit a row on desktop; past ten the wall takes more rows. */
