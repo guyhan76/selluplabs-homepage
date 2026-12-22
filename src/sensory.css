@@ -549,7 +549,8 @@
   overscroll-behavior: contain;
   background: #f5f5f7;
 }
-.detail-viewer-page img {
+.detail-viewer-page img,
+.detail-viewer-page video {
   display: block;
   width: 100%;
   height: auto;
