@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Pause, Play, X } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
@@ -21,7 +21,22 @@ export const detailGroups = [
 ] as const;
 type DetailGroup = (typeof detailGroups)[number]["id"];
 
-export const detailPages = [
+type DetailPage = {
+  id: string;
+  group: DetailGroup;
+  label: readonly [string, string];
+  title: readonly [string, string];
+  width: number;
+  height: number;
+  fullWidth: number;
+  fullHeight: number;
+  /** Heights of the page's 720-wide sections, when it is shown section by section. */
+  sections?: readonly number[];
+  /** Sections (counted from 1) followed by a short motion clip, as in the app. */
+  motion?: readonly number[];
+};
+
+export const detailPages: readonly DetailPage[] = [
   { id: "renergie", group: "beauty" as DetailGroup, label: ["화장품", "Cosmetics"], title: ["랑콤 레네르지 콜라겐 리프트 크림", "Lancôme Rénergie collagen lift cream"], width: 320, height: 4320, fullWidth: 860, fullHeight: 11610 },
   { id: "ariel-mask", group: "beauty" as DetailGroup, label: ["마스크팩", "Sheet mask"], title: ["아리얼 엑스퍼트 펩타이드 콜라겐 레티놀 겔 마스크", "Ariel Expert peptide collagen retinol gel mask"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
   { id: "corsa", group: "fashion" as DetailGroup, label: ["러닝화", "Running shoes"], title: ["벨타로 코르사 01 러닝화", "Veltaro Corsa 01 running shoes"], width: 320, height: 3631, fullWidth: 705, fullHeight: 8000 },
@@ -29,12 +44,12 @@ export const detailPages = [
   { id: "patek", group: "fashion" as DetailGroup, label: ["시계", "Watch"], title: ["파텍필립 곤돌로 여성 시계", "Patek Philippe Gondolo women's watch"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
   { id: "maxmara", group: "fashion" as DetailGroup, label: ["코트", "Coat"], title: ["막스마라 벨트 코트", "Max Mara belted coat"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675 },
   { id: "gucci", group: "fashion" as DetailGroup, label: ["선글라스", "Sunglasses"], title: ["구찌 라운드 선글라스", "Gucci round sunglasses"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
-  { id: "stuart", group: "fashion" as DetailGroup, label: ["구두", "Shoes"], title: ["스튜어트 와이츠먼 스타시 뮬", "Stuart Weitzman Stacie mule"], width: 320, height: 2800, fullWidth: 860, fullHeight: 7525 },
+  { id: "stuart", group: "fashion" as DetailGroup, label: ["구두", "Shoes"], title: ["스튜어트 와이츠먼 스타시 뮬", "Stuart Weitzman Stacie mule"], width: 320, height: 2800, fullWidth: 860, fullHeight: 7525, sections: [1260, 720, 1080, 1080, 1080, 1080], motion: [1, 5] },
   { id: "seolhyang", group: "food" as DetailGroup, label: ["딸기", "Strawberries"], title: ["설향 딸기 500g", "Seolhyang strawberries, 500 g"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
   { id: "nesquik", group: "food" as DetailGroup, label: ["코코아", "Cocoa powder"], title: ["네스퀵 초콜릿 파우더", "Nesquik chocolate powder"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
   { id: "centrum", group: "food" as DetailGroup, label: ["영양제", "Multivitamin"], title: ["센트룸 남녀 종합영양제", "Centrum multivitamins for men and women"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
   { id: "monitor", group: "tech" as DetailGroup, label: ["모니터", "Monitor"], title: ["49인치 퀀텀닷 커브드 모니터", "49-inch quantum-dot curved monitor"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
-  { id: "earphone", group: "tech" as DetailGroup, label: ["이어폰", "Earphones"], title: ["아이리버 C타입 이어폰", "iriver USB-C earphones"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675 },
+  { id: "earphone", group: "tech" as DetailGroup, label: ["이어폰", "Earphones"], title: ["아이리버 C타입 이어폰", "iriver USB-C earphones"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675, sections: [1260, 720, 1080, 1080, 1080, 1080, 900, 900], motion: [4, 5] },
   { id: "mijia-dryer", group: "tech" as DetailGroup, label: ["드라이어", "Hair dryer"], title: ["샤오미 미지아 H501 드라이어", "Xiaomi Mijia H501 hair dryer"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
   { id: "persil-baby", group: "living" as DetailGroup, label: ["세제", "Detergent"], title: ["퍼실 딥클린 엑스퍼트 베이비젤", "Persil Deep Clean Expert baby gel"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
   { id: "ondam-pan", group: "living" as DetailGroup, label: ["프라이팬", "Frying pan"], title: ["온담 맥반석 후라이팬 22cm", "Ondam stone-coated frying pan, 22 cm"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
@@ -42,7 +57,7 @@ export const detailPages = [
   { id: "melloway-stroller", group: "family" as DetailGroup, label: ["유모차", "Stroller"], title: ["멜로웨이 휴대용 유모차 M2", "Melloway M2 travel stroller"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
   { id: "realtree-redoak", group: "family" as DetailGroup, label: ["사료", "Dog food"], title: ["리얼트리 레드오크 하이퍼포먼스 사료", "Realtree Red Oak high-performance dog food"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
   { id: "pineroam-tent", group: "family" as DetailGroup, label: ["텐트", "Tent"], title: ["파인로엄 원터치 팝업 텐트", "Pineroam one-touch pop-up tent"], width: 320, height: 4240, fullWidth: 860, fullHeight: 11395 },
-] as const;
+];
 
 /* Ten screens fit a row on desktop; past ten the wall takes more rows. */
 const wallPath = (id: string) => `/images/detail/${id}.webp`;
@@ -53,6 +68,9 @@ export function DetailShowcase() {
   const [paused, setPaused] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const shown = detailPages;
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const viewer = useRef<HTMLDialogElement>(null);
   const reader = useRef<HTMLDivElement>(null);
   const pick = (pair: readonly [string, string]) => (language === "en" ? pair[1] : pair[0]);
@@ -192,7 +210,42 @@ export function DetailShowcase() {
               </div>
             </div>
             <div className="detail-viewer-page" ref={reader} tabIndex={0}>
-              <img
+{page.sections ? (
+                <div className="detail-viewer-sections" key={page.id}>
+                  {page.sections.map((height, index) => {
+                    const n = String(index + 1).padStart(2, "0");
+                    const base = `/images/detail/${page.id}/${n}`;
+                    return (
+                      <Fragment key={n}>
+                        <img
+                          src={`${base}.webp`}
+                          alt={index === 0 ? t("{title} 상세페이지 전체", { title: pick(page.title) }) : ""}
+                          width={720}
+                          height={height}
+                          decoding="async"
+                          loading={index < 2 ? "eager" : "lazy"}
+                        />
+                        {page.motion?.includes(index + 1) && (
+                          <video
+                            src={`${base}-motion.mp4`}
+                            poster={`${base}-motion.webp`}
+                            width={720}
+                            height={1280}
+                            muted
+                            loop
+                            playsInline
+                            autoPlay={!reducedMotion}
+                            controls={reducedMotion}
+                            preload="metadata"
+                            aria-label={t("{title} 움직이는 장면", { title: pick(page.title) })}
+                          />
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </div>
+              ) : (
+                <img
                 key={page.id}
                 src={fullPath(page.id)}
                 alt={t("{title} 상세페이지 전체", { title: pick(page.title) })}
@@ -200,6 +253,7 @@ export function DetailShowcase() {
                 height={page.fullHeight}
                 decoding="async"
               />
+              )}
             </div>
           </>
         )}
