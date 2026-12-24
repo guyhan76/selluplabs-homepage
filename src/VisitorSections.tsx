@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
-import { StartDoors } from "./StartDoors";
 
 /* Everything below the format examples, written the way a product page
    reads: one large line, one short line, the number that matters, one
@@ -44,7 +43,7 @@ const perImage = (price: number, credits: number) =>
   Math.round(price / (credits / IMAGE_CREDITS) / 10) * 10;
 
 // The outsourced figures are one public Kmong listing; update both together.
-const OUTSOURCE_SOURCE = "https://kmong.com/gig/635586";
+const OUTSOURCE_SOURCE = "https://kmong.com/gig/465345";
 
 export function CompareSection() {
   const { t } = useI18n();
@@ -57,15 +56,15 @@ export function CompareSection() {
     >
       <div className="wrap">
         <h2 className="lean-title" id="compare-title">
-          {t("디자이너는 2일.")}
+          {t("디자이너는 3일.")}
           <br />
           <span>{t("직접 만들면 3분.")}</span>
         </h2>
         <div className="compare-pair">
           <div className="compare-card">
             <p className="compare-who">{t("디자이너 외주")}</p>
-            <p className="compare-big">{t("2일")}</p>
-            <p className="compare-small">{t("1장 18,000원")}</p>
+            <p className="compare-big">{t("3일")}</p>
+            <p className="compare-small">{t("1장 20,000원")}</p>
           </div>
           <div className="compare-card is-ours">
             <p className="compare-who">
@@ -225,14 +224,19 @@ export function PricingSection() {
             );
           })}
         </ul>
-        <p className="price-order">
-          {t("만들 시간이 없으면 맡기세요.")}
-          <br />
-          {t("8초 광고 영상 1편 49,500원")}
-        </p>
-        <a className="door-button is-order price-order-button" href="/order/">
-          {t("제작 맡기기")}
-        </a>
+        <div className="plan-card order-card">
+          <h3>{t("제작이 필요하면, 맡기세요.")}</h3>
+          <p className="plan-price">
+            <strong>49,500</strong>
+            {t("원 / 1편")}
+          </p>
+          <p className="plan-images">
+            {t("8초 광고 영상을 셀업랩스가 만들어 드립니다.")}
+          </p>
+          <a className="plan-button order-button" href="/order/">
+            {t("제작 맡기기")}
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -254,12 +258,15 @@ export function FinalCta() {
           <br />
           <span>{t("당신의 상품입니다.")}</span>
         </h2>
-        <StartDoors
-          studioUrl={startUrl}
-          studioLabel={
-            company.playUrl ? t("Google Play에서 설치") : undefined
-          }
-        />
+        <a
+          className="final-button"
+          href={startUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {company.playUrl ? t("Google Play에서 설치") : t("지금 광고 만들기")}
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
         <p className="lean-footnote">
           {company.playUrl
             ? t("아이폰과 PC는 웹에서 이용할 수 있어요.")

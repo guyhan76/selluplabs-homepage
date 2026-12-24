@@ -37,10 +37,7 @@ test("first screen explains the business and loads real product output without J
   expect(heading).toBeLessThan(1.5);
   await expect(page.locator(".campaign-description")).toBeInViewport();
   await expect(
-    page.getByRole("link", { name: "직접 만들기", exact: true }).first(),
-  ).toBeInViewport();
-  await expect(
-    page.locator("#home").getByRole("link", { name: "제작 맡기기", exact: true }),
+    page.getByRole("link", { name: "광고 만들기", exact: true }),
   ).toBeInViewport();
   await expect(page.locator("footer")).toContainText("셀업랩스 주식회사");
   await expect(page.locator("footer")).toContainText("대표이사 한동석");
@@ -242,11 +239,8 @@ test("the final call to action starts on the web until the upgraded app is on Go
 }) => {
   const final = page.locator("#get-app");
   await expect(
-    final.getByRole("link", { name: "직접 만들기", exact: true }),
+    final.getByRole("link", { name: "지금 광고 만들기", exact: true }),
   ).toHaveAttribute("href", WEB_STUDIO);
-  await expect(
-    final.getByRole("link", { name: "제작 맡기기", exact: true }),
-  ).toHaveAttribute("href", "/order/");
   await expect(final).toContainText("Google Play 출시 예정");
   await expect(final).toContainText("iOS 준비 중");
 });
@@ -254,14 +248,14 @@ test("the final call to action starts on the web until the upgraded app is on Go
 test("comparison, steps and pricing state the confirmed figures", async ({
   page,
 }) => {
-  await expect(page.locator("#compare")).toContainText("1장 18,000원");
+  await expect(page.locator("#compare")).toContainText("1장 20,000원");
   await expect(page.locator("#compare")).toContainText("1장 약 1,700원");
   await expect(
-    page.locator("#compare a[href='https://kmong.com/gig/635586']"),
+    page.locator("#compare a[href='https://kmong.com/gig/465345']"),
   ).toHaveText("출처");
   await expect(page.locator("#how li")).toHaveCount(3);
   const pricing = page.locator("#pricing");
-  await expect(pricing.locator(".plan-card")).toHaveCount(3);
+  await expect(pricing.locator(".plan-list .plan-card")).toHaveCount(3);
   await expect(pricing).toContainText("aiadcast로 직접 만들 때 요금");
   await expect(
     pricing.getByRole("link", { name: "제작 맡기기", exact: true }),
@@ -819,7 +813,7 @@ test("the hero opens real finished ads and links distinguish formats", async ({
   ).toHaveAttribute("src", "/images/campaigns/single/running-shoe.webp");
   await page.keyboard.press("Escape");
   await expect(
-    page.locator("#home").getByRole("link", { name: "직접 만들기", exact: true }),
+    page.getByRole("link", { name: "광고 만들기", exact: true }),
   ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/");
   await expect(
     page.getByRole("link", { name: "원페이지 만들기", exact: true }),
@@ -921,7 +915,7 @@ test("direct links open each format and English replaces the new copy", async ({
     "From boxes to bottles.",
   );
   await expect(
-    page.locator("#home").getByRole("link", { name: "Make it yourself", exact: true }),
+    page.getByRole("link", { name: "Create an ad", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "한국어" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

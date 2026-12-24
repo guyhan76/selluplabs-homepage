@@ -20,7 +20,6 @@ const navigationCopy = [
   { label: "캐러셀", href: "#carousel" },
   { label: "상세페이지", href: "#detail" },
   { label: "숏폼 대행", href: "#shortform" },
-  { label: "제작 맡기기", href: "/order/" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
   { label: "회사 소개", href: "#about" },
@@ -55,7 +54,7 @@ const faqCopy = [
    with data attributes (not classes React owns), and skipped entirely for
    reduced motion, so content is never hidden without the effect. */
 const revealTargets =
-  ".format-head, .campaign-picker, .detail-wall, .lean-title, .compare-pair, .plan-list, .faq-layout, .closing-formats, .final-button, .final-cta .start-doors, .sf-head, .sf-block";
+  ".format-head, .campaign-picker, .detail-wall, .lean-title, .compare-pair, .plan-list, .faq-layout, .closing-formats, .final-button, .sf-head, .sf-block";
 function useRevealOnScroll() {
   useEffect(() => {
     if (

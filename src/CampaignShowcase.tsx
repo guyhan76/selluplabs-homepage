@@ -16,7 +16,6 @@ import { company } from "./config";
 import { GeneratedShowcase } from "./GeneratedShowcase";
 import { DetailShowcase, detailPages } from "./DetailShowcase";
 import { MotionShowcase } from "./MotionShowcase";
-import { StartDoors } from "./StartDoors";
 import {
   allExamples,
   generatedCategories,
@@ -317,8 +316,12 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
               "디자이너 없이 사진과 설명만 넣으면, 원페이지 광고는 3분, 캐러셀은 5분이면 완성됩니다.",
             )}
           </p>
-          <StartDoors />
-          <p className="hero-facts">{t("모두 상업적 이용 가능")}</p>
+          <a className="studio-button" href={company.studioUrl}>
+            {t("광고 만들기")}
+          </a>
+          <p className="hero-facts">
+            {t("1장당 약 1,700원 · 상업적 이용 가능")}
+          </p>
         </div>
         <figure className="hero-stage">
           <ul className={`hero-ads is-${reveal.phase}`}>

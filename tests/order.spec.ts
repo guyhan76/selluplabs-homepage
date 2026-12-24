@@ -23,7 +23,7 @@ async function fill(page: Page) {
 
 test("the homepage leads to the order page, whose prices match the server", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "내 상품으로 제작 맡기기" })).toHaveAttribute("href", "/order/");
+  await expect(page.getByRole("link", { name: "제작 맡기기", exact: true })).toHaveAttribute("href", "/order/");
   await open(page);
   for (const [id, plan] of Object.entries(PLANS)) {
     await page.locator(`input[value=${id}]`).check({ force: true });

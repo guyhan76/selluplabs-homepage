@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useI18n } from "./i18n";
 import { MotionRow, prefersStill } from "./MotionRow";
 import samples from "./motionSamples.json";
@@ -51,13 +51,6 @@ export function MotionShowcase() {
           if (!viewer.current?.open) viewer.current?.showModal();
         }}
       />
-      <div className="wrap motion-order">
-        <a className="final-button" href="/order/">
-          {t("내 상품으로 제작 맡기기")}
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </a>
-        <p>{t("1편 49,500원 · 부가세 포함 · 3영업일")}</p>
-      </div>
       <p className="wrap sample-note">
         {t(
           "AI로 만든 샘플이며 고객사 의뢰작이 아닙니다. 광고 속 가격·혜택은 예시입니다. 앱에서 직접 만드는 원페이지 모션은 출시 준비 중입니다.",
