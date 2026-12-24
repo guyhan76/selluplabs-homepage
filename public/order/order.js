@@ -292,7 +292,11 @@
   // only at /order/?card=test.
   fetch("/api/orders/options")
     .then((response) => response.json())
-    .then(({ card }) => {
+    .then(({ card, kakao }) => {
+      if (kakao) {
+        $("kakao").href = kakao;
+        $("kakao").hidden = false;
+      }
       const testing = card === "test" && (query.get("card") === "test" || result);
       if (card !== "live" && !testing) return;
       $("method-card").hidden = false;

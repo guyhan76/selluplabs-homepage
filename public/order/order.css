@@ -18,7 +18,15 @@ ul { list-style: none; }
 .top { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 20px; background: rgb(255 255 255 / 94%); backdrop-filter: blur(12px); }
 .brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 19px; font-weight: 800; letter-spacing: -.045em; text-decoration: none; }
 .brand b { color: #d9611a; }
-.top-call { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid #c7c7cc; border-radius: 999px; background: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+.top-contact { display: flex; align-items: center; gap: 8px; }
+.top-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid #c7c7cc; border-radius: 999px; background: #fff; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+/* With both buttons on a phone, the second one keeps only the word "전화". */
+#kakao:not([hidden]) + .top-call span { display: none; }
+@media (max-width: 379px) {
+  .top-contact { gap: 6px; }
+  #kakao:not([hidden]), #kakao:not([hidden]) + .top-call { padding: 0 10px; font-size: 14px; }
+  #kakao svg, #kakao:not([hidden]) + .top-call svg { display: none; }
+}
 .top-number { display: none; font-size: 15px; color: #55555a; }
 .top-number strong { margin-left: 4px; color: #1d1d1f; }
 /* A computer usually cannot call, so it shows the number instead. */

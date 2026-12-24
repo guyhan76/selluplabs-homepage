@@ -303,6 +303,15 @@ export default function App() {
               </p>
             </div>
             <div className="footer-contact-details">
+              {company.kakaoChatUrl && (
+                <a
+                  href={company.kakaoChatUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("카톡 문의")}
+                </a>
+              )}
               <a href={company.phoneHref}>
                 {language === "en" ? company.phone : company.domesticPhone}
               </a>

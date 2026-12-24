@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { handleApi } from "./inquiries.js";
+import contact from "../contact.json" with { type: "json" };
 import { KEEP, PLANS } from "./orders.js";
 
 function fakeD1() {
@@ -239,10 +240,14 @@ test("the owner cannot settle an order while its approval is under way", async (
   assert.equal((await patchOrder(env, cookie, number, "cancelled")).status, 200);
 });
 
+test("the KakaoTalk address is empty or a channel chat", () => {
+  assert.match(contact.kakaoChatUrl, /^(https:\/\/pf\.kakao\.com\/_\w+(\/chat)?)?$/);
+});
+
 test("test keys use the sandbox and are marked as test orders", async () => {
   const env = withCard("test");
-  assert.deepEqual(await (await send(env, "/api/orders/options")).json(), { card: "test" });
-  assert.deepEqual(await (await send(base(), "/api/orders/options")).json(), { card: "off" });
+  assert.deepEqual(await (await send(env, "/api/orders/options")).json(), { card: "test", kakao: contact.kakaoChatUrl });
+  assert.deepEqual(await (await send(base(), "/api/orders/options")).json(), { card: "off", kakao: contact.kakaoChatUrl });
   const { number } = await (await place(env, { method: "card", plan: "motion-1" })).json();
   const calls = nicepay(approved(number, 49_500));
   await comeBack(env, number, 49_500);

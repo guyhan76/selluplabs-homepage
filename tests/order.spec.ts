@@ -6,8 +6,8 @@ import { PLANS } from "../worker/orders.js";
 const NUMBER = "S261228-7KQ2MD";
 const PHOTO = "public/images/motion/bakery-still.webp";
 
-async function open(page: Page, card = "off", path = "/order/") {
-  await page.route("**/api/orders/options", (route) => route.fulfill({ json: { card } }));
+async function open(page: Page, card = "off", path = "/order/", kakao = "") {
+  await page.route("**/api/orders/options", (route) => route.fulfill({ json: { card, kakao } }));
   const ready = page.waitForResponse("**/api/orders/options");
   await page.goto(path);
   await ready;
@@ -99,6 +99,17 @@ test("a phone gets a call button and a computer gets the number", async ({ page 
   await expect(page.locator(".top-call")).toHaveAttribute("href", "tel:+821056356211");
   await expect(page.locator(".top-number")).toBeVisible({ visible: !phone });
   await expect(page.locator(".top-number")).toContainText("010-5635-6211");
+});
+
+test("the KakaoTalk button appears once the channel has an address", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#kakao")).toBeHidden();
+  await open(page, "off", "/order/", "https://pf.kakao.com/_test/chat");
+  await expect(page.getByRole("link", { name: "카톡 문의" })).toHaveAttribute("href", "https://pf.kakao.com/_test/chat");
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });
 
 test("the order page is accessible and fits every width", async ({ page }) => {

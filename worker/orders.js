@@ -10,6 +10,7 @@
 // never see it. Refunds are made in the NICEPAY merchant admin; its webhook
 // (/api/payments/nicepay/webhook) records them here.
 
+import contact from "../contact.json" with { type: "json" };
 import { alertOwner } from "./alerts.js";
 import { clean, clientKey, fromThisSite, json, minutesAgo, sameText, sha256 } from "./shared.js";
 
@@ -421,7 +422,7 @@ async function cardWebhook(request, env, now) {
 export async function handleOrders(request, env, path, now, later) {
   if (path === "/api/orders/options") {
     if (request.method !== "GET") return json({ error: "method" }, 405, { allow: "GET" });
-    return json({ card: cardSettings(env)?.mode ?? "off" });
+    return json({ card: cardSettings(env)?.mode ?? "off", kakao: contact.kakaoChatUrl });
   }
   const routes = {
     "/api/orders": createOrder,

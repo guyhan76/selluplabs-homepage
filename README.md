@@ -129,6 +129,8 @@ Codex 환경의 **저장 및 게시**는 개발 환경을 재사용하기 위한
 - `NICEPAY_CLIENT_ID`, `NICEPAY_SECRET_KEY`: 나이스페이 관리자에서 발급한 키
 - 웹훅 주소: `https://www.selluplabs.com/api/payments/nicepay/webhook`
 
+카카오톡 문의: `contact.json`의 `kakaoChatUrl`에 채널 채팅 주소(`https://pf.kakao.com/_…/chat`)를 넣으면 주문 페이지와 홈페이지에 "카톡 문의" 버튼이 나타납니다. 비어 있으면 보이지 않습니다.
+
 새 주문이나 문의가 들어오면 `/admin/`에서 알림을 켠 기기로 웹 푸시를 보냅니다(`worker/alerts.js`). 별도 계정이나 비용이 없고, 알림에는 손님 정보를 담지 않습니다.
 
 `npm run test:worker`가 접수, 결제 승인, 망취소, 웹훅을 점검합니다.

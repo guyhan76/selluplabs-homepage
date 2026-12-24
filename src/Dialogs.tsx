@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Copy,
   Mail,
+  MessageCircle,
   X,
 } from "lucide-react";
 import { company } from "./config";
@@ -297,6 +298,17 @@ export function ContactDialog({
             {t(status)}
           </p>
         </form>
+      )}
+      {company.kakaoChatUrl && (
+        <a
+          className="dialog-kakao"
+          href={company.kakaoChatUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MessageCircle size={18} aria-hidden="true" />
+          {t("카톡 문의")}
+        </a>
       )}
       <a className="dialog-email" href={`mailto:${company.email}`}>
         <Mail size={16} />
