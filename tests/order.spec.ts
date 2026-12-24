@@ -35,7 +35,7 @@ test("the homepage leads to the order page, whose prices match the server", asyn
   await expect(page.locator("#refund-after")).toHaveText("남은 영상만 환불");
   await expect(page.locator("#refund-rest")).toBeHidden();
   await page.getByText("자세히 보기").click();
-  await expect(page.locator("#refund-rest")).toContainText("1편당 41,250원");
+  await expect(page.locator("#refund-rest")).toContainText("1편당 47,500원");
   await page.locator("input[value=motion-1]").check({ force: true });
   await expect(page.locator("#refund-after")).toHaveText("환불 불가");
   await expect(page.locator("footer")).toContainText("2026-서울마포-2946");

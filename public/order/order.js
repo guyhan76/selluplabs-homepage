@@ -4,8 +4,8 @@
   const $ = (id) => document.getElementById(id);
   const plans = {
     "motion-1": ["영상 1편", 49500],
-    "motion-4": ["영상 4편 + 광고 이미지 4장", 176000],
-    "motion-8": ["영상 8편 + 광고 이미지 8장", 330000],
+    "motion-4": ["영상 4편 + 광고 이미지 4장", 195000],
+    "motion-8": ["영상 8편 + 광고 이미지 8장", 380000],
   };
   const MAX_PHOTOS = 3;
   const MAX_BYTES = 1_400_000;
