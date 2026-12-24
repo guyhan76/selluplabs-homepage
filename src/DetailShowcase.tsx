@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react
 import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Pause, Play, X } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
+import { MotionRow } from "./MotionRow";
 
 /* Detail pages: the long product pages made for Coupang and Smart Store.
    The finished pages stand side by side, ten to a row, each one scrolling slowly through
@@ -39,13 +40,13 @@ type DetailPage = {
 export const detailPages: readonly DetailPage[] = [
   { id: "renergie", group: "beauty" as DetailGroup, label: ["화장품", "Cosmetics"], title: ["랑콤 레네르지 콜라겐 리프트 크림", "Lancôme Rénergie collagen lift cream"], width: 320, height: 4320, fullWidth: 860, fullHeight: 11610 },
   { id: "ariel-mask", group: "beauty" as DetailGroup, label: ["마스크팩", "Sheet mask"], title: ["아리얼 엑스퍼트 펩타이드 콜라겐 레티놀 겔 마스크", "Ariel Expert peptide collagen retinol gel mask"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
-  { id: "corsa", group: "fashion" as DetailGroup, label: ["러닝화", "Running shoes"], title: ["벨타로 코르사 01 러닝화", "Veltaro Corsa 01 running shoes"], width: 320, height: 3631, fullWidth: 705, fullHeight: 8000 },
+  { id: "corsa", group: "fashion" as DetailGroup, label: ["러닝화", "Running shoes"], title: ["벨타로 코르사 01 러닝화", "Veltaro Corsa 01 running shoes"], width: 320, height: 3631, fullWidth: 705, fullHeight: 8000, sections: [1286, 6884], motion: [1] },
   { id: "valdessi", group: "fashion" as DetailGroup, label: ["가방", "Bag"], title: ["발데시 노도 위빙백", "Valdessi Nodo woven bag"], width: 320, height: 3520, fullWidth: 860, fullHeight: 9460 },
   { id: "patek", group: "fashion" as DetailGroup, label: ["시계", "Watch"], title: ["파텍필립 곤돌로 여성 시계", "Patek Philippe Gondolo women's watch"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
   { id: "maxmara", group: "fashion" as DetailGroup, label: ["코트", "Coat"], title: ["막스마라 벨트 코트", "Max Mara belted coat"], width: 320, height: 3600, fullWidth: 860, fullHeight: 9675 },
   { id: "gucci", group: "fashion" as DetailGroup, label: ["선글라스", "Sunglasses"], title: ["구찌 라운드 선글라스", "Gucci round sunglasses"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
   { id: "stuart", group: "fashion" as DetailGroup, label: ["구두", "Shoes"], title: ["스튜어트 와이츠먼 스타시 뮬", "Stuart Weitzman Stacie mule"], width: 320, height: 2800, fullWidth: 860, fullHeight: 7525, sections: [1260, 720, 1080, 1080, 1080, 1080], motion: [1, 5] },
-  { id: "seolhyang", group: "food" as DetailGroup, label: ["딸기", "Strawberries"], title: ["설향 딸기 500g", "Seolhyang strawberries, 500 g"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880 },
+  { id: "seolhyang", group: "food" as DetailGroup, label: ["딸기", "Strawberries"], title: ["설향 딸기 500g", "Seolhyang strawberries, 500 g"], width: 320, height: 2560, fullWidth: 860, fullHeight: 6880, sections: [1260, 4500], motion: [1] },
   { id: "nesquik", group: "food" as DetailGroup, label: ["코코아", "Cocoa powder"], title: ["네스퀵 초콜릿 파우더", "Nesquik chocolate powder"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040, sections: [1260, 900, 1080, 900, 1080, 1080, 1080, 1080, 900, 720], motion: [5, 6] },
   { id: "centrum", group: "food" as DetailGroup, label: ["영양제", "Multivitamin"], title: ["센트룸 남녀 종합영양제", "Centrum multivitamins for men and women"], width: 320, height: 4400, fullWidth: 860, fullHeight: 11825 },
   { id: "monitor", group: "tech" as DetailGroup, label: ["모니터", "Monitor"], title: ["49인치 퀀텀닷 커브드 모니터", "49-inch quantum-dot curved monitor"], width: 320, height: 4480, fullWidth: 860, fullHeight: 12040 },
@@ -62,6 +63,23 @@ export const detailPages: readonly DetailPage[] = [
 /* Ten screens fit a row on desktop; past ten the wall takes more rows. */
 const wallPath = (id: string) => `/images/detail/${id}.webp`;
 const fullPath = (id: string) => `/images/detail/${id}-full.webp`;
+const sectionPath = (id: string, section: number) =>
+  `/images/detail/${id}/${String(section).padStart(2, "0")}`;
+
+/* The pages with motion, one clip each, shown in a row below the wall.
+   Pressing one opens its page at that clip. */
+const motionPicks = [
+  { id: "mijia-dryer", section: 1 },
+  { id: "corsa", section: 1 },
+  { id: "nesquik", section: 6 },
+  { id: "seolhyang", section: 1 },
+  { id: "pineroam-tent", section: 5 },
+  { id: "stuart", section: 1 },
+  { id: "earphone", section: 5 },
+].map(({ id, section }) => ({
+  index: detailPages.findIndex((page) => page.id === id),
+  section,
+}));
 
 export function DetailShowcase() {
   const { t, language } = useI18n();
@@ -74,7 +92,10 @@ export function DetailShowcase() {
   const viewer = useRef<HTMLDialogElement>(null);
   const reader = useRef<HTMLDivElement>(null);
   const pick = (pair: readonly [string, string]) => (language === "en" ? pair[1] : pair[0]);
-  const show = (index: number) => {
+  /* Section whose clip the page should open at; null opens it at the top. */
+  const startAt = useRef<number | null>(null);
+  const show = (index: number, section: number | null = null) => {
+    startAt.current = section;
     setOpen(index);
     if (!viewer.current?.open) viewer.current?.showModal();
   };
@@ -82,9 +103,19 @@ export function DetailShowcase() {
     setOpen((current) =>
       current === null ? current : Math.max(0, Math.min(shown.length - 1, current + step)),
     );
-  // Each page starts reading from its top.
+  // Each page starts reading from its top, or at the clip that was pressed.
   useEffect(() => {
-    reader.current?.scrollTo({ top: 0 });
+    const list = reader.current;
+    const clip =
+      startAt.current === null
+        ? null
+        : list?.querySelector<HTMLElement>(`[data-section="${startAt.current}"]`);
+    startAt.current = null;
+    list?.scrollTo({
+      top: clip
+        ? list.scrollTop + clip.getBoundingClientRect().top - list.getBoundingClientRect().top
+        : 0,
+    });
   }, [open]);
   const page = open === null ? null : shown[open];
   return (
@@ -161,6 +192,40 @@ export function DetailShowcase() {
       <p className="wrap sample-note">
         {t("aiadcast 제작 예시입니다. 이미지 속 브랜드·가격·혜택은 예시의 일부입니다.")}
       </p>
+      <div className="motion-block" id="detail-motion">
+        <header className="wrap motion-head">
+          <h3>{t("상세페이지도 움직입니다.")}</h3>
+          <p>
+            {t(
+              "사진 사이에 짧은 모션이 이어지는 상세페이지 {count}개입니다. 누르면 움직이는 장면부터 열립니다.",
+              { count: motionPicks.length },
+            )}
+          </p>
+        </header>
+        <MotionRow
+          items={motionPicks.map(({ index, section }) => {
+            const item = shown[index];
+            const base = sectionPath(item.id, section);
+            return {
+              id: item.id,
+              title: pick(item.label),
+              openLabel: t("{title} 상세페이지를 움직이는 장면부터 보기", {
+                title: pick(item.title),
+              }),
+              clip: `${base}-motion.mp4`,
+              poster: `${base}-motion.webp`,
+              still: `${base}-motion.webp`,
+            };
+          })}
+          label={t("모션이 들어간 상세페이지 {count}개", { count: motionPicks.length })}
+          pauseLabel={t("상세페이지 모션 멈추기")}
+          playLabel={t("상세페이지 모션 재생")}
+          suspended={open !== null}
+          onOpen={(pickIndex) =>
+            show(motionPicks[pickIndex].index, motionPicks[pickIndex].section)
+          }
+        />
+      </div>
       <dialog
         ref={viewer}
         className="detail-viewer"
@@ -213,10 +278,9 @@ export function DetailShowcase() {
 {page.sections ? (
                 <div className="detail-viewer-sections" key={page.id}>
                   {page.sections.map((height, index) => {
-                    const n = String(index + 1).padStart(2, "0");
-                    const base = `/images/detail/${page.id}/${n}`;
+                    const base = sectionPath(page.id, index + 1);
                     return (
-                      <Fragment key={n}>
+                      <Fragment key={base}>
                         <img
                           src={`${base}.webp`}
                           alt={index === 0 ? t("{title} 상세페이지 전체", { title: pick(page.title) }) : ""}
@@ -227,6 +291,7 @@ export function DetailShowcase() {
                         />
                         {page.motion?.includes(index + 1) && (
                           <video
+                            data-section={index + 1}
                             src={`${base}-motion.mp4`}
                             poster={`${base}-motion.webp`}
                             width={720}

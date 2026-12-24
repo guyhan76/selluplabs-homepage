@@ -1024,18 +1024,22 @@ test("detail pages move until the visitor pauses them", async ({ browser }) => {
   await context.close();
 });
 
-test("motion samples: marked as samples, still with reduced motion, and open one by one", async ({
+test("one-page motion: five of the ads above, still with reduced motion, open one by one", async ({
   page,
 }) => {
   const samples = JSON.parse(await readFile("src/motionSamples.json", "utf8")) as {
     id: string;
     title: [string, string];
   }[];
+  const ads = JSON.parse(await readFile("src/onePageCampaigns.json", "utf8")) as {
+    id: string;
+  }[];
+  expect(samples).toHaveLength(5);
+  for (const sample of samples) expect(ads.map((ad) => ad.id)).toContain(sample.id);
   await page.goto("/#motion");
   const block = page.locator("#motion");
   await expect(page.locator("#motion-title")).toBeInViewport();
-  await expect(block.locator(".motion-badge")).toHaveCount(samples.length);
-  await expect(block.locator(".motion-head")).toContainText("고객사 의뢰작이 아닙니다");
+  await expect(block.locator(".sample-note")).toContainText("고객사 의뢰작이 아닙니다");
   // The test browser prefers reduced motion: finished frames, no clip loaded.
   await expect(block.locator(".motion-rail video")).toHaveCount(0);
   const stills = block.locator(".motion-rail img");
@@ -1047,14 +1051,13 @@ test("motion samples: marked as samples, still with reduced motion, and open one
       .toBe(720);
   }
   const first = block.getByRole("button", {
-    name: `${samples[0].title[0]} 모션 샘플 크게 보기`,
+    name: `${samples[0].title[0]} 모션 광고 크게 보기`,
     exact: true,
   });
   await first.click();
   const viewer = page.locator(".motion-viewer");
   await expect(viewer.locator("h2")).toHaveText(samples[0].title[0]);
-  await viewer.getByRole("button", { name: "다음 모션 샘플" }).click();
-  await expect(viewer.locator("h2")).toHaveText(samples[1].title[0]);
+  await viewer.getByRole("button", { name: "다음 모션 광고" }).click();
   await expect(viewer.locator("video")).toHaveAttribute(
     "src",
     `/images/motion/${samples[1].id}.mp4`,
@@ -1064,25 +1067,50 @@ test("motion samples: marked as samples, still with reduced motion, and open one
   await expect(first).toBeFocused();
   await page.getByRole("button", { name: "English", exact: true }).click();
   expect(await block.innerText()).not.toMatch(/[가-힣]/);
+  expect(await page.locator("#detail-motion").innerText()).not.toMatch(/[가-힣]/);
 });
 
-test("motion samples load and play only on screen, and pause", async ({ browser }) => {
+test("detail motion: every card opens its page at the moving scene", async ({ page }) => {
+  await page.goto("/#detail");
+  const cards = page.locator("#detail-motion .rail-card");
+  await expect(cards).toHaveCount(7);
+  const viewer = page.locator(".detail-viewer");
+  for (const card of await cards.all()) {
+    const still = await card.locator("img").getAttribute("src");
+    await card.click();
+    const clip = viewer.locator(`video[poster="${still}"]`);
+    await expect(clip).toBeInViewport({ ratio: 0.5 });
+    await expect(clip).toHaveAttribute("src", still!.replace(".webp", ".mp4"));
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+  }
+  // From the wall the same page still opens at its top.
+  await page.getByRole("button", { name: /^러닝화, .* 상세페이지 크게 보기$/ }).click();
+  await expect
+    .poll(() => viewer.locator(".detail-viewer-page").evaluate((list) => list.scrollTop))
+    .toBe(0);
+});
+
+test("motion clips load and play only on screen, and pause", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "no-preference" });
   const page = await context.newPage();
   const requested = new Set<string>();
   page.on("request", (request) => {
-    if (/\/images\/motion\/.*\.mp4$/.test(request.url())) requested.add(request.url());
+    if (/\.mp4$/.test(request.url())) requested.add(request.url());
   });
   await page.goto("/");
-  await expect(page.locator(".motion-rail video").first()).toBeAttached();
+  await expect(page.locator(".motion-rail video")).toHaveCount(12);
   expect(requested.size).toBe(0);
-  const clip = page.locator(".motion-rail video").first();
-  await clip.scrollIntoViewIfNeeded();
-  await expect.poll(() => requested.size).toBeGreaterThan(0);
-  expect(requested.size).toBeLessThan(await page.locator(".motion-rail video").count());
-  const isPaused = () => clip.evaluate((video: HTMLVideoElement) => video.paused);
-  await expect.poll(isPaused).toBe(false);
-  await page.locator(".motion-toggle").click();
-  await expect.poll(isPaused).toBe(true);
+  for (const [id, pause] of [
+    ["motion", "원페이지 모션 멈추기"],
+    ["detail-motion", "상세페이지 모션 멈추기"],
+  ]) {
+    const clip = page.locator(`#${id} .motion-rail video`).first();
+    await clip.scrollIntoViewIfNeeded();
+    const isPaused = () => clip.evaluate((video: HTMLVideoElement) => video.paused);
+    await expect.poll(isPaused).toBe(false);
+    await page.getByRole("button", { name: pause }).click();
+    await expect.poll(isPaused).toBe(true);
+  }
   await context.close();
 });

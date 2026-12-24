@@ -962,38 +962,32 @@
   }
 }
 
-/* Motion samples: the same rail as the still one-page ads, on a soft band
-   of its own so moving and still ads never read as one row. */
+/* Moving examples below the still ones, in the same white space: one row,
+   every card visible on desktop, a swipe rail on phones. */
 .motion-block {
-  margin-top: clamp(40px, 5vw, 72px);
-  padding-block: clamp(44px, 5vw, 72px);
-  background: #f5f5f7;
+  padding-top: clamp(48px, 5vw, 80px);
   scroll-margin-top: 56px;
 }
 .motion-head {
-  margin-bottom: clamp(24px, 3vw, 40px);
+  margin-bottom: clamp(22px, 2.4vw, 34px);
 }
 .motion-head h3 {
-  font-size: clamp(26px, 3vw, 44px);
+  font-size: clamp(26px, 2.8vw, 42px);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   word-break: keep-all;
-  text-wrap: balance;
 }
 .motion-head p {
-  max-width: 38em;
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: clamp(16px, 1.25vw, 18px);
   line-height: 1.55;
   color: #515154;
   word-break: keep-all;
 }
 .motion-rail > li {
-  width: clamp(200px, 21vw, 300px);
-}
-.motion-rail .single-frame {
-  background: #e8e8ed;
+  flex: 1 1 0;
+  min-width: 0;
 }
 .motion-rail video {
   display: block;
@@ -1002,22 +996,12 @@
   aspect-ratio: 9 / 16;
   object-fit: cover;
 }
-.motion-badge {
-  margin-right: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #e3e3e8;
-  color: #3a3a3c;
-  font-size: 12px;
-  font-weight: 600;
+.motion-actions {
+  text-align: center;
 }
-.motion-block .rail-buttons button {
-  background: #fff;
-}
-.motion-toggle {
-  margin: 0;
+.motion-actions .detail-toggle {
+  margin-top: 20px;
   min-height: 44px;
-  background: #fff;
 }
 .motion-viewer .viewer-picture video {
   display: block;
@@ -1027,8 +1011,9 @@
   max-height: calc(100dvh - 190px);
   aspect-ratio: 9 / 16;
 }
-@media (max-width: 680px) {
+@media (max-width: 950px) {
   .motion-rail > li {
-    width: 60vw;
+    flex: 0 0 auto;
+    width: clamp(180px, 60vw, 240px);
   }
 }
