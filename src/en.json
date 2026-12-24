@@ -683,7 +683,7 @@
   "셀업랩스가 만드는 것": "What SellUp Labs makes",
   "{title} 움직이는 장면": "{title} in motion",
   "만든 광고가 움직입니다.": "Your finished ad, now moving.",
-  "위 원페이지 광고 {count}장을 8초 모션으로 만들었습니다. 눌러서 크게 보세요.": "{count} of the one-page ads above, turned into 8-second motion. Press one to see it larger.",
+  "헤드카피부터 가격까지, 8초 안에 차례로 보여 줍니다. 사례 {count}편을 눌러서 크게 보세요.": "From headline to price, one after another in 8 seconds. Press any of the {count} examples to see it larger.",
   "원페이지 모션 광고 {count}편": "{count} one-page motion ads",
   "원페이지 모션 멈추기": "Pause one-page motion",
   "원페이지 모션 재생": "Play one-page motion",
@@ -694,10 +694,9 @@
   "모션": "Motion",
   "AI로 만든 샘플이며 고객사 의뢰작이 아닙니다. 광고 속 가격·혜택은 예시입니다. 앱에서 직접 만드는 원페이지 모션은 출시 준비 중입니다.": "AI-made samples, not client commissions. Prices and offers in the ads are examples. Making one-page motion yourself in the app is coming soon.",
   "상세페이지도 움직입니다.": "Detail pages move, too.",
-  "상세페이지 속 모션과 상품 광고 영상 사례 {count}개입니다. 누르면 움직이는 장면부터 상세페이지가 열립니다.": "{count} examples: motion inside detail pages, and product ad films. Press one to open the page at its moving scene.",
+  "광고 문구 없이 상품만 보여 주는 영상 사례 {count}개입니다. 누르면 영상과 상세페이지를 함께 볼 수 있습니다.": "{count} clips that show the product without ad copy. Press one to see the clip together with its detail page.",
   "{title} 상세페이지를 움직이는 장면부터 보기": "Open the {title} detail page at its moving scene",
   "모션이 들어간 상세페이지 {count}개": "{count} detail pages with motion",
   "상세페이지 모션 멈추기": "Pause detail page motion",
-  "상세페이지 모션 재생": "Play detail page motion",
-  "광고 영상": "Ad film"
+  "상세페이지 모션 재생": "Play detail page motion"
 }

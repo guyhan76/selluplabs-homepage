@@ -4,8 +4,8 @@ import { useI18n } from "./i18n";
 import { MotionRow, prefersStill } from "./MotionRow";
 import samples from "./motionSamples.json";
 
-/* The same one-page ads as above, now moving. Each id matches an ad in
-   onePageCampaigns.json. */
+/* One-page ads in motion, with their headline, points and price. Each id names
+   the clip, first frame and still in public/images/motion. */
 const root = "/images/motion";
 
 export function MotionShowcase() {
@@ -35,7 +35,7 @@ export function MotionShowcase() {
       <header className="wrap motion-head">
         <h3 id="motion-title">{t("만든 광고가 움직입니다.")}</h3>
         <p>
-          {t("위 원페이지 광고 {count}장을 8초 모션으로 만들었습니다. 눌러서 크게 보세요.", {
+          {t("헤드카피부터 가격까지, 8초 안에 차례로 보여 줍니다. 사례 {count}편을 눌러서 크게 보세요.", {
             count: items.length,
           })}
         </p>
