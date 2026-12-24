@@ -1073,18 +1073,24 @@ test("one-page motion: five of the ads above, still with reduced motion, open on
 test("detail motion: every card opens its page at the moving scene", async ({ page }) => {
   await page.goto("/#detail");
   const cards = page.locator("#detail-motion .rail-card");
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(14);
   const viewer = page.locator(".detail-viewer");
   for (const card of await cards.all()) {
     const still = await card.locator("img").getAttribute("src");
     await card.click();
     const clip = viewer.locator(`video[poster="${still}"]`);
     await expect(clip).toBeInViewport({ ratio: 0.5 });
-    await expect(clip).toHaveAttribute("src", still!.replace(".webp", ".mp4"));
+    await expect(clip).toHaveAttribute("src", still!.replace(/(-still)?\.webp$/, ".mp4"));
+    // The product's own page is there below the clip.
+    await expect(viewer.locator(".detail-viewer-page img").first()).toBeAttached();
     await page.keyboard.press("Escape");
     await expect(viewer).toBeHidden();
   }
-  // From the wall the same page still opens at its top.
+  // From the wall a page opens as it was made: no film, from its top.
+  await page.getByRole("button", { name: /^세제, .* 상세페이지 크게 보기$/ }).click();
+  await expect(viewer.locator(".detail-viewer-page img")).toBeVisible();
+  await expect(viewer.locator("video")).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^러닝화, .* 상세페이지 크게 보기$/ }).click();
   await expect
     .poll(() => viewer.locator(".detail-viewer-page").evaluate((list) => list.scrollTop))
@@ -1099,7 +1105,7 @@ test("motion clips load and play only on screen, and pause", async ({ browser })
     if (/\.mp4$/.test(request.url())) requested.add(request.url());
   });
   await page.goto("/");
-  await expect(page.locator(".motion-rail video")).toHaveCount(12);
+  await expect(page.locator(".motion-rail video")).toHaveCount(19);
   expect(requested.size).toBe(0);
   for (const [id, pause] of [
     ["motion", "원페이지 모션 멈추기"],

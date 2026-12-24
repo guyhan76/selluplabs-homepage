@@ -694,9 +694,10 @@
   "모션": "Motion",
   "AI로 만든 샘플이며 고객사 의뢰작이 아닙니다. 광고 속 가격·혜택은 예시입니다. 앱에서 직접 만드는 원페이지 모션은 출시 준비 중입니다.": "AI-made samples, not client commissions. Prices and offers in the ads are examples. Making one-page motion yourself in the app is coming soon.",
   "상세페이지도 움직입니다.": "Detail pages move, too.",
-  "사진 사이에 짧은 모션이 이어지는 상세페이지 {count}개입니다. 누르면 움직이는 장면부터 열립니다.": "{count} detail pages with short motion between the photos. Press one to open it at the moving scene.",
+  "상세페이지 속 모션과 상품 광고 영상 사례 {count}개입니다. 누르면 움직이는 장면부터 상세페이지가 열립니다.": "{count} examples: motion inside detail pages, and product ad films. Press one to open the page at its moving scene.",
   "{title} 상세페이지를 움직이는 장면부터 보기": "Open the {title} detail page at its moving scene",
   "모션이 들어간 상세페이지 {count}개": "{count} detail pages with motion",
   "상세페이지 모션 멈추기": "Pause detail page motion",
-  "상세페이지 모션 재생": "Play detail page motion"
+  "상세페이지 모션 재생": "Play detail page motion",
+  "광고 영상": "Ad film"
 }

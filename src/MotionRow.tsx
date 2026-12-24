@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { useI18n } from "./i18n";
 
-/* A single row of short silent clips. A clip is only downloaded and played
+/* A row (or two) of short silent clips. A clip is only downloaded and played
    while its card is on screen, so the page stays light on phones. With
    reduced motion or a data saver on, the cards show a still frame and nothing
    plays until the visitor opens one. */
@@ -14,6 +14,8 @@ export type MotionItem = {
   clip: string;
   poster: string;
   still: string;
+  /** Small label beside the title; "모션" when left out. */
+  tag?: string;
 };
 
 export function prefersStill() {
@@ -68,6 +70,7 @@ export function MotionRow({
   pauseLabel,
   playLabel,
   suspended,
+  twoRows = false,
   onOpen,
 }: {
   items: readonly MotionItem[];
@@ -76,6 +79,8 @@ export function MotionRow({
   playLabel: string;
   /** True while a viewer covers the row. */
   suspended: boolean;
+  /** Seven to a row on desktop, two rows to swipe through on phones. */
+  twoRows?: boolean;
   onOpen: (index: number) => void;
 }) {
   const { t } = useI18n();
@@ -83,7 +88,7 @@ export function MotionRow({
   const [paused, setPaused] = useState(false);
   return (
     <>
-      <ul className="rail motion-rail" tabIndex={0} aria-label={label}>
+      <ul className={"rail motion-rail" + (twoRows ? " is-two-rows" : "")} tabIndex={0} aria-label={label}>
         {items.map((item, index) => (
           <li key={item.id}>
             <button
@@ -109,7 +114,7 @@ export function MotionRow({
               </span>
               <span className="rail-foot">
                 <strong>{item.title}</strong>
-                <small>{t("모션")}</small>
+                <small>{item.tag ?? t("모션")}</small>
               </span>
             </button>
           </li>

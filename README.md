@@ -62,7 +62,7 @@ PC와 모바일에서 광고 형식별 제작 링크, 원페이지 확대, 캐�
 
 - `src/CampaignShowcase.tsx`, `src/campaigns.css`: 대표 캠페인, 원페이지·캐러셀 컬렉션과 카드 뷰어
 - `src/campaigns.json`, `src/onePageCampaigns.json`: 한국어·영어 사례명과 카드 수
-- `src/MotionRow.tsx`, `src/MotionShowcase.tsx`, `src/motionSamples.json`, `public/images/motion/`: 원페이지 사례 5장을 움직인 모션. 사례마다 `<id>.mp4`(720x1280, 소리 없음), `<id>.webp`(첫 장면), `<id>-still.webp`(글자가 모두 보이는 정지 화면)를 함께 넣고 `id`는 `onePageCampaigns.json`과 같게 둡니다. 상세페이지 모션 줄은 `src/DetailShowcase.tsx`의 `motionPicks`에서 고릅니다.
+- `src/MotionRow.tsx`, `src/MotionShowcase.tsx`, `src/motionSamples.json`, `public/images/motion/`: 원페이지 사례 5장을 움직인 모션. 사례마다 `<id>.mp4`(720x1280, 소리 없음), `<id>.webp`(첫 장면), `<id>-still.webp`(글자가 모두 보이는 정지 화면)를 함께 넣고 `id`는 `onePageCampaigns.json`과 같게 둡니다. 상세페이지 모션 줄은 `src/DetailShowcase.tsx`의 `motionPicks`에서 고릅니다. 상품 광고 영상은 `public/images/detail/<id>/film.mp4`(첫 장면 `film.webp`, 정지 화면 `film-still.webp`)에 두고, 이 줄에서 열 때만 상세페이지 위에 보여 줍니다.
 - `src/App.tsx`: 회사 소개, 서비스, 기술, FAQ 및 문의 영역
 - `src/Applications.tsx`: 기업 홍보·명함·블로그·릴스·상품 상세·매장 활용 예시, 이용 가치와 앱 설치 안내
 - `src/marketing.css`: 전체 갤러리와 활용·설치 영역의 반응형 스타일

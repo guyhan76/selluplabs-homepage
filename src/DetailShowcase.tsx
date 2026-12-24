@@ -66,8 +66,10 @@ const fullPath = (id: string) => `/images/detail/${id}-full.webp`;
 const sectionPath = (id: string, section: number) =>
   `/images/detail/${id}/${String(section).padStart(2, "0")}`;
 
-/* The pages with motion, one clip each, shown in a row below the wall.
-   Pressing one opens its page at that clip. */
+/* Two rows of seven moving examples below the wall. The first seven are clips
+   that sit inside their page, after the given section. The other seven are
+   short ad films for the product: pressing one opens its page with the film
+   on top. Opened from the wall, those pages stay exactly as they were made. */
 const motionPicks = [
   { id: "mijia-dryer", section: 1 },
   { id: "corsa", section: 1 },
@@ -76,10 +78,25 @@ const motionPicks = [
   { id: "pineroam-tent", section: 5 },
   { id: "stuart", section: 1 },
   { id: "earphone", section: 5 },
-].map(({ id, section }) => ({
-  index: detailPages.findIndex((page) => page.id === id),
-  section,
-}));
+  { id: "persil-baby", film: true },
+  { id: "graybull-bedding", film: true },
+  { id: "realtree-redoak", film: true },
+  { id: "valdessi", film: true },
+  { id: "centrum", film: true },
+  { id: "melloway-stroller", film: true },
+  { id: "monitor", film: true },
+].map(({ id, section, film }) => {
+  const base = section ? `${sectionPath(id, section)}-motion` : `/images/detail/${id}/film`;
+  return {
+    index: detailPages.findIndex((page) => page.id === id),
+    section: section ?? null,
+    film: film ? base : null,
+    clip: `${base}.mp4`,
+    poster: `${base}.webp`,
+    // A film adds its words as it plays, so its still is a later frame.
+    still: film ? `${base}-still.webp` : `${base}.webp`,
+  };
+});
 
 export function DetailShowcase() {
   const { t, language } = useI18n();
@@ -94,15 +111,21 @@ export function DetailShowcase() {
   const pick = (pair: readonly [string, string]) => (language === "en" ? pair[1] : pair[0]);
   /* Section whose clip the page should open at; null opens it at the top. */
   const startAt = useRef<number | null>(null);
-  const show = (index: number, section: number | null = null) => {
-    startAt.current = section;
+  /* Film shown above the open page; null for a page opened from the wall. */
+  const [film, setFilm] = useState<string | null>(null);
+  const show = (index: number, motion?: (typeof motionPicks)[number]) => {
+    startAt.current = motion?.section ?? null;
+    setFilm(motion?.film ?? null);
     setOpen(index);
     if (!viewer.current?.open) viewer.current?.showModal();
   };
-  const turn = (step: number) =>
-    setOpen((current) =>
-      current === null ? current : Math.max(0, Math.min(shown.length - 1, current + step)),
-    );
+  const turn = (step: number) => {
+    if (open === null) return;
+    const next = Math.max(0, Math.min(shown.length - 1, open + step));
+    if (next === open) return;
+    setFilm(null);
+    setOpen(next);
+  };
   // Each page starts reading from its top, or at the clip that was pressed.
   useEffect(() => {
     const list = reader.current;
@@ -197,33 +220,29 @@ export function DetailShowcase() {
           <h3>{t("상세페이지도 움직입니다.")}</h3>
           <p>
             {t(
-              "사진 사이에 짧은 모션이 이어지는 상세페이지 {count}개입니다. 누르면 움직이는 장면부터 열립니다.",
+              "상세페이지 속 모션과 상품 광고 영상 사례 {count}개입니다. 누르면 움직이는 장면부터 상세페이지가 열립니다.",
               { count: motionPicks.length },
             )}
           </p>
         </header>
         <MotionRow
-          items={motionPicks.map(({ index, section }) => {
-            const item = shown[index];
-            const base = sectionPath(item.id, section);
-            return {
-              id: item.id,
-              title: pick(item.label),
-              openLabel: t("{title} 상세페이지를 움직이는 장면부터 보기", {
-                title: pick(item.title),
-              }),
-              clip: `${base}-motion.mp4`,
-              poster: `${base}-motion.webp`,
-              still: `${base}-motion.webp`,
-            };
-          })}
+          items={motionPicks.map(({ index, film, clip, poster, still }) => ({
+            id: shown[index].id,
+            title: pick(shown[index].label),
+            openLabel: t("{title} 상세페이지를 움직이는 장면부터 보기", {
+              title: pick(shown[index].title),
+            }),
+            clip,
+            poster,
+            still,
+            tag: film ? t("광고 영상") : undefined,
+          }))}
+          twoRows
           label={t("모션이 들어간 상세페이지 {count}개", { count: motionPicks.length })}
           pauseLabel={t("상세페이지 모션 멈추기")}
           playLabel={t("상세페이지 모션 재생")}
           suspended={open !== null}
-          onOpen={(pickIndex) =>
-            show(motionPicks[pickIndex].index, motionPicks[pickIndex].section)
-          }
+          onOpen={(pickIndex) => show(motionPicks[pickIndex].index, motionPicks[pickIndex])}
         />
       </div>
       <dialog
@@ -275,6 +294,22 @@ export function DetailShowcase() {
               </div>
             </div>
             <div className="detail-viewer-page" ref={reader} tabIndex={0}>
+              {film && (
+                <video
+                  key={film}
+                  src={`${film}.mp4`}
+                  poster={reducedMotion ? `${film}-still.webp` : `${film}.webp`}
+                  width={720}
+                  height={1280}
+                  muted
+                  loop
+                  playsInline
+                  autoPlay={!reducedMotion}
+                  controls={reducedMotion}
+                  preload="metadata"
+                  aria-label={t("{title} 움직이는 장면", { title: pick(page.title) })}
+                />
+              )}
 {page.sections ? (
                 <div className="detail-viewer-sections" key={page.id}>
                   {page.sections.map((height, index) => {
