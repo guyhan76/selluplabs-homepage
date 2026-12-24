@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
@@ -22,21 +21,18 @@ const plans = [
     name: ["플러스", "Plus"],
     credits: 100,
     monthly: 33900,
-    annualMonthly: 25900,
   },
   {
     id: "business",
     name: ["비즈니스", "Business"],
     credits: 250,
     monthly: 79900,
-    annualMonthly: 61900,
   },
   {
     id: "ultra",
     name: ["울트라", "Ultra"],
     credits: 500,
     monthly: 149900,
-    annualMonthly: 116900,
   },
 ] as const;
 
@@ -152,7 +148,6 @@ export function HowSection() {
 
 export function PricingSection() {
   const { t, language } = useI18n();
-  const [annual, setAnnual] = useState(false);
   const name = (pair: readonly [string, string]) =>
     language === "en" ? pair[1] : pair[0];
   return (
@@ -183,54 +178,26 @@ export function PricingSection() {
             </dd>
           </div>
         </dl>
-        <div
-          className="billing-switch"
-          role="group"
-          aria-label={t("결제 주기")}
-        >
-          <button
-            type="button"
-            aria-pressed={!annual}
-            onClick={() => setAnnual(false)}
-          >
-            {t("월간")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={annual}
-            onClick={() => setAnnual(true)}
-          >
-            {t("연간")}
-          </button>
-        </div>
         <ul className="plan-list">
           {plans.map((plan) => {
-            const monthly = annual ? plan.annualMonthly : plan.monthly;
             return (
               <li className="plan-card" key={plan.id}>
                 <h3>{name(plan.name)}</h3>
                 <p className="plan-price">
-                  <strong>{won(monthly)}</strong>
+                  <strong>{won(plan.monthly)}</strong>
                   {t("원 / 월")}
                 </p>
                 <p className="plan-credits">
-                  {t(annual ? "매월 {credits}크레딧" : "{credits}크레딧", {
+                  {t("{credits}크레딧", {
                     credits: String(plan.credits),
                   })}
                 </p>
                 <p className="plan-images">
                   {t("이미지 {images}장 · 1장 약 {price}원", {
                     images: String(plan.credits / IMAGE_CREDITS),
-                    price: won(perImage(monthly, plan.credits)),
+                    price: won(perImage(plan.monthly, plan.credits)),
                   })}
                 </p>
-                {annual && (
-                  <p className="plan-billing">
-                    {t("연 {total}원 결제", {
-                      total: won(plan.annualMonthly * 12),
-                    })}
-                  </p>
-                )}
                 <a
                   className="plan-button"
                   href={company.studioUrl}

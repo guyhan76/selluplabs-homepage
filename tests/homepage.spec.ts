@@ -270,9 +270,9 @@ test("comparison, steps and pricing state the confirmed figures", async ({
   ]);
   await expect(pricing).toContainText("33,900");
   await expect(pricing).toContainText("이미지 20장 · 1장 약 1,700원");
-  await pricing.getByRole("button", { name: "연간", exact: true }).click();
-  await expect(pricing).toContainText("25,900");
-  await expect(pricing).toContainText("연 1,402,800원 결제");
+  // Only monthly plans are sold.
+  await expect(pricing).not.toContainText("연간");
+  await expect(pricing.getByRole("button")).toHaveCount(0);
   await expect(
     pricing.getByRole("link", { name: "플러스 시작하기" }),
   ).toHaveAttribute("href", WEB_STUDIO);

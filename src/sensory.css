@@ -685,16 +685,6 @@
 .pricing-section .lean-line {
   color: #515154;
 }
-.billing-switch {
-  background: #e3e3e8;
-}
-.billing-switch button {
-  color: #3a3a3c;
-}
-.billing-switch button[aria-pressed="true"] {
-  background: #1d1d1f;
-  color: #fff;
-}
 .plan-card {
   background: #fff;
   box-shadow: 0 30px 60px -44px rgb(0 0 0 / 35%);
@@ -707,9 +697,6 @@
 }
 .plan-images {
   color: #3a3a3c;
-}
-.plan-billing {
-  color: #6e6e73;
 }
 .plan-button {
   background: #1d1d1f;
