@@ -115,7 +115,7 @@
     }
     show("inbox");
     $("inbox-message").textContent = "";
-    $("count-new").textContent = data.counts.new;
+    $("count-new").textContent = $("count-inquiries").textContent = data.counts.new;
     $("count-done").textContent = data.counts.done;
     $("retention").textContent = `문의는 접수 후 ${Math.round(data.retentionDays / 365)}년이 지나면 자동으로 삭제됩니다.`;
     pendingDelete = null;

@@ -1,4 +1,4 @@
-// Turns new-order alerts on or off for this phone or computer.
+// Turns new order and inquiry alerts on or off for this phone or computer.
 {
   const button = document.getElementById("alerts");
   const note = document.getElementById("alerts-note");
@@ -12,7 +12,7 @@
   };
   const show = () => {
     button.hidden = false;
-    button.textContent = subscription ? "이 기기의 주문 알림 끄기" : "이 기기로 새 주문 알림 받기";
+    button.textContent = subscription ? "이 기기의 새 주문·문의 알림 끄기" : "이 기기로 새 주문·문의 알림 받기";
   };
   const save = (method, endpoint) =>
     fetch("/api/admin/alerts", {
@@ -74,7 +74,7 @@
   else
     say(
       iPhone
-        ? "아이폰은 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 누른 뒤, 새로 생긴 아이콘으로 열면 새 주문 알림을 켤 수 있습니다."
-        : "이 브라우저에서는 새 주문 알림을 켤 수 없습니다. 크롬으로 열어 주세요.",
+        ? "아이폰은 사파리의 공유 버튼에서 ‘홈 화면에 추가’를 누른 뒤, 새로 생긴 아이콘으로 열면 새 주문·문의 알림을 켤 수 있습니다."
+        : "이 브라우저에서는 새 주문·문의 알림을 켤 수 없습니다. 크롬으로 열어 주세요.",
     );
 }

@@ -9,7 +9,7 @@
 // daily-salted hash of the sender's IP, used for rate limiting and cleared
 // after a day.
 
-import { handleAlerts } from "./alerts.js";
+import { alertOwner, handleAlerts } from "./alerts.js";
 import { handleAdminOrders, handleOrders } from "./orders.js";
 import { clean, clientKey, fromThisSite, hmac, json, minutesAgo, sameText, sha256 } from "./shared.js";
 
@@ -107,7 +107,7 @@ export function validateInquiry(input) {
   return { inquiry, errors };
 }
 
-async function createInquiry(request, env, now) {
+async function createInquiry(request, env, now, later) {
   if (!fromThisSite(request)) return json({ error: "forbidden" }, 403);
   const input = await readJson(request);
   if (!input) return json({ error: "invalid" }, 400);
@@ -142,6 +142,7 @@ async function createInquiry(request, env, now) {
       key,
     )
     .run();
+  later(alertOwner(env, now));
   return json({ ok: true }, 201);
 }
 
@@ -239,7 +240,7 @@ export async function handleApi(request, env, now = Date.now(), later = () => {}
 
     if (path === "/api/inquiries") {
       if (request.method !== "POST") return json({ error: "method" }, 405, { allow: "POST" });
-      return await createInquiry(request, env, now);
+      return await createInquiry(request, env, now, later);
     }
 
     if (path.startsWith("/api/orders") || path.startsWith("/api/payments/"))

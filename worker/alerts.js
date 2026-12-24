@@ -1,4 +1,4 @@
-// New-order alerts on the owner's own phone or computer, through the browser's
+// Alerts about new orders and inquiries on the owner's own phone or computer, through the browser's
 // standard Web Push. No account or paid service is needed. The alert carries no
 // content at all: public/admin/sw.js shows a fixed sentence, so no customer
 // detail ever leaves this site. The signing key is made here on first use and

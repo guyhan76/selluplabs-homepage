@@ -272,7 +272,7 @@ test("keeps photos and orders only as long as the privacy policy says", async ()
   assert.equal(Object.keys(PLANS).length, 3);
 });
 
-test("new orders alert the owner's devices, without customer details", async () => {
+test("new orders and inquiries alert the owner's devices, without customer details", async () => {
   const env = withCard();
   const cookie = { ...(await admin(env)), "content-type": "application/json" };
   const alerts = (method, endpoint, headers = cookie) =>
@@ -320,5 +320,23 @@ test("new orders alert the owner's devices, without customer details", async () 
   assert.equal(where(await post("/api/payments/nicepay/return", form)), "paid");
   await Promise.all(work);
   assert.equal(pushes.length, 3);
+  status = 201;
+  await alerts("POST", phone);
+  const inquiry = (name) =>
+    handleApi(
+      new Request(ORIGIN + "/api/inquiries", {
+        method: "POST",
+        body: JSON.stringify({ name, phone: "010-1234-5678", type: "service", message: "제작 문의입니다" }),
+        headers: { origin: ORIGIN, "content-type": "application/json" },
+      }),
+      env, NOW, (w) => work.push(w),
+    );
+  assert.equal((await inquiry("")).status, 400);
+  assert.equal((await inquiry("테스트 상회")).status, 201);
+  await Promise.all(work);
+  assert.equal(pushes.length, 5, "one first alert for the device, one for the saved inquiry");
+  status = 410;
+  await inquiry("테스트 상회");
+  await Promise.all(work);
   assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM alert_devices").get().n, 0, "a gone device is forgotten");
 });
