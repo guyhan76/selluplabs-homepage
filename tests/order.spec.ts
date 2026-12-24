@@ -92,6 +92,15 @@ test("test card payment stays hidden from customers", async ({ page }) => {
   await expect(page.locator("#card-note")).toContainText("테스트 결제");
 });
 
+test("a phone gets a call button and a computer gets the number", async ({ page }, info) => {
+  await open(page);
+  const phone = info.project.name === "mobile";
+  await expect(page.locator(".top-call")).toBeVisible({ visible: phone });
+  await expect(page.locator(".top-call")).toHaveAttribute("href", "tel:+821056356211");
+  await expect(page.locator(".top-number")).toBeVisible({ visible: !phone });
+  await expect(page.locator(".top-number")).toContainText("010-5635-6211");
+});
+
 test("the order page is accessible and fits every width", async ({ page }) => {
   await open(page, "live");
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
