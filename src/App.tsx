@@ -20,12 +20,18 @@ const navigationCopy = [
   { label: "캐러셀", href: "#carousel" },
   { label: "상세페이지", href: "#detail" },
   { label: "숏폼 대행", href: "#shortform" },
+  { label: "제작 맡기기", href: "/order/" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
   { label: "회사 소개", href: "#about" },
 ];
 // Only the doubts the sections above do not already settle.
 const faqCopy = [
+  {
+    question: "직접 만들기와 제작 맡기기는 무엇이 다른가요?",
+    answer:
+      "직접 만들기는 aiadcast에서 손님이 광고 이미지를 만드는 월 요금제예요. 제작 맡기기는 사진을 보내 주시면 셀업랩스가 8초 광고 영상을 만들어 드리는 주문이고, 1편 49,500원이에요. 매달 릴스를 맡기는 숏폼 대행은 별도 상품이에요.",
+  },
   {
     question: "AI가 만든 티가 나거나 내 상품과 다르게 나오지 않나요?",
     answer:
@@ -49,7 +55,7 @@ const faqCopy = [
    with data attributes (not classes React owns), and skipped entirely for
    reduced motion, so content is never hidden without the effect. */
 const revealTargets =
-  ".format-head, .campaign-picker, .detail-wall, .lean-title, .compare-pair, .plan-list, .faq-layout, .closing-formats, .final-button, .sf-head, .sf-block";
+  ".format-head, .campaign-picker, .detail-wall, .lean-title, .compare-pair, .plan-list, .faq-layout, .closing-formats, .final-button, .final-cta .start-doors, .sf-head, .sf-block";
 function useRevealOnScroll() {
   useEffect(() => {
     if (

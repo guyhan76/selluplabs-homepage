@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
+import { StartDoors } from "./StartDoors";
 
 /* Everything below the format examples, written the way a product page
    reads: one large line, one short line, the number that matters, one
@@ -56,9 +57,9 @@ export function CompareSection() {
     >
       <div className="wrap">
         <h2 className="lean-title" id="compare-title">
-          {t("맡기면 2일.")}
+          {t("디자이너는 2일.")}
           <br />
-          <span>{t("aiadcast는 3분.")}</span>
+          <span>{t("직접 만들면 3분.")}</span>
         </h2>
         <div className="compare-pair">
           <div className="compare-card">
@@ -159,6 +160,7 @@ export function PricingSection() {
       aria-labelledby="pricing-title"
     >
       <div className="wrap">
+        <p className="price-kind">{t("aiadcast로 직접 만들 때 요금")}</p>
         <h2 className="lean-title" id="pricing-title">
           {t("필요한 만큼만.")}
         </h2>
@@ -223,6 +225,14 @@ export function PricingSection() {
             );
           })}
         </ul>
+        <p className="price-order">
+          {t("만들 시간이 없으면 맡기세요.")}
+          <br />
+          {t("8초 광고 영상 1편 49,500원")}
+        </p>
+        <a className="door-button is-order price-order-button" href="/order/">
+          {t("제작 맡기기")}
+        </a>
       </div>
     </section>
   );
@@ -244,15 +254,12 @@ export function FinalCta() {
           <br />
           <span>{t("당신의 상품입니다.")}</span>
         </h2>
-        <a
-          className="final-button"
-          href={startUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {company.playUrl ? t("Google Play에서 설치") : t("지금 광고 만들기")}
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </a>
+        <StartDoors
+          studioUrl={startUrl}
+          studioLabel={
+            company.playUrl ? t("Google Play에서 설치") : undefined
+          }
+        />
         <p className="lean-footnote">
           {company.playUrl
             ? t("아이폰과 PC는 웹에서 이용할 수 있어요.")

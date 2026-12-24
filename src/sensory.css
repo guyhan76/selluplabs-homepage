@@ -1462,3 +1462,91 @@
     transition: none;
   }
 }
+
+/* ---------- Two ways to get an ad ----------
+   Blue is always "make it yourself", orange is always "have us make it". */
+.start-doors {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  max-width: 440px;
+  margin: 28px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.start-doors li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.door-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.door-button.is-self {
+  background: #0071e3;
+  color: #fff;
+}
+.door-button.is-self:hover {
+  background: #0077ed;
+}
+.door-button.is-order {
+  background: var(--accent);
+  color: #0b0b0c;
+}
+.door-button.is-order:hover {
+  background: var(--accent-bright);
+}
+.door-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.start-doors p {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #515154;
+  word-break: keep-all;
+}
+.start-doors strong {
+  font-size: 16px;
+  color: #1d1d1f;
+}
+.final-cta .start-doors strong {
+  color: var(--night-text);
+}
+.final-cta .start-doors {
+  margin-top: 40px;
+}
+.final-cta .start-doors p {
+  color: var(--night-muted);
+}
+.price-kind {
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0066cc;
+}
+.price-order {
+  margin-top: 36px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #3a3a3c;
+  word-break: keep-all;
+}
+.price-order-button {
+  width: 220px;
+  margin: 18px auto 0;
+}
+.plan-button {
+  background: #0071e3;
+}
+.plan-button:hover {
+  background: #0077ed;
+}
