@@ -8,13 +8,14 @@ const productionHosts = new Set([
 ]);
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // Local development and deployment previews remain usable.
     if (productionHosts.has(url.hostname) && url.origin !== canonicalOrigin) {
       return Response.redirect(canonicalOrigin + url.pathname + url.search, 308);
     }
-    if (url.pathname.startsWith("/api/")) return handleApi(request, env);
+    if (url.pathname.startsWith("/api/")) 
+      return handleApi(request, env, Date.now(), (work) => ctx.waitUntil(work));
     // The inquiry inbox: never cached, never indexed.
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) {
       const page = await env.ASSETS.fetch(request);

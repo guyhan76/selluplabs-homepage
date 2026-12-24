@@ -265,3 +265,6 @@ code {
   border-radius: 12px;
   object-fit: cover;
 }
+.alerts {
+  margin: 14px 0 0;
+}

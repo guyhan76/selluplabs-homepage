@@ -9,6 +9,7 @@
 // daily-salted hash of the sender's IP, used for rate limiting and cleared
 // after a day.
 
+import { handleAlerts } from "./alerts.js";
 import { handleAdminOrders, handleOrders } from "./orders.js";
 import { clean, clientKey, fromThisSite, hmac, json, minutesAgo, sameText, sha256 } from "./shared.js";
 
@@ -229,7 +230,8 @@ async function deleteInquiry(env, id) {
   return result.meta?.changes ? json({ ok: true }) : json({ error: "not_found" }, 404);
 }
 
-export async function handleApi(request, env, now = Date.now()) {
+// `later` keeps work running after the reply has been sent.
+export async function handleApi(request, env, now = Date.now(), later = () => {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
   try {
@@ -241,7 +243,7 @@ export async function handleApi(request, env, now = Date.now()) {
     }
 
     if (path.startsWith("/api/orders") || path.startsWith("/api/payments/"))
-      return await handleOrders(request, env, path, now);
+      return await handleOrders(request, env, path, now, later);
 
     if (path.startsWith("/api/admin")) {
       if (!env.ADMIN_PASSWORD) return json({ error: "not_configured" }, 503);
@@ -256,6 +258,7 @@ export async function handleApi(request, env, now = Date.now()) {
       if (!(await sessionValid(request, env, now))) return json({ error: "signed_out" }, 401);
       if (path.startsWith("/api/admin/orders"))
         return await handleAdminOrders(request, env, path, now);
+      if (path === "/api/admin/alerts") return await handleAlerts(request, env, now);
       if (path === "/api/admin/inquiries" && request.method === "GET")
         return await listInquiries(url, env, now);
       const item = path.match(/^\/api\/admin\/inquiries\/(\d+)$/);

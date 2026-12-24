@@ -56,9 +56,8 @@
     $("many").hidden = fields.plan.value !== "motion-8";
     const videos = Number(fields.plan.value.split("-")[1]);
     $("refund-after").textContent =
-      videos === 1
-        ? "승인하신 뒤에는 바로 영상을 만들기 시작해서 단순 변심으로는 환불되지 않아요."
-        : `승인하신 뒤에는 만들기 시작한 영상 1편당 ${won(price / videos)}을 빼고 환불해 드려요.`;
+      `승인하신 뒤에는 만들기 시작한 영상 1편당 ${won(price / videos)}을 빼고 환불해 드려요.` +
+      (videos === 1 ? " 1편 주문은 만들기 시작하면 돌려드릴 금액이 없어요." : "");
     showButton();
   }
   function showButton() {

@@ -10,6 +10,7 @@
 // never see it. Refunds are made in the NICEPAY merchant admin; its webhook
 // (/api/payments/nicepay/webhook) records them here.
 
+import { alertOwner } from "./alerts.js";
 import { clean, clientKey, fromThisSite, json, minutesAgo, sameText, sha256 } from "./shared.js";
 
 // The price list. The page shows the same amounts (public/order/).
@@ -186,7 +187,7 @@ const receipt = (row, card, origin) => ({
     : {}),
 });
 
-async function createOrder(request, env, now) {
+async function createOrder(request, env, now, later) {
   if (!fromThisSite(request)) return json({ error: "forbidden" }, 403);
   if (!(request.headers.get("content-type") || "").includes("multipart/form-data"))
     return json({ error: "invalid" }, 400);
@@ -268,6 +269,8 @@ async function createOrder(request, env, now) {
         .bind(row.number, index + 1, at, bytes.buffer),
     ),
   ]);
+  // A card order is announced once it is paid.
+  if (row.method === "transfer") later(alertOwner(env, now));
   return json(receipt(row, card, origin), 201);
 }
 
@@ -300,7 +303,7 @@ async function nicepay(card, path, body) {
 
 // The customer's browser comes back here from the card window. Nothing is
 // charged until the approval call below succeeds.
-async function cardReturn(request, env, now) {
+async function cardReturn(request, env, now, later) {
   const origin = new URL(request.url).origin;
   const back = (result, number = "") =>
     new Response(null, {
@@ -356,6 +359,7 @@ async function cardReturn(request, env, now) {
       return back("failed");
     }
     await move(db, order.number, ["approving"], "check", now);
+    later(alertOwner(env, now));
     return back("check", order.number);
   }
   if (answer.resultCode !== "0000") {
@@ -366,9 +370,11 @@ async function cardReturn(request, env, now) {
   if (answer.status !== "paid" || Number(answer.amount) !== order.amount || answer.orderId !== order.number) {
     console.error("nicepay approval mismatch", order.number, answer.status);
     await move(db, order.number, ["approving"], "check", now);
+    later(alertOwner(env, now));
     return back("check", order.number);
   }
   await move(db, order.number, ["approving"], "paid", now, { paid_at: new Date(now).toISOString() });
+  later(alertOwner(env, now));
   return back("paid", order.number);
 }
 
@@ -412,7 +418,7 @@ async function cardWebhook(request, env, now) {
   return ok();
 }
 
-export async function handleOrders(request, env, path, now) {
+export async function handleOrders(request, env, path, now, later) {
   if (path === "/api/orders/options") {
     if (request.method !== "GET") return json({ error: "method" }, 405, { allow: "GET" });
     return json({ card: cardSettings(env)?.mode ?? "off" });
@@ -424,7 +430,7 @@ export async function handleOrders(request, env, path, now) {
   };
   if (!Object.hasOwn(routes, path)) return json({ error: "not_found" }, 404);
   if (request.method !== "POST") return json({ error: "method" }, 405, { allow: "POST" });
-  return await routes[path](request, env, now);
+  return await routes[path](request, env, now, later);
 }
 
 // ---- Owner's side (the caller has already checked the admin session) ----

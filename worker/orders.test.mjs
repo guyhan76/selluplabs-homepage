@@ -2,7 +2,7 @@
 // for Cloudflare D1, with NICEPAY's answers scripted. Run: npm run test:worker
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { handleApi } from "./inquiries.js";
 import { KEEP, PLANS } from "./orders.js";
@@ -270,4 +270,55 @@ test("keeps photos and orders only as long as the privacy policy says", async ()
   assert.deepEqual(photos, [recent]);
   assert.equal(row(env, recent).client_key, "");
   assert.equal(Object.keys(PLANS).length, 3);
+});
+
+test("new orders alert the owner's devices, without customer details", async () => {
+  const env = withCard();
+  const cookie = { ...(await admin(env)), "content-type": "application/json" };
+  const alerts = (method, endpoint, headers = cookie) =>
+    send(env, "/api/admin/alerts", { method, ...(endpoint ? { body: JSON.stringify({ endpoint }) } : {}) }, NOW, headers);
+  assert.equal((await alerts("GET", "", {})).status, 401);
+  const { publicKey } = await (await alerts("GET")).json();
+  assert.equal((await (await alerts("GET")).json()).publicKey, publicKey, "the key stays the same");
+  for (const bad of ["http://fcm.googleapis.com/x", "https://evil.example/x", "https://fcm.googleapis.com.evil.example/x", "x"])
+    assert.equal((await alerts("POST", bad)).status, 400);
+  const pushes = [];
+  let status = 201;
+  const answers = [];
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("nicepay")) return new Response(JSON.stringify(answers.shift()));
+    pushes.push({ url: String(url), init });
+    return new Response(null, { status });
+  };
+  const phone = "https://fcm.googleapis.com/fcm/send/abc";
+  assert.deepEqual(await (await alerts("POST", phone)).json(), { ok: true, sent: true });
+  const work = [];
+  const post = (path, body) =>
+    handleApi(new Request(ORIGIN + path, { method: "POST", body, headers: { origin: ORIGIN } }), env, NOW, (w) => work.push(w));
+  await post("/api/orders", orderForm());
+  await Promise.all(work);
+  assert.equal(pushes.length, 2);
+  assert.equal(pushes[1].url, phone);
+  assert.equal(pushes[1].init.body, undefined);
+  const [, token, key] = pushes[1].init.headers.authorization.match(/^vapid t=(\S+), k=(\S+)$/);
+  assert.equal(key, publicKey);
+  const raw = Buffer.from(key, "base64url");
+  const jwk = { kty: "EC", crv: "P-256", x: raw.subarray(1, 33).toString("base64url"), y: raw.subarray(33).toString("base64url") };
+  const [head, claims, signature] = token.split(".");
+  assert.ok(
+    verify("sha256", Buffer.from(`${head}.${claims}`), { key: createPublicKey({ key: jwk, format: "jwk" }), dsaEncoding: "ieee-p1363" }, Buffer.from(signature, "base64url")),
+  );
+  assert.equal(JSON.parse(Buffer.from(claims, "base64url")).aud, "https://fcm.googleapis.com");
+  const { number } = await (await post("/api/orders", orderForm({ method: "card", plan: "motion-1" }))).json();
+  assert.equal(work.length, 1, "opening the card window is not an order yet");
+  answers.push(approved(number, 49_500));
+  status = 410;
+  const amount = "49500";
+  const form = new FormData();
+  const back = { authResultCode: "0000", tid: "tid1", clientId: "client-1", orderId: number, amount, authToken: "token", signature: sha("token" + "client-1" + amount + SECRET) };
+  for (const [k, v] of Object.entries(back)) form.set(k, v);
+  assert.equal(where(await post("/api/payments/nicepay/return", form)), "paid");
+  await Promise.all(work);
+  assert.equal(pushes.length, 3);
+  assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM alert_devices").get().n, 0, "a gone device is forgotten");
 });
