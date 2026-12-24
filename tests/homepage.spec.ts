@@ -441,7 +441,7 @@ test("company contact information is accurate and actionable in both languages",
   await expect(footer).toContainText(address);
   await expect(footer).toContainText("통신판매업신고 2026-서울마포-2946");
   await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
-    "010-5635-6211",
+    "☎️ 010-5635-6211",
   );
   await expect(
     footer.locator("a[href='mailto:selluplabs@gmail.com']"),
@@ -467,7 +467,7 @@ test("company contact information is accurate and actionable in both languages",
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(footer).toContainText("176 Yanghwa-ro");
   await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
-    "+82 10-5635-6211",
+    "☎️ +82 10-5635-6211",
   );
   await expect(page.locator("#about")).toContainText("Certified venture company");
   await expect(page.locator("#about")).toContainText("1 patent application");

@@ -316,6 +316,7 @@ export function ContactDialog({
       </a>
       <div className="dialog-contact-details">
         <a href={company.phoneHref}>
+          <span aria-hidden="true">☎️ </span>
           {language === "en" ? company.phone : company.domesticPhone}
         </a>
         <address>

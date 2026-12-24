@@ -313,6 +313,7 @@ export default function App() {
                 </a>
               )}
               <a href={company.phoneHref}>
+                <span aria-hidden="true">☎️ </span>
                 {language === "en" ? company.phone : company.domesticPhone}
               </a>
               <a href={`mailto:${company.email}`}>{company.email}</a>
