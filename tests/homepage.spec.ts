@@ -1023,3 +1023,66 @@ test("detail pages move until the visitor pauses them", async ({ browser }) => {
   expect(await state()).toBe("paused");
   await context.close();
 });
+
+test("motion samples: marked as samples, still with reduced motion, and open one by one", async ({
+  page,
+}) => {
+  const samples = JSON.parse(await readFile("src/motionSamples.json", "utf8")) as {
+    id: string;
+    title: [string, string];
+  }[];
+  await page.goto("/#motion");
+  const block = page.locator("#motion");
+  await expect(page.locator("#motion-title")).toBeInViewport();
+  await expect(block.locator(".motion-badge")).toHaveCount(samples.length);
+  await expect(block.locator(".motion-head")).toContainText("고객사 의뢰작이 아닙니다");
+  // The test browser prefers reduced motion: finished frames, no clip loaded.
+  await expect(block.locator(".motion-rail video")).toHaveCount(0);
+  const stills = block.locator(".motion-rail img");
+  await expect(stills).toHaveCount(samples.length);
+  for (const still of await stills.all()) {
+    await still.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => still.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBe(720);
+  }
+  const first = block.getByRole("button", {
+    name: `${samples[0].title[0]} 모션 샘플 크게 보기`,
+    exact: true,
+  });
+  await first.click();
+  const viewer = page.locator(".motion-viewer");
+  await expect(viewer.locator("h2")).toHaveText(samples[0].title[0]);
+  await viewer.getByRole("button", { name: "다음 모션 샘플" }).click();
+  await expect(viewer.locator("h2")).toHaveText(samples[1].title[0]);
+  await expect(viewer.locator("video")).toHaveAttribute(
+    "src",
+    `/images/motion/${samples[1].id}.mp4`,
+  );
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(first).toBeFocused();
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  expect(await block.innerText()).not.toMatch(/[가-힣]/);
+});
+
+test("motion samples load and play only on screen, and pause", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "no-preference" });
+  const page = await context.newPage();
+  const requested = new Set<string>();
+  page.on("request", (request) => {
+    if (/\/images\/motion\/.*\.mp4$/.test(request.url())) requested.add(request.url());
+  });
+  await page.goto("/");
+  await expect(page.locator(".motion-rail video").first()).toBeAttached();
+  expect(requested.size).toBe(0);
+  const clip = page.locator(".motion-rail video").first();
+  await clip.scrollIntoViewIfNeeded();
+  await expect.poll(() => requested.size).toBeGreaterThan(0);
+  expect(requested.size).toBeLessThan(await page.locator(".motion-rail video").count());
+  const isPaused = () => clip.evaluate((video: HTMLVideoElement) => video.paused);
+  await expect.poll(isPaused).toBe(false);
+  await page.locator(".motion-toggle").click();
+  await expect.poll(isPaused).toBe(true);
+  await context.close();
+});

@@ -15,6 +15,7 @@ import { useI18n } from "./i18n";
 import { company } from "./config";
 import { GeneratedShowcase } from "./GeneratedShowcase";
 import { DetailShowcase, detailPages } from "./DetailShowcase";
+import { MotionShowcase } from "./MotionShowcase";
 import {
   allExamples,
   generatedCategories,
@@ -221,11 +222,11 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
   // Each campaign starts again from its first card.
   const resetSeries = seriesNav.reset;
   useEffect(resetSeries, [activeSeries, resetSeries]);
-  // Direct links to #onepage, #carousel, #detail or #packaging land on the section once the
+  // Direct links to #onepage, #motion, #carousel, #detail or #packaging land on the section once the
   // client-rendered gallery exists.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
-    if (["onepage", "carousel", "detail", "packaging"].includes(id))
+    if (["onepage", "motion", "carousel", "detail", "packaging"].includes(id))
       document.getElementById(id)?.scrollIntoView();
   }, []);
 
@@ -593,6 +594,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
                 : t("{count}장 한눈에 보기", { count: singles.length })}
             </button>
           </div>
+          <MotionShowcase />
         </section>
 
         <section

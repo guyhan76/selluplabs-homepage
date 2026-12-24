@@ -681,5 +681,16 @@
   "광고 이미지부터 숏폼까지,": "From ad images to short-form,",
   "셀업랩스가 만듭니다.": "made by SellUp Labs.",
   "셀업랩스가 만드는 것": "What SellUp Labs makes",
-  "{title} 움직이는 장면": "{title} in motion"
+  "{title} 움직이는 장면": "{title} in motion",
+  "움직이면 한 번 더 봅니다.": "Motion earns a second look.",
+  "원페이지 광고에 움직임을 더했습니다. AI로 만든 8초 안팎의 샘플 {count}편이며, 고객사 의뢰작이 아닙니다. 눌러서 크게 볼 수 있습니다.": "One-page ads, now moving: {count} AI-made samples of about 8 seconds, not client commissions. Press one to see it larger.",
+  "모션 샘플 {count}편": "{count} motion samples",
+  "{title} 모션 샘플 크게 보기": "Open motion sample: {title}",
+  "샘플": "Sample",
+  "이전 모션 샘플": "Previous motion sample",
+  "다음 모션 샘플": "Next motion sample",
+  "모션 샘플": "Motion sample",
+  "영상 속 브랜드·가격·혜택은 예시이며, 해당 브랜드의 공식 광고나 실제 판매 조건이 아닙니다. 앱에서 직접 만드는 모션 기능은 출시를 준비하고 있습니다.": "Brands, prices and offers in the clips are examples, not official ads or actual sales terms. Making motion ads yourself in the app is coming soon.",
+  "모션 샘플 재생": "Play motion samples",
+  "모션 샘플 멈추기": "Pause motion samples"
 }

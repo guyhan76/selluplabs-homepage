@@ -1,0 +1,21 @@
+[
+  {"id": "jeju-citrus-carton", "title": ["제주감귤 박스", "Jeju citrus box"], "style": ["상품 등장", "Product reveal"]},
+  {"id": "bakery", "title": ["베이커리", "Bakery"], "style": ["현장 분위기", "Atmosphere"]},
+  {"id": "red-crab", "title": ["박달홍게", "Red snow crab"], "style": ["현장 분위기", "Atmosphere"]},
+  {"id": "mobile-car-wash", "title": ["출장세차", "Mobile car wash"], "style": ["서비스 과정", "Service in action"]},
+  {"id": "beef-soup", "title": ["갈비탕", "Galbitang"], "style": ["현장 분위기", "Atmosphere"]},
+  {"id": "galbitang-ingredients", "title": ["순살 갈비탕", "Boneless galbitang"], "style": ["재료 소개", "Ingredients"]},
+  {"id": "hair-dryer", "title": ["헤어드라이어", "Hair dryer"], "style": ["사용 장면", "In use"]},
+  {"id": "frying-pan", "title": ["프라이팬", "Frying pan"], "style": ["사용 장면", "In use"]},
+  {"id": "shoe-layers", "title": ["러닝화", "Running shoes"], "style": ["구조 분해", "Exploded view"]},
+  {"id": "cocoa", "title": ["초콜릿 파우더", "Chocolate powder"], "style": ["사용 장면", "In use"]},
+  {"id": "bedding", "title": ["침구 세트", "Bedding set"], "style": ["사용 장면", "In use"]},
+  {"id": "detergent", "title": ["세탁세제", "Laundry detergent"], "style": ["사용 순서", "Step by step"]},
+  {"id": "car-wash-hand", "title": ["출장세차 전후", "Car wash, before and after"], "style": ["전후 비교", "Before and after"]},
+  {"id": "moisture-characters", "title": ["수분 세럼", "Moisture serum"], "style": ["캐릭터", "Characters"]},
+  {"id": "woven-bag", "title": ["위빙백", "Woven bag"], "style": ["디테일", "Detail"]},
+  {"id": "dog-food", "title": ["반려견 사료", "Dog food"], "style": ["고민 해결", "Problem and answer"]},
+  {"id": "supplement", "title": ["종합영양제", "Multivitamins"], "style": ["비교", "Comparison"]},
+  {"id": "stroller", "title": ["휴대용 유모차", "Travel stroller"], "style": ["사용 장면", "In use"]},
+  {"id": "galbitang-layers", "title": ["갈비탕 재료 분해", "Galbitang in layers"], "style": ["구조 분해", "Exploded view"]}
+]
