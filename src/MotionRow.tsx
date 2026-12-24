@@ -14,8 +14,6 @@ export type MotionItem = {
   clip: string;
   poster: string;
   still: string;
-  /** Small label beside the title; "모션" when left out. */
-  tag?: string;
 };
 
 export function prefersStill() {
@@ -114,7 +112,7 @@ export function MotionRow({
               </span>
               <span className="rail-foot">
                 <strong>{item.title}</strong>
-                <small>{item.tag ?? t("모션")}</small>
+                <small>{t("제작 샘플")}</small>
               </span>
             </button>
           </li>

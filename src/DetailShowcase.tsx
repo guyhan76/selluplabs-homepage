@@ -220,13 +220,13 @@ export function DetailShowcase() {
           <h3>{t("상세페이지도 움직입니다.")}</h3>
           <p>
             {t(
-              "상세페이지 속 모션과 상품 광고 영상 사례 {count}개입니다. 누르면 움직이는 장면부터 상세페이지가 열립니다.",
+              "셀업랩스가 직접 제작한 모션 샘플 {count}개입니다. 누르면 움직이는 장면부터 상세페이지가 열립니다.",
               { count: motionPicks.length },
             )}
           </p>
         </header>
         <MotionRow
-          items={motionPicks.map(({ index, film, clip, poster, still }) => ({
+          items={motionPicks.map(({ index, clip, poster, still }) => ({
             id: shown[index].id,
             title: pick(shown[index].label),
             openLabel: t("{title} 상세페이지를 움직이는 장면부터 보기", {
@@ -235,7 +235,6 @@ export function DetailShowcase() {
             clip,
             poster,
             still,
-            tag: film ? t("광고 영상") : undefined,
           }))}
           twoRows
           label={t("모션이 들어간 상세페이지 {count}개", { count: motionPicks.length })}
@@ -244,6 +243,9 @@ export function DetailShowcase() {
           suspended={open !== null}
           onOpen={(pickIndex) => show(motionPicks[pickIndex].index, motionPicks[pickIndex])}
         />
+        <p className="wrap sample-note">
+          {t("앱에서 자동으로 만든 결과와 다를 수 있습니다. 고객사 의뢰작이 아니며, 브랜드·가격·혜택은 예시입니다.")}
+        </p>
       </div>
       <dialog
         ref={viewer}

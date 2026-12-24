@@ -35,7 +35,7 @@ export function MotionShowcase() {
       <header className="wrap motion-head">
         <h3 id="motion-title">{t("만든 광고가 움직입니다.")}</h3>
         <p>
-          {t("위 원페이지 광고 {count}장을 8초 모션으로 만들었습니다. 눌러서 크게 보세요.", {
+          {t("위 원페이지 광고 {count}장을 셀업랩스가 직접 8초 모션으로 제작한 샘플입니다. 눌러서 크게 보세요.", {
             count: items.length,
           })}
         </p>
@@ -53,7 +53,7 @@ export function MotionShowcase() {
       />
       <p className="wrap sample-note">
         {t(
-          "AI로 만든 샘플이며 고객사 의뢰작이 아닙니다. 광고 속 가격·혜택은 예시입니다. 앱에서 직접 만드는 원페이지 모션은 출시 준비 중입니다.",
+          "AI로 만든 장면을 사람이 다듬은 제작 샘플입니다. 앱에서 자동으로 만든 결과가 아니며, 앱의 원페이지 모션은 출시 준비 중입니다. 고객사 의뢰작이 아닙니다. 광고 속 가격·혜택은 예시입니다.",
         )}
       </p>
       <dialog
