@@ -279,6 +279,23 @@ export default function App() {
                 </span>
               </p>
               <p>
+                {t("통신판매업신고 ")}
+                {t(company.mailOrderNumber)}
+                <span>
+                  <a
+                    href={company.businessRecordUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("사업자정보 확인")}
+                  </a>
+                </span>
+                <span>
+                  {t("호스팅 제공 ")}
+                  {company.hosting}
+                </span>
+              </p>
+              <p>
                 {address}
                 <span>
                   {t("정보통신업 · AI 마케팅 콘텐츠 서비스 개발 및 운영")}
@@ -294,6 +311,7 @@ export default function App() {
             <nav className="footer-policy-links" aria-label={t("서비스 정책")}>
               <a href="/privacy/">{t("개인정보처리방침")}</a>
               <a href="/terms/">{t("서비스 이용약관")}</a>
+              <a href="/order/#refund">{t("환불 규정")}</a>
             </nav>
             <span className="copyright">
               © {new Date().getFullYear()} selluplabs. All rights reserved.

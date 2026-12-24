@@ -256,3 +256,4 @@ html[lang="en"] .technology-evidence h3 {
 }
 .footer-policy-links a { text-decoration: underline; text-underline-offset: .2em; }
 .footer-policy-links a:first-child { font-weight: 700; }
+.footer-bottom p a { text-decoration: underline; text-underline-offset: .2em; }

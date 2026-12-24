@@ -9,6 +9,9 @@
 // daily-salted hash of the sender's IP, used for rate limiting and cleared
 // after a day.
 
+import { handleAdminOrders, handleOrders } from "./orders.js";
+import { clean, clientKey, fromThisSite, hmac, json, minutesAgo, sameText, sha256 } from "./shared.js";
+
 export const RETENTION_DAYS = 365;
 const SEND_LIMIT = { minutes: 60, max: 5 };
 const LOGIN_LIMIT = { minutes: 15, max: 10 };
@@ -16,48 +19,6 @@ const SESSION_HOURS = 12;
 const COOKIE = "sl_admin";
 const TYPES = new Set(["service", "detail", "shortform", "partnership", "media", "website", "other"]);
 const MAX_BODY = 12_000;
-
-const json = (data, status = 200, headers = {}) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "x-robots-tag": "noindex",
-      ...headers,
-    },
-  });
-
-const encoder = new TextEncoder();
-const hex = (buffer) =>
-  [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
-const sha256 = async (text) =>
-  hex(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
-const hmac = async (secret, text) => {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  return hex(await crypto.subtle.sign("HMAC", key, encoder.encode(text)));
-};
-// Compares two strings without leaking where they differ.
-const sameText = (a, b) => {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-};
-
-const minutesAgo = (now, minutes) => new Date(now - minutes * 60_000).toISOString();
-
-async function clientKey(request, now) {
-  const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const day = new Date(now).toISOString().slice(0, 10);
-  return (await sha256(`${day}|${ip}`)).slice(0, 32);
-}
 
 const schemaReady = new WeakMap();
 function ensureSchema(db) {
@@ -109,12 +70,6 @@ async function tidy(db, now) {
   ]);
 }
 
-// Browsers always send Origin on POST/PATCH/DELETE; reject other sites.
-function fromThisSite(request) {
-  const origin = request.headers.get("origin");
-  return !origin || origin === new URL(request.url).origin;
-}
-
 async function readJson(request) {
   const type = request.headers.get("content-type") || "";
   if (!type.includes("application/json")) return null;
@@ -127,9 +82,6 @@ async function readJson(request) {
     return null;
   }
 }
-
-const clean = (value, max) =>
-  typeof value === "string" ? value.replace(/\u0000/g, "").trim().slice(0, max + 1) : "";
 
 export function validateInquiry(input) {
   const inquiry = {
@@ -288,6 +240,9 @@ export async function handleApi(request, env, now = Date.now()) {
       return await createInquiry(request, env, now);
     }
 
+    if (path.startsWith("/api/orders") || path.startsWith("/api/payments/"))
+      return await handleOrders(request, env, path, now);
+
     if (path.startsWith("/api/admin")) {
       if (!env.ADMIN_PASSWORD) return json({ error: "not_configured" }, 503);
       if (path === "/api/admin/session") {
@@ -299,6 +254,8 @@ export async function handleApi(request, env, now = Date.now()) {
         return json({ error: "method" }, 405);
       }
       if (!(await sessionValid(request, env, now))) return json({ error: "signed_out" }, 401);
+      if (path.startsWith("/api/admin/orders"))
+        return await handleAdminOrders(request, env, path, now);
       if (path === "/api/admin/inquiries" && request.method === "GET")
         return await listInquiries(url, env, now);
       const item = path.match(/^\/api\/admin\/inquiries\/(\d+)$/);

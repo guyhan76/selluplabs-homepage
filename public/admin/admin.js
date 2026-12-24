@@ -25,6 +25,8 @@
   let pendingDelete = null;
 
   const show = (view) => {
+    // public/admin/orders.js follows the sign-in state through this event.
+    document.dispatchEvent(new CustomEvent("admin:view", { detail: view }));
     for (const id of ["login", "setup", "inbox"]) $(id).hidden = id !== view;
     $("logout").hidden = view !== "inbox";
   };
@@ -135,10 +137,10 @@
     load();
   }
 
-  for (const tab of document.querySelectorAll("[role=tab]")) {
+  for (const tab of document.querySelectorAll("[role=tab][data-status]")) {
     tab.addEventListener("click", () => {
       status = tab.dataset.status;
-      for (const other of document.querySelectorAll("[role=tab]"))
+      for (const other of document.querySelectorAll("[role=tab][data-status]"))
         other.setAttribute("aria-selected", String(other === tab));
       load();
     });

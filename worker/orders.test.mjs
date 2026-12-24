@@ -1,0 +1,273 @@
+// Runs the order API against a real SQLite database through a small stand-in
+// for Cloudflare D1, with NICEPAY's answers scripted. Run: npm run test:worker
+import { test, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { handleApi } from "./inquiries.js";
+import { KEEP, PLANS } from "./orders.js";
+
+function fakeD1() {
+  const sqlite = new DatabaseSync(":memory:");
+  const bindable = (v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v);
+  const row = (r) => r && Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v instanceof Uint8Array ? [...v] : v]));
+  const statement = (sql, args = []) => ({
+    bind: (...values) => statement(sql, values.map(bindable)),
+    first: async () => row(sqlite.prepare(sql).get(...args)) ?? null,
+    all: async () => ({ results: sqlite.prepare(sql).all(...args).map(row) }),
+    run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }),
+    exec: () => sqlite.prepare(sql).run(...args),
+  });
+  return { sqlite, prepare: (sql) => statement(sql), batch: async (list) => list.map((s) => s.exec()) };
+}
+
+const ORIGIN = "https://www.selluplabs.com";
+const NOW = Date.parse("2026-12-28T03:00:00Z");
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+const SECRET = "secret-for-tests";
+const sha = (text) => createHash("sha256").update(text).digest("hex");
+const base = () => ({ DB: fakeD1(), ADMIN_PASSWORD: "correct horse" });
+const withCard = (mode = "live") => ({ ...base(), NICEPAY_MODE: mode, NICEPAY_CLIENT_ID: "client-1", NICEPAY_SECRET_KEY: SECRET });
+
+const send = (env, path, init = {}, now = NOW, headers = {}) =>
+  handleApi(new Request(ORIGIN + path, { ...init, headers: { origin: ORIGIN, "cf-connecting-ip": "203.0.113.7", ...headers } }), env, now);
+function orderForm(patch = {}, photos = [JPEG]) {
+  const form = new FormData();
+  const values = {
+    requestId: crypto.randomUUID(), plan: "motion-4", method: "transfer", name: "테스트 상회", phone: "010-1234-5678",
+    email: "a@example.com", product: "소금빵", points: "6개 9,900원", agree: "yes", rights: "yes", website: "", ...patch,
+  };
+  for (const [k, v] of Object.entries(values)) form.set(k, v);
+  photos.forEach((bytes, i) => form.append("photos", new Blob([bytes], { type: "image/jpeg" }), `${i}.jpg`));
+  return form;
+}
+const place = (env, patch, photos, now, headers) => send(env, "/api/orders", { method: "POST", body: orderForm(patch, photos) }, now, headers);
+const row = (env, number) => env.DB.sqlite.prepare("SELECT * FROM orders WHERE number = ?").get(number);
+async function admin(env) {
+  const response = await send(env, "/api/admin/session", { method: "POST", body: JSON.stringify({ password: "correct horse" }) }, NOW, { "content-type": "application/json" });
+  return { cookie: response.headers.get("set-cookie").split(";")[0] };
+}
+const patchOrder = (env, cookie, number, status) =>
+  send(env, `/api/admin/orders/${number}`, { method: "PATCH", body: JSON.stringify({ status }) }, NOW, cookie);
+
+const realFetch = globalThis.fetch;
+afterEach(() => { globalThis.fetch = realFetch; });
+function nicepay(...answers) {
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), body: JSON.parse(init.body), authorization: init.headers.authorization });
+    const answer = answers.shift();
+    if (answer instanceof Error) throw answer;
+    return new Response(typeof answer === "string" ? answer : JSON.stringify(answer));
+  };
+  return calls;
+}
+const approved = (number, amount) => ({ resultCode: "0000", status: "paid", orderId: number, amount, tid: "tid1" });
+function comeBack(env, number, amount, patch = {}) {
+  const values = {
+    authResultCode: "0000", tid: "tid1", clientId: "client-1", orderId: number, amount: String(amount), authToken: "token",
+    signature: sha("token" + "client-1" + amount + SECRET), ...patch,
+  };
+  // The card window posts from another site.
+  return send(env, "/api/payments/nicepay/return", { method: "POST", body: new URLSearchParams(values) }, NOW, { origin: "https://pay.nicepay.co.kr" });
+}
+const webhook = (env, event, secret = SECRET) => {
+  const body = { tid: "tid1", ediDate: "2026-12-28T12:00:00.000+0900", ...event };
+  return send(env, "/api/payments/nicepay/webhook", {
+    method: "POST",
+    body: JSON.stringify({ ...body, signature: sha(`${body.tid}${body.amount}${body.ediDate}${secret}`) }),
+  });
+};
+const where = (response) => new URL(response.headers.get("location")).searchParams.get("result");
+
+test("a transfer order is saved with the server's price and handled by the owner", async () => {
+  const env = base();
+  const response = await place(env, { amount: "1" });
+  assert.equal(response.status, 201);
+  const { number, method } = await response.json();
+  assert.match(number, /^S261228-[2-9A-Z]{6}$/);
+  assert.equal(method, "transfer");
+  assert.equal(row(env, number).amount, 176_000);
+  assert.equal((await send(env, "/api/admin/orders")).status, 401);
+  assert.equal((await send(env, `/api/admin/orders/${number}/photos/1`)).status, 401);
+  const cookie = await admin(env);
+  const list = await (await send(env, "/api/admin/orders", {}, NOW, cookie)).json();
+  assert.equal(list.open, 1);
+  assert.equal(list.orders[0].photos, 1);
+  assert.ok(!("client_key" in list.orders[0]));
+  const photo = await send(env, `/api/admin/orders/${number}/photos/1`, {}, NOW, cookie);
+  assert.deepEqual(new Uint8Array(await photo.arrayBuffer()), JPEG);
+  assert.equal((await patchOrder(env, cookie, number, "done")).status, 409, "not delivered before it is paid");
+  assert.equal((await patchOrder(env, cookie, number, "paid")).status, 200);
+  assert.ok(row(env, number).paid_at);
+  assert.equal((await patchOrder(env, cookie, number, "done")).status, 200);
+});
+
+test("checks input, photos, other sites, bots, repeats and floods", async () => {
+  const env = base();
+  const fields = async (patch, photos) => (await (await place(env, patch, photos)).json()).fields;
+  assert.deepEqual(await fields({ plan: "free" }), ["plan"]);
+  assert.deepEqual(await fields({ plan: "constructor" }), ["plan"]);
+  assert.deepEqual(await fields({ phone: "02-123-4567" }), ["phone"]);
+  assert.deepEqual(await fields({ email: "no" }), ["email"]);
+  assert.deepEqual(await fields({ product: " " }), ["product"]);
+  assert.deepEqual(await fields({ agree: "" }), ["agree"]);
+  assert.deepEqual(await fields({ rights: "" }), ["rights"]);
+  assert.deepEqual(await fields({}, [new TextEncoder().encode("<svg onload=1>")]), ["photos"]);
+  assert.deepEqual(await fields({}, [JPEG, JPEG, JPEG, JPEG]), ["photos"]);
+  assert.equal((await place(env, {}, [], NOW, { origin: "https://evil.example" })).status, 403);
+  assert.equal((await place(env, { method: "card" })).status, 409, "card is off without settings");
+  assert.equal((await place(env, { website: "spam" })).status, 201);
+  const requestId = crypto.randomUUID();
+  const first = await (await place(env, { requestId }, [])).json();
+  assert.equal((await (await place(env, { requestId }, [])).json()).number, first.number);
+  assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM orders").get().n, 1);
+  for (let i = 0; i < 7; i += 1) assert.equal((await place(env)).status, 201);
+  assert.equal((await place(env)).status, 429);
+});
+
+test("a card order is approved once, for the saved amount", async () => {
+  const env = withCard();
+  const { number, payment } = await (await place(env, { method: "card", plan: "motion-1" })).json();
+  assert.equal(payment.amount, 49_500);
+  assert.equal(payment.orderId, number);
+  assert.equal(payment.returnUrl, `${ORIGIN}/api/payments/nicepay/return`);
+  assert.ok(!JSON.stringify(payment).includes(SECRET));
+  const calls = nicepay(approved(number, 49_500));
+  const response = await comeBack(env, number, 49_500);
+  assert.equal(response.status, 303);
+  assert.equal(where(response), "paid");
+  assert.equal(calls[0].url, "https://api.nicepay.co.kr/v1/payments/tid1");
+  assert.deepEqual(calls[0].body, { amount: 49_500 });
+  assert.equal(calls[0].authorization, "Basic " + btoa("client-1:" + SECRET));
+  assert.equal(row(env, number).status, "paid");
+  assert.equal(where(await comeBack(env, number, 49_500)), "paid", "a reload does not charge again");
+  assert.equal(calls.length, 1);
+  const cookie = await admin(env);
+  assert.equal((await patchOrder(env, cookie, number, "cancelled")).status, 409, "card refunds come from NICEPAY");
+});
+
+test("forged, changed or refused card results are never approved", async () => {
+  const env = withCard();
+  const { number } = await (await place(env, { method: "card", plan: "motion-8" })).json();
+  const calls = nicepay({ resultCode: "3011", resultMsg: "refused" });
+  for (const patch of [
+    { authResultCode: "9999" },
+    { signature: "0".repeat(64) },
+    { amount: "100", signature: sha("token" + "client-1" + "100" + SECRET) },
+    { orderId: "S261228-AAAAAA" },
+    { tid: "../../cancel" },
+  ])
+    assert.equal(where(await comeBack(env, number, 330_000, patch)), "failed");
+  assert.equal(calls.length, 0);
+  assert.equal(where(await comeBack(env, number, 330_000)), "failed");
+  assert.equal(calls.length, 1);
+  assert.equal(row(env, number).status, "awaiting");
+});
+
+test("an unclear approval is undone, or left for the owner to check", async () => {
+  const env = withCard();
+  const order = async () => (await (await place(env, { method: "card", plan: "motion-1" })).json()).number;
+  const a = await order();
+  const calls = nicepay(new Error("timeout"), { resultCode: "0000" });
+  assert.equal(where(await comeBack(env, a, 49_500)), "failed");
+  assert.equal(calls[1].url, "https://api.nicepay.co.kr/v1/payments/netcancel");
+  assert.deepEqual(calls[1].body, { orderId: a });
+  assert.equal(row(env, a).status, "cancelled");
+  const b = await order();
+  nicepay("<html>502</html>", new Error("timeout"));
+  assert.equal(where(await comeBack(env, b, 49_500)), "check");
+  assert.equal(row(env, b).status, "check");
+  const c = await order();
+  nicepay({ ...approved(c, 49_500), amount: 100 });
+  assert.equal(where(await comeBack(env, c, 49_500)), "check");
+  assert.equal((await patchOrder(env, await admin(env), c, "paid")).status, 200);
+});
+
+test("signed webhooks settle payments and refunds; others change nothing", async () => {
+  const env = withCard();
+  const { number } = await (await place(env, { method: "card", plan: "motion-4" })).json();
+  const paid = { orderId: number, status: "paid", amount: 176_000, balanceAmt: 176_000 };
+  const forged = await webhook(env, paid, "wrong");
+  assert.equal(await forged.text(), "OK");
+  assert.match(forged.headers.get("content-type"), /text\/html/);
+  assert.equal(row(env, number).status, "awaiting");
+  await webhook(env, paid);
+  assert.equal(row(env, number).status, "awaiting", "nothing was approved for this order yet");
+  nicepay("<html>502</html>", new Error("timeout"));
+  assert.equal(where(await comeBack(env, number, 176_000)), "check");
+  await webhook(env, { ...paid, amount: 1 });
+  await webhook(env, { ...paid, tid: "from-another-order" });
+  assert.equal(row(env, number).status, "check");
+  await webhook(env, paid);
+  assert.equal(row(env, number).status, "paid");
+  await webhook(env, { ...paid, status: "partialCancelled", balanceAmt: 132_000 });
+  assert.equal(row(env, number).refunded, 44_000);
+  await webhook(env, { ...paid, status: "cancelled", balanceAmt: 0 });
+  assert.equal(row(env, number).status, "cancelled");
+  assert.equal(row(env, number).refunded, 176_000);
+  await webhook(env, paid);
+  assert.equal(row(env, number).status, "cancelled", "a late message does not revive it");
+  assert.equal(await (await send(env, "/api/payments/nicepay/webhook", { method: "POST", body: "not json" })).text(), "OK");
+});
+
+test("paying again replaces the first card window, never a payment under way", async () => {
+  const env = withCard();
+  const requestId = crypto.randomUUID();
+  const again = (patch) => place(env, { method: "card", plan: "motion-1", ...patch });
+  const first = (await (await again({ requestId })).json()).number;
+  const next = crypto.randomUUID();
+  const second = (await (await again({ requestId: next, replaces: requestId })).json()).number;
+  const calls = nicepay(approved(second, 49_500));
+  assert.equal(where(await comeBack(env, first, 49_500)), "failed", "the old window cannot charge");
+  assert.equal(calls.length, 0);
+  assert.equal(where(await comeBack(env, second, 49_500)), "paid");
+  const third = await again({ replaces: next });
+  assert.equal(third.status, 409);
+  assert.equal((await third.json()).error, "in_payment");
+});
+
+test("the owner cannot settle an order while its approval is under way", async () => {
+  const env = withCard();
+  const { number } = await (await place(env, { method: "card", plan: "motion-1" })).json();
+  const cookie = await admin(env);
+  const set = (iso) =>
+    env.DB.sqlite.prepare("UPDATE orders SET status = 'approving', updated_at = ? WHERE number = ?").run(iso, number);
+  set(new Date(NOW - 30_000).toISOString());
+  assert.equal((await patchOrder(env, cookie, number, "cancelled")).status, 409);
+  set(new Date(NOW - 180_000).toISOString());
+  assert.equal((await patchOrder(env, cookie, number, "cancelled")).status, 200);
+});
+
+test("test keys use the sandbox and are marked as test orders", async () => {
+  const env = withCard("test");
+  assert.deepEqual(await (await send(env, "/api/orders/options")).json(), { card: "test" });
+  assert.deepEqual(await (await send(base(), "/api/orders/options")).json(), { card: "off" });
+  const { number } = await (await place(env, { method: "card", plan: "motion-1" })).json();
+  const calls = nicepay(approved(number, 49_500));
+  await comeBack(env, number, 49_500);
+  assert.match(calls[0].url, /^https:\/\/sandbox-api\.nicepay\.co\.kr\//);
+  assert.equal(row(env, number).mode, "test");
+});
+
+test("keeps photos and orders only as long as the privacy policy says", async () => {
+  const env = base();
+  const DAY = 86_400_000;
+  const at = async (days, patch, sql) => {
+    const { number } = await (await place(env, patch, [JPEG], NOW - days * DAY)).json();
+    if (sql) env.DB.sqlite.prepare(`UPDATE orders SET ${sql} WHERE number = ?`).run(number);
+    return number;
+  };
+  const veryOld = await at(KEEP.paidDays + 1, {}, "status = 'done', paid_at = 'x'");
+  const unpaidOld = await at(KEEP.unpaidDays + 1);
+  const paidOld = await at(KEEP.unpaidDays + 1, {}, "status = 'done', paid_at = 'x'");
+  const abandoned = await at(KEEP.abandonedDays + 1, {}, "status = 'awaiting'");
+  const recent = await at(KEEP.photosDays - 1);
+  await send(env, "/api/admin/orders", {}, NOW, await admin(env));
+  for (const gone of [veryOld, unpaidOld, abandoned]) assert.equal(row(env, gone), undefined);
+  for (const kept of [paidOld, recent]) assert.ok(row(env, kept));
+  const photos = env.DB.sqlite.prepare("SELECT number FROM order_photos").all().map((r) => r.number);
+  assert.deepEqual(photos, [recent]);
+  assert.equal(row(env, recent).client_key, "");
+  assert.equal(Object.keys(PLANS).length, 3);
+});

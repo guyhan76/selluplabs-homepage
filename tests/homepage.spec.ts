@@ -435,9 +435,11 @@ test("layout fits narrow phones, tablets, and wide desktop screens", async ({
 test("company contact information is accurate and actionable in both languages", async ({
   page,
 }) => {
-  const address = "서울특별시 마포구 양화로 176 B2001-30호";
+  const address =
+    "서울특별시 마포구 양화로 176, 동교동 스타피카소 지하2층 비2001-30호 (동교동)";
   const footer = page.locator("footer");
   await expect(footer).toContainText(address);
+  await expect(footer).toContainText("통신판매업신고 2026-서울마포-2946");
   await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
     "010-5635-6211",
   );

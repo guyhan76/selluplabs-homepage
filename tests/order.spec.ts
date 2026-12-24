@@ -1,0 +1,98 @@
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { PLANS } from "../worker/orders.js";
+
+const NUMBER = "S261228-7KQ2MD";
+const PHOTO = "public/images/motion/bakery-still.webp";
+
+async function open(page: Page, card = "off", path = "/order/") {
+  await page.route("**/api/orders/options", (route) => route.fulfill({ json: { card } }));
+  const ready = page.waitForResponse("**/api/orders/options");
+  await page.goto(path);
+  await ready;
+}
+async function fill(page: Page) {
+  await page.getByLabel("상품 또는 서비스 이름").fill("소금빵 6개입");
+  await page.getByLabel("이름 또는 회사명").fill("테스트 상회");
+  await page.getByLabel("휴대폰 번호").fill("010-1234-5678");
+  await page.getByLabel("완성 파일 받을 이메일").fill("a@example.com");
+  await page.getByLabel(/환불 규정을 확인했고/).check();
+  await page.getByLabel(/쓸 권리가 있습니다/).check();
+}
+
+test("the homepage leads to the order page, whose prices match the server", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "내 상품으로 제작 맡기기" })).toHaveAttribute("href", "/order/");
+  await open(page);
+  for (const [id, plan] of Object.entries(PLANS)) {
+    await page.locator(`input[value=${id}]`).check({ force: true });
+    await expect(page.locator("#sum-price")).toHaveText(plan.amount.toLocaleString("ko-KR") + "원");
+    await expect(page.locator(".plan", { has: page.locator(`input[value=${id}]`) })).toContainText(
+      plan.amount.toLocaleString("ko-KR") + "원",
+    );
+  }
+  await expect(page.locator("#refund-after")).toContainText("1편당 41,250원");
+  await expect(page.locator("footer")).toContainText("2026-서울마포-2946");
+});
+
+test("a transfer order is sent with its photo and confirmed", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("#method-card")).toBeHidden();
+  let sent = "";
+  await page.route("**/api/orders", (route) => {
+    sent = route.request().postDataBuffer()?.toString("latin1") ?? "";
+    return route.fulfill({ status: 201, json: { number: NUMBER, method: "transfer" } });
+  });
+  await page.getByRole("button", { name: "주문 신청하기" }).click();
+  await expect(page.getByText("상품이나 서비스 이름을 적어 주세요.")).toBeVisible();
+  await expect(page.getByLabel("상품 또는 서비스 이름")).toBeFocused();
+  expect(sent).toBe("");
+  await page.locator("#files").setInputFiles(PHOTO);
+  await expect(page.locator(".photo")).toHaveCount(1);
+  await fill(page);
+  await page.getByRole("button", { name: "주문 신청하기" }).click();
+  await expect(page.getByRole("heading", { name: "주문을 받았어요." })).toBeVisible();
+  await expect(page.locator("#done")).toContainText(NUMBER);
+  await expect(page.locator("#done")).toContainText("입금 계좌를 문자로");
+  await expect(page.locator("#done")).not.toContainText("상품 사진은");
+  expect(sent).toContain("image/jpeg");
+  expect(sent).toContain("\xff\xd8\xff");
+});
+
+test("card payment opens the card window, and a failed payment keeps what was typed", async ({ page }) => {
+  await open(page, "live");
+  await page.route("https://pay.nicepay.co.kr/**", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: "window.AUTHNICE={requestPay:(o)=>{window.asked=o}}" }),
+  );
+  await page.route("**/api/orders", (route) =>
+    route.fulfill({ status: 201, json: { number: NUMBER, method: "card", payment: { orderId: NUMBER, amount: 49500 } } }),
+  );
+  await fill(page);
+  await page.getByRole("button", { name: "49,500원 결제하기" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { asked?: { orderId: string } }).asked?.orderId)).toBe(NUMBER);
+  await page.goto("/order/?result=failed");
+  await expect(page.locator("#form-error")).toContainText("결제가 끝나지 않았어요.");
+  await expect(page.getByLabel("상품 또는 서비스 이름")).toHaveValue("소금빵 6개입");
+  await page.goto(`/order/?result=paid&number=${NUMBER}`);
+  await expect(page.getByRole("heading", { name: "결제가 끝났어요." })).toBeVisible();
+  await expect(page.locator("#done")).toContainText("상품 사진은 selluplabs@gmail.com으로");
+});
+
+test("test card payment stays hidden from customers", async ({ page }) => {
+  await open(page, "test");
+  await expect(page.locator("#method-card")).toBeHidden();
+  await open(page, "test", "/order/?card=test");
+  await expect(page.locator("#method-card")).toBeVisible();
+  await expect(page.locator("#card-note")).toContainText("테스트 결제");
+});
+
+test("the order page is accessible and fits every width", async ({ page }) => {
+  await open(page, "live");
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(result.violations).toEqual([]);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});

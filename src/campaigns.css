@@ -1004,6 +1004,15 @@
 .motion-actions {
   text-align: center;
 }
+.motion-order {
+  margin-top: 28px;
+  text-align: center;
+}
+.motion-order p {
+  margin-top: 12px;
+  font-size: 15px;
+  color: #6e6e73;
+}
 .motion-actions .detail-toggle {
   margin-top: 20px;
   min-height: 44px;
