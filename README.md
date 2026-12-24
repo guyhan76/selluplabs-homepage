@@ -123,7 +123,7 @@ Codex 환경의 **저장 및 게시**는 개발 환경을 재사용하기 위한
 
 `/order/`에서 모션 광고 제작을 주문합니다. 화면은 `public/order/`, 접수와 결제는 `worker/orders.js`, 관리 화면은 `/admin/`의 주문 탭입니다. 가격은 `worker/orders.js`의 `PLANS`가 기준이고, 화면 가격이 다르면 `tests/order.spec.ts`가 실패합니다.
 
-카드 결제는 나이스페이(Server 승인, Basic 인증)를 씁니다. 아래 값을 Cloudflare의 Variables and Secrets에 넣어야 열리고, 없으면 계좌이체 주문만 받습니다. 키는 저장소에 넣지 않습니다.
+카드 결제는 나이스페이(Server 승인, Basic 인증)를 씁니다. 아래 값을 Cloudflare의 Variables and Secrets에 모두 Secret으로 넣어야 열리고(일반 변수는 다음 배포 때 지워집니다), 없으면 계좌이체 주문만 받습니다. 키는 저장소에 넣지 않습니다.
 
 - `NICEPAY_MODE`: `test`면 `/order/?card=test`에서만 카드가 보이고, `live`면 모든 손님에게 보입니다.
 - `NICEPAY_CLIENT_ID`, `NICEPAY_SECRET_KEY`: 나이스페이 관리자에서 발급한 키
