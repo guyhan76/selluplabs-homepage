@@ -73,9 +73,27 @@
 .dialog-contact-details {
   display: grid;
   gap: 8px;
-  margin-top: 12px;
-  font-size: 12px;
+  margin-top: 23px;
+  padding-top: 21px;
+  border-top: 1px solid #d7dbe3;
+  font-size: 13px;
   line-height: 1.8;
+  color: #545e70;
+}
+/* One icon column, so every contact line starts its text at the same place. */
+.contact-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.contact-line-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  font-size: 14px;
+  line-height: 1;
 }
 .dialog-contact-details address {
   font-style: normal;

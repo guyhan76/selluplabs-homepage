@@ -310,13 +310,15 @@ export function ContactDialog({
           {t("카톡 문의")}
         </a>
       )}
-      <a className="dialog-email" href={`mailto:${company.email}`}>
-        <Mail size={16} />
-        {company.email}
-      </a>
       <div className="dialog-contact-details">
-        <a href={company.phoneHref}>
-          <span aria-hidden="true">☎️ </span>
+        <a className="contact-line" href={`mailto:${company.email}`}>
+          <span className="contact-line-icon" aria-hidden="true">
+            <Mail size={16} />
+          </span>
+          {company.email}
+        </a>
+        <a className="contact-line" href={company.phoneHref}>
+          <span className="contact-line-icon" aria-hidden="true">☎️ </span>
           {language === "en" ? company.phone : company.domesticPhone}
         </a>
         <address>

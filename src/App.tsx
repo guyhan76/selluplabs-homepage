@@ -1,6 +1,6 @@
 import { useI18n } from "./i18n";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Mail, Menu, Plus, X } from "lucide-react";
+import { ArrowUpRight, Mail, Menu, MessageCircle, Plus, X } from "lucide-react";
 import { company } from "./config";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
@@ -305,18 +305,27 @@ export default function App() {
             <div className="footer-contact-details">
               {company.kakaoChatUrl && (
                 <a
+                  className="contact-line"
                   href={company.kakaoChatUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
+                  <span className="contact-line-icon" aria-hidden="true">
+                    <MessageCircle size={16} />
+                  </span>
                   {t("카톡 문의")}
                 </a>
               )}
-              <a href={company.phoneHref}>
-                <span aria-hidden="true">☎️ </span>
+              <a className="contact-line" href={company.phoneHref}>
+                <span className="contact-line-icon" aria-hidden="true">☎️ </span>
                 {language === "en" ? company.phone : company.domesticPhone}
               </a>
-              <a href={`mailto:${company.email}`}>{company.email}</a>
+              <a className="contact-line" href={`mailto:${company.email}`}>
+                <span className="contact-line-icon" aria-hidden="true">
+                  <Mail size={16} />
+                </span>
+                {company.email}
+              </a>
             </div>
             <nav className="footer-policy-links" aria-label={t("서비스 정책")}>
               <a href="/privacy/">{t("개인정보처리방침")}</a>
