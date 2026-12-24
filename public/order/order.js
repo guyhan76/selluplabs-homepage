@@ -57,7 +57,7 @@
     const videos = Number(fields.plan.value.split("-")[1]);
     $("refund-after").textContent = videos === 1 ? "환불 불가" : "남은 영상만 환불";
     $("refund-rest").hidden = videos === 1;
-    $("refund-rest").textContent = `남은 영상: 만들기 시작하지 않은 영상은 1편당 ${won(price / videos)}씩 환불해요.`;
+    $("refund-rest").textContent = `남은 영상: 만들기 시작하지 않은 영상은 1편당 ${won(price / videos)}씩 환불합니다.`;
     showButton();
   }
   function showButton() {
@@ -300,7 +300,7 @@
       const testing = card === "test" && (query.get("card") === "test" || result);
       if (card !== "live" && !testing) return;
       $("method-card").hidden = false;
-      if (testing) $("card-note").textContent = "테스트 결제예요. 실제로 돈이 빠져나가지 않아요.";
+      if (testing) $("card-note").textContent = "테스트 결제입니다. 실제로 돈이 빠져나가지 않습니다.";
       fields.method.value = "card";
       showButton();
     })
