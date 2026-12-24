@@ -739,8 +739,7 @@
 }
 
 /* Viewer */
-.campaign-viewer,
-.motion-viewer {
+.campaign-viewer {
   position: fixed;
   width: min(560px, calc(100% - 24px));
   max-width: none;
@@ -752,12 +751,10 @@
   color: #1d1d1f;
   background: #fff;
 }
-.campaign-viewer.is-single,
-.motion-viewer {
+.campaign-viewer.is-single {
   width: min(480px, calc(100% - 24px));
 }
-.campaign-viewer::backdrop,
-.motion-viewer::backdrop {
+.campaign-viewer::backdrop {
   background: rgb(0 0 0 / 82%);
 }
 .viewer-inner {
@@ -959,72 +956,5 @@
   }
   .hero-ad:hover {
     transform: none;
-  }
-}
-
-/* Moving examples below the still ones, in the same white space: one row,
-   every card visible on desktop, a swipe rail on phones. */
-.motion-block {
-  padding-top: clamp(48px, 5vw, 80px);
-  scroll-margin-top: 56px;
-}
-.motion-head {
-  margin-bottom: clamp(22px, 2.4vw, 34px);
-}
-.motion-head h3 {
-  font-size: clamp(26px, 2.8vw, 42px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.045em;
-  word-break: keep-all;
-}
-.motion-head p {
-  margin-top: 10px;
-  font-size: clamp(16px, 1.25vw, 18px);
-  line-height: 1.55;
-  color: #515154;
-  word-break: keep-all;
-}
-.motion-rail > li {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.motion-rail video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 9 / 16;
-  object-fit: cover;
-}
-.motion-rail.is-two-rows {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  row-gap: clamp(22px, 2.4vw, 34px);
-}
-.motion-actions {
-  text-align: center;
-}
-.motion-actions .detail-toggle {
-  margin-top: 20px;
-  min-height: 44px;
-}
-.motion-viewer .viewer-picture video {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: calc(100dvh - 190px);
-  aspect-ratio: 9 / 16;
-}
-@media (max-width: 950px) {
-  .motion-rail > li {
-    flex: 0 0 auto;
-    width: clamp(180px, 60vw, 240px);
-  }
-  .motion-rail.is-two-rows {
-    grid-template-columns: repeat(7, clamp(140px, 40vw, 200px));
-  }
-  .motion-rail.is-two-rows > li {
-    width: auto;
   }
 }
