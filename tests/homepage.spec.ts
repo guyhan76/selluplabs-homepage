@@ -260,6 +260,14 @@ test("comparison, steps and pricing state the confirmed figures", async ({
   await expect(
     pricing.getByRole("link", { name: "제작 맡기기", exact: true }),
   ).toHaveAttribute("href", "/order/");
+  await expect(pricing.locator(".credit-rates")).toHaveText(
+    "이미지 1장5크레딧모션 8초출시 예정16크레딧",
+  );
+  await expect(pricing.locator(".plan-credits")).toHaveText([
+    "100크레딧",
+    "250크레딧",
+    "500크레딧",
+  ]);
   await expect(pricing).toContainText("33,900");
   await expect(pricing).toContainText("이미지 20장 · 1장 약 1,700원");
   await pricing.getByRole("button", { name: "연간", exact: true }).click();

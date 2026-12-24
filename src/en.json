@@ -505,7 +505,6 @@
   "운영 중": "In operation",
   "원페이지·캐러셀 선택": "Pick one-page or carousel",
   "웹에서 바로 · Google Play 출시 예정 · iOS 준비 중": "On the web now · Google Play coming soon · iOS in preparation",
-  "이미지 1장에 {credits}크레딧": "{credits} credits per image",
   "이미지 {images}장 · 1장 약 {price}원": "{images} images · about ₩{price} each",
   "인스타그램 · 스마트스토어 · 블로그 · 릴스 · 제안서에 바로 쓰세요.": "Ready for Instagram, online stores, blogs, Reels and proposals.",
   "정사각형 1:1, 세로 피드 4:5, 스토리 9:16 중에서 고를 수 있어요.": "Choose square 1:1, vertical feed 4:5 or vertical story 9:16.",
@@ -711,5 +710,10 @@
   "1장 20,000원": "₩20,000 per image",
   "제작이 필요하면, 맡기세요.": "Need it made for you?",
   "원 / 1편": " KRW / video",
-  "8초 광고 영상을 셀업랩스가 만들어 드립니다.": "SellUp Labs makes an 8-second video ad for you."
+  "8초 광고 영상을 셀업랩스가 만들어 드립니다.": "SellUp Labs makes an 8-second video ad for you.",
+  "이미지 1장": "1 image",
+  "{credits}크레딧": "{credits} credits",
+  "매월 {credits}크레딧": "{credits} credits a month",
+  "모션 {seconds}초": "{seconds}s motion",
+  "출시 예정": "Soon"
 }

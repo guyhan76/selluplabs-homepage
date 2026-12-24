@@ -10,9 +10,12 @@ import { company } from "./config";
    doubts, where do I start, who is behind it.
 
    Prices and the credit rate match aiadcast's pricing table
-   (src/pricing.ts in aiadcast-next): one image uses 5 credits. */
+   (src/pricing.ts in aiadcast-next): one image uses 5 credits, one second
+   of motion 2. */
 
 const IMAGE_CREDITS = 5;
+const MOTION_CREDITS_PER_SECOND = 2;
+const MOTION_SECONDS = 8;
 const plans = [
   {
     id: "plus",
@@ -163,11 +166,23 @@ export function PricingSection() {
         <h2 className="lean-title" id="pricing-title">
           {t("필요한 만큼만.")}
         </h2>
-        <p className="lean-line">
-          {t("이미지 1장에 {credits}크레딧", {
-            credits: String(IMAGE_CREDITS),
-          })}
-        </p>
+        <dl className="credit-rates">
+          <div>
+            <dt>{t("이미지 1장")}</dt>
+            <dd>{t("{credits}크레딧", { credits: String(IMAGE_CREDITS) })}</dd>
+          </div>
+          <div>
+            <dt>
+              {t("모션 {seconds}초", { seconds: String(MOTION_SECONDS) })}
+              <small>{t("출시 예정")}</small>
+            </dt>
+            <dd>
+              {t("{credits}크레딧", {
+                credits: String(MOTION_SECONDS * MOTION_CREDITS_PER_SECOND),
+              })}
+            </dd>
+          </div>
+        </dl>
         <div
           className="billing-switch"
           role="group"
@@ -197,6 +212,11 @@ export function PricingSection() {
                 <p className="plan-price">
                   <strong>{won(monthly)}</strong>
                   {t("원 / 월")}
+                </p>
+                <p className="plan-credits">
+                  {t(annual ? "매월 {credits}크레딧" : "{credits}크레딧", {
+                    credits: String(plan.credits),
+                  })}
                 </p>
                 <p className="plan-images">
                   {t("이미지 {images}장 · 1장 약 {price}원", {
