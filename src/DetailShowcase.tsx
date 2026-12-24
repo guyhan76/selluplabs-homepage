@@ -67,9 +67,10 @@ const sectionPath = (id: string, section: number) =>
   `/images/detail/${id}/${String(section).padStart(2, "0")}`;
 
 /* Two rows of seven moving examples below the wall. The first seven are clips
-   that sit inside their page, after the given section. The other seven are
-   short ad films for the product: pressing one opens its page with the film
-   on top. Opened from the wall, those pages stay exactly as they were made. */
+   that sit inside their page, after the given section. The other seven pages
+   are one long image, so pressing one opens its page with the clip on top.
+   Opened from the wall, those pages stay exactly as they were made. All clips
+   show the product without ad copy; that belongs to one-page motion. */
 const motionPicks = [
   { id: "mijia-dryer", section: 1 },
   { id: "corsa", section: 1 },
@@ -78,23 +79,21 @@ const motionPicks = [
   { id: "pineroam-tent", section: 5 },
   { id: "stuart", section: 1 },
   { id: "earphone", section: 5 },
-  { id: "persil-baby", film: true },
-  { id: "graybull-bedding", film: true },
-  { id: "realtree-redoak", film: true },
-  { id: "valdessi", film: true },
-  { id: "centrum", film: true },
-  { id: "melloway-stroller", film: true },
-  { id: "monitor", film: true },
-].map(({ id, section, film }) => {
-  const base = section ? `${sectionPath(id, section)}-motion` : `/images/detail/${id}/film`;
+  { id: "persil-baby" },
+  { id: "graybull-bedding" },
+  { id: "realtree-redoak" },
+  { id: "valdessi" },
+  { id: "centrum" },
+  { id: "melloway-stroller" },
+  { id: "monitor" },
+].map(({ id, section }) => {
+  const base = section ? `${sectionPath(id, section)}-motion` : `/images/detail/${id}/motion`;
   return {
     index: detailPages.findIndex((page) => page.id === id),
     section: section ?? null,
-    film: film ? base : null,
+    topClip: section ? null : base,
     clip: `${base}.mp4`,
     poster: `${base}.webp`,
-    // A film adds its words as it plays, so its still is a later frame.
-    still: film ? `${base}-still.webp` : `${base}.webp`,
   };
 });
 
@@ -111,20 +110,29 @@ export function DetailShowcase() {
   const pick = (pair: readonly [string, string]) => (language === "en" ? pair[1] : pair[0]);
   /* Section whose clip the page should open at; null opens it at the top. */
   const startAt = useRef<number | null>(null);
-  /* Film shown above the open page; null for a page opened from the wall. */
-  const [film, setFilm] = useState<string | null>(null);
-  const show = (index: number, motion?: (typeof motionPicks)[number]) => {
-    startAt.current = motion?.section ?? null;
-    setFilm(motion?.film ?? null);
+  /* Place in the motion row; null for a page opened from the wall. The viewer
+     counts and turns through whichever set the page was opened from. */
+  const [motionAt, setMotionAt] = useState<number | null>(null);
+  const topClip = motionAt === null ? null : motionPicks[motionAt].topClip;
+  const place = motionAt ?? open;
+  const total = motionAt === null ? shown.length : motionPicks.length;
+  const show = (index: number) => {
+    setMotionAt(null);
     setOpen(index);
     if (!viewer.current?.open) viewer.current?.showModal();
   };
+  const showMotion = (at: number) => {
+    startAt.current = motionPicks[at].section;
+    setMotionAt(at);
+    setOpen(motionPicks[at].index);
+    if (!viewer.current?.open) viewer.current?.showModal();
+  };
   const turn = (step: number) => {
-    if (open === null) return;
-    const next = Math.max(0, Math.min(shown.length - 1, open + step));
-    if (next === open) return;
-    setFilm(null);
-    setOpen(next);
+    if (place === null) return;
+    const next = place + step;
+    if (next < 0 || next >= total) return;
+    if (motionAt === null) show(next);
+    else showMotion(next);
   };
   // Each page starts reading from its top, or at the clip that was pressed.
   useEffect(() => {
@@ -220,13 +228,13 @@ export function DetailShowcase() {
           <h3>{t("상세페이지도 움직입니다.")}</h3>
           <p>
             {t(
-              "상세페이지 속 모션과 상품 광고 영상 사례 {count}개입니다. 누르면 움직이는 장면부터 상세페이지가 열립니다.",
+              "광고 문구 없이 상품만 보여 주는 영상 사례 {count}개입니다. 누르면 영상과 상세페이지를 함께 볼 수 있습니다.",
               { count: motionPicks.length },
             )}
           </p>
         </header>
         <MotionRow
-          items={motionPicks.map(({ index, film, clip, poster, still }) => ({
+          items={motionPicks.map(({ index, clip, poster }) => ({
             id: shown[index].id,
             title: pick(shown[index].label),
             openLabel: t("{title} 상세페이지를 움직이는 장면부터 보기", {
@@ -234,15 +242,14 @@ export function DetailShowcase() {
             }),
             clip,
             poster,
-            still,
-            tag: film ? t("광고 영상") : undefined,
+            still: poster,
           }))}
           twoRows
           label={t("모션이 들어간 상세페이지 {count}개", { count: motionPicks.length })}
           pauseLabel={t("상세페이지 모션 멈추기")}
           playLabel={t("상세페이지 모션 재생")}
           suspended={open !== null}
-          onOpen={(pickIndex) => show(motionPicks[pickIndex].index, motionPicks[pickIndex])}
+          onOpen={showMotion}
         />
       </div>
       <dialog
@@ -258,20 +265,20 @@ export function DetailShowcase() {
         }}
         onClose={() => setOpen(null)}
       >
-        {page && open !== null && (
+        {page && place !== null && (
           <>
             <div className="detail-viewer-bar">
               <div>
                 <h3 id="detail-viewer-title">{pick(page.title)}</h3>
                 <p>
-                  {pick(page.label)} · {open + 1} / {shown.length}
+                  {pick(page.label)} · {place + 1} / {total}
                 </p>
               </div>
               <div className="detail-viewer-actions">
                 <button
                   type="button"
                   aria-label={t("이전 상세페이지")}
-                  aria-disabled={open === 0}
+                  aria-disabled={place === 0}
                   onClick={() => turn(-1)}
                 >
                   <ChevronLeft size={20} />
@@ -279,7 +286,7 @@ export function DetailShowcase() {
                 <button
                   type="button"
                   aria-label={t("다음 상세페이지")}
-                  aria-disabled={open === shown.length - 1}
+                  aria-disabled={place === total - 1}
                   onClick={() => turn(1)}
                 >
                   <ChevronRight size={20} />
@@ -294,11 +301,11 @@ export function DetailShowcase() {
               </div>
             </div>
             <div className="detail-viewer-page" ref={reader} tabIndex={0}>
-              {film && (
+              {topClip && (
                 <video
-                  key={film}
-                  src={`${film}.mp4`}
-                  poster={reducedMotion ? `${film}-still.webp` : `${film}.webp`}
+                  key={topClip}
+                  src={`${topClip}.mp4`}
+                  poster={`${topClip}.webp`}
                   width={720}
                   height={1280}
                   muted

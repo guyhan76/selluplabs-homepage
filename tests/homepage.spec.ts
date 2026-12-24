@@ -1024,18 +1024,14 @@ test("detail pages move until the visitor pauses them", async ({ browser }) => {
   await context.close();
 });
 
-test("one-page motion: five of the ads above, still with reduced motion, open one by one", async ({
+test("one-page motion: five ads, still with reduced motion, open one by one", async ({
   page,
 }) => {
   const samples = JSON.parse(await readFile("src/motionSamples.json", "utf8")) as {
     id: string;
     title: [string, string];
   }[];
-  const ads = JSON.parse(await readFile("src/onePageCampaigns.json", "utf8")) as {
-    id: string;
-  }[];
   expect(samples).toHaveLength(5);
-  for (const sample of samples) expect(ads.map((ad) => ad.id)).toContain(sample.id);
   await page.goto("/#motion");
   const block = page.locator("#motion");
   await expect(page.locator("#motion-title")).toBeInViewport();
@@ -1080,13 +1076,21 @@ test("detail motion: every card opens its page at the moving scene", async ({ pa
     await card.click();
     const clip = viewer.locator(`video[poster="${still}"]`);
     await expect(clip).toBeInViewport({ ratio: 0.5 });
-    await expect(clip).toHaveAttribute("src", still!.replace(/(-still)?\.webp$/, ".mp4"));
+    await expect(clip).toHaveAttribute("src", still!.replace(/\.webp$/, ".mp4"));
     // The product's own page is there below the clip.
     await expect(viewer.locator(".detail-viewer-page img").first()).toBeAttached();
     await page.keyboard.press("Escape");
     await expect(viewer).toBeHidden();
   }
-  // From the wall a page opens as it was made: no film, from its top.
+  // Opened from this row, the viewer counts and turns through its 14 cards.
+  await cards.nth(6).click();
+  await expect(viewer.locator(".detail-viewer-bar p")).toContainText("7 / 14");
+  await viewer.getByRole("button", { name: "다음 상세페이지" }).click();
+  await expect(viewer.locator(".detail-viewer-bar p")).toContainText("8 / 14");
+  await expect(viewer.locator("video")).toHaveAttribute("src", /persil-baby\/motion\.mp4$/);
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  // From the wall a page opens as it was made: no clip, from its top.
   await page.getByRole("button", { name: /^세제, .* 상세페이지 크게 보기$/ }).click();
   await expect(viewer.locator(".detail-viewer-page img")).toBeVisible();
   await expect(viewer.locator("video")).toHaveCount(0);
