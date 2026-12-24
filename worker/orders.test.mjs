@@ -88,7 +88,7 @@ test("a transfer order is saved with the server's price and handled by the owner
   const { number, method } = await response.json();
   assert.match(number, /^S261228-[2-9A-Z]{6}$/);
   assert.equal(method, "transfer");
-  assert.equal(row(env, number).amount, 195_000);
+  assert.equal(row(env, number).amount, 196_000);
   assert.equal((await send(env, "/api/admin/orders")).status, 401);
   assert.equal((await send(env, `/api/admin/orders/${number}/photos/1`)).status, 401);
   const cookie = await admin(env);
@@ -188,7 +188,7 @@ test("an unclear approval is undone, or left for the owner to check", async () =
 test("signed webhooks settle payments and refunds; others change nothing", async () => {
   const env = withCard();
   const { number } = await (await place(env, { method: "card", plan: "motion-4" })).json();
-  const paid = { orderId: number, status: "paid", amount: 195_000, balanceAmt: 195_000 };
+  const paid = { orderId: number, status: "paid", amount: 196_000, balanceAmt: 196_000 };
   const forged = await webhook(env, paid, "wrong");
   assert.equal(await forged.text(), "OK");
   assert.match(forged.headers.get("content-type"), /text\/html/);
@@ -196,17 +196,17 @@ test("signed webhooks settle payments and refunds; others change nothing", async
   await webhook(env, paid);
   assert.equal(row(env, number).status, "awaiting", "nothing was approved for this order yet");
   nicepay("<html>502</html>", new Error("timeout"));
-  assert.equal(where(await comeBack(env, number, 195_000)), "check");
+  assert.equal(where(await comeBack(env, number, 196_000)), "check");
   await webhook(env, { ...paid, amount: 1 });
   await webhook(env, { ...paid, tid: "from-another-order" });
   assert.equal(row(env, number).status, "check");
   await webhook(env, paid);
   assert.equal(row(env, number).status, "paid");
-  await webhook(env, { ...paid, status: "partialCancelled", balanceAmt: 146_250 });
-  assert.equal(row(env, number).refunded, 48_750);
+  await webhook(env, { ...paid, status: "partialCancelled", balanceAmt: 147_000 });
+  assert.equal(row(env, number).refunded, 49_000);
   await webhook(env, { ...paid, status: "cancelled", balanceAmt: 0 });
   assert.equal(row(env, number).status, "cancelled");
-  assert.equal(row(env, number).refunded, 195_000);
+  assert.equal(row(env, number).refunded, 196_000);
   await webhook(env, paid);
   assert.equal(row(env, number).status, "cancelled", "a late message does not revive it");
   assert.equal(await (await send(env, "/api/payments/nicepay/webhook", { method: "POST", body: "not json" })).text(), "OK");

@@ -17,7 +17,7 @@ import { clean, clientKey, fromThisSite, json, minutesAgo, sameText, sha256 } fr
 // The price list. The page shows the same amounts (public/order/).
 export const PLANS = {
   "motion-1": { name: "모션 광고 영상 1편", amount: 49_500 },
-  "motion-4": { name: "모션 광고 영상 4편 + 이미지 4장", amount: 195_000 },
+  "motion-4": { name: "모션 광고 영상 4편 + 이미지 4장", amount: 196_000 },
   "motion-8": { name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000 },
 };
 // Effective date of the terms the customer agreed to (public/terms).
