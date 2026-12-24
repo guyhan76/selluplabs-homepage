@@ -105,7 +105,7 @@ test("the KakaoTalk button appears once the channel has an address", async ({ pa
   await open(page);
   await expect(page.locator("#kakao")).toBeHidden();
   await open(page, "off", "/order/", "https://pf.kakao.com/_test/chat");
-  await expect(page.getByRole("link", { name: "카톡 문의" })).toHaveAttribute("href", "https://pf.kakao.com/_test/chat");
+  await expect(page.getByRole("link", { name: "카톡", exact: true })).toHaveAttribute("href", "https://pf.kakao.com/_test/chat");
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
