@@ -55,9 +55,9 @@
     $("sum-price").textContent = $("bar-price").textContent = won(price);
     $("many").hidden = fields.plan.value !== "motion-8";
     const videos = Number(fields.plan.value.split("-")[1]);
-    $("refund-after").textContent =
-      `승인하신 뒤에는 만들기 시작한 영상 1편당 ${won(price / videos)}을 빼고 환불해 드려요.` +
-      (videos === 1 ? " 1편 주문은 만들기 시작하면 돌려드릴 금액이 없어요." : "");
+    $("refund-after").textContent = videos === 1 ? "환불 불가" : "남은 영상만 환불";
+    $("refund-rest").hidden = videos === 1;
+    $("refund-rest").textContent = `남은 영상: 만들기 시작하지 않은 영상은 1편당 ${won(price / videos)}씩 환불해요.`;
     showButton();
   }
   function showButton() {
@@ -68,6 +68,7 @@
     requestId = crypto.randomUUID(); // changed content is a new order
     showPlan();
   });
+  if (location.hash === "#refund") $("refund-more").open = true;
   // A link can open the page with a plan already chosen: /order/?plan=motion-4
   const asked = new URLSearchParams(location.search).get("plan");
   if (Object.hasOwn(plans, asked ?? "")) fields.plan.value = asked;

@@ -66,9 +66,9 @@ textarea { resize: vertical; }
 .photo button { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
 .photo button::before { content: "×"; display: grid; place-items: center; width: 26px; height: 26px; margin: 2px 2px 0 auto; border-radius: 50%; background: rgb(0 0 0 / 72%); color: #fff; font-size: 18px; line-height: 1; }
 .trap { position: absolute; left: -9999px; }
-.pay dl div { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 16px; border-bottom: 1px solid #d2d2d7; }
+.pay dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #d2d2d7; }
 .pay dt { font-weight: 600; }
-.pay dd { font-size: 26px; font-weight: 800; letter-spacing: -.04em; }
+.pay dd { flex: none; white-space: nowrap; font-size: 26px; font-weight: 800; letter-spacing: -.04em; }
 .methods { padding: 18px 0 24px; }
 .method { display: flex; gap: 12px; padding: 10px 0; cursor: pointer; }
 .method input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1d1d1f; }
@@ -76,6 +76,12 @@ textarea { resize: vertical; }
 .method span span { font-size: 14px; color: #6e6e73; }
 .refund { margin-bottom: 18px; padding: 18px; border-radius: 18px; background: #f5f5f7; scroll-margin-top: 72px; }
 h3 { margin-bottom: 8px; font-size: 16px; }
+.refund dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 13px 0; border-bottom: 1px solid #d2d2d7; }
+.refund dt { font-size: 16px; color: #3a3a3c; }
+.refund dd { font-size: 17px; font-weight: 700; text-align: right; white-space: nowrap; }
+.refund summary { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-size: 15px; color: #55555a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.refund details[open] summary { margin-bottom: 2px; }
+.refund summary::-webkit-details-marker { display: none; }
 .refund li { padding-left: 14px; text-indent: -14px; font-size: 15px; color: #3a3a3c; }
 .refund li::before { content: "·"; display: inline-block; width: 14px; text-indent: 0; }
 .refund li + li { margin-top: 6px; }
