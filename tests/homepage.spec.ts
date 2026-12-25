@@ -321,20 +321,21 @@ test("contact form saves the inquiry to the site and confirms it", async ({
   const dialog = page.locator(".contact-dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
-  expect(
-    await dialog
-      .locator("form")
-      .evaluate((form: HTMLFormElement) => form.checkValidity()),
-  ).toBe(false);
+  await expect(dialog.locator(".field-error")).toHaveText([
+    "이름이나 회사명을 적어주세요.",
+    "연락처나 이메일 중 하나는 꼭 적어주세요.",
+    "문의 내용을 적어주세요.",
+  ]);
+  await expect(dialog.getByLabel("이름 / 회사명")).toBeFocused();
   await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
   await dialog
     .getByLabel("문의 유형")
     .selectOption({ label: "상세페이지 제작 문의" });
   await dialog.getByLabel("문의 내용").fill("자동 검증용 문의 내용입니다.");
   await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
-  await expect(dialog.getByRole("status").last()).toContainText(
-    "연락처나 이메일 중 하나는 꼭 적어주세요",
-  );
+  await expect(dialog.locator(".field-error")).toHaveText([
+    "연락처나 이메일 중 하나는 꼭 적어주세요.",
+  ]);
   expect(sent).toHaveLength(0);
   await dialog.getByLabel("연락처").fill("010-1234-5678");
   await expect(dialog.locator(".form-note")).toContainText("1년간 보관");
@@ -356,6 +357,44 @@ test("contact form saves the inquiry to the site and confirms it", async ({
   await expect(
     page.getByRole("button", { name: "문의하기", exact: true }),
   ).toBeFocused();
+});
+
+test("contact form sends a short message and stays open on a click outside", async ({
+  page,
+}) => {
+  const sent: Record<string, string>[] = [];
+  await page.route("**/api/inquiries", async (route) => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({ status: 201, json: { ok: true } });
+  });
+  await page.getByRole("button", { name: "문의하기", exact: true }).click();
+  const dialog = page.locator(".contact-dialog");
+  const message = dialog.getByLabel("문의 내용");
+  await dialog.getByLabel("이름 / 회사명").fill("브라우저 검증 회사");
+  await dialog.getByLabel("회신 이메일").fill("tester@");
+  await message.fill("test");
+  await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
+  await expect(dialog.locator(".field-error")).toHaveText(["이메일 주소를 다시 확인해주세요."]);
+  await dialog.getByLabel("회신 이메일").fill("tester@example.com");
+  await expect(dialog.locator(".field-error")).toHaveCount(0);
+  // The close button stays in view however far the form is scrolled.
+  await dialog.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+  await expect(dialog.getByRole("button", { name: "문의 창 닫기" })).toBeInViewport({ ratio: 1 });
+  // A plain click outside, then a text selection dragged past the edge.
+  await page.mouse.click(3, 300);
+  await expect(dialog).toBeVisible();
+  await message.scrollIntoViewIfNeeded();
+  const box = (await message.boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(2, box.y + 20, { steps: 4 });
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+  await expect(message).toHaveValue("test");
+  await dialog.getByRole("button", { name: "문의 보내기", exact: true }).click();
+  await expect(dialog).toContainText("문의가 접수되었습니다.");
+  expect(sent).toHaveLength(1);
+  expect(sent[0].message).toBe("test");
 });
 
 test("contact form keeps the draft and offers email when saving fails", async ({

@@ -84,11 +84,13 @@ test("rejects invalid input and needs a phone number or an email", async () => {
   assert.deepEqual((await bad({ phone: "", email: "" })).fields, ["contact"]);
   assert.deepEqual((await bad({ email: "not-an-email" })).fields, ["email"]);
   assert.deepEqual((await bad({ phone: "abc" })).fields, ["phone"]);
-  assert.deepEqual((await bad({ message: "hi" })).fields, ["message"]);
+  assert.deepEqual((await bad({ phone: "010------" })).fields, ["phone"]);
+  assert.deepEqual((await bad({ message: " " })).fields, ["message"]);
   assert.deepEqual((await bad({ type: "spam" })).fields, ["type"]);
   assert.deepEqual((await bad({ name: " " })).fields, ["name"]);
   assert.deepEqual((await bad({ name: "가".repeat(101) })).fields, ["name"]);
   assert.equal((await call(env, "/api/inquiries", { method: "POST", body: { ...good, phone: "", email: "a@b.co" } })).status, 201);
+  assert.equal((await call(env, "/api/inquiries", { method: "POST", body: { ...good, message: "가격?" } })).status, 201, "a short question is a real inquiry");
 });
 
 test("ignores bots, other sites and floods", async () => {

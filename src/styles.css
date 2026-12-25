@@ -1305,7 +1305,15 @@ body:has(dialog[open]) {
 }
 .contact-dialog {
   width: 670px;
-  padding: 43px 44px 30px;
+  padding: 0 44px 30px;
+}
+/* The only way out with a mouse or a finger, so it stays in view on a phone
+   while the form scrolls. */
+.contact-dialog .dialog-close {
+  position: sticky;
+  top: 13px;
+  right: auto;
+  margin: 20px -24px -14px auto;
 }
 .contact-dialog .eyebrow {
   color: #6b6f7c;
@@ -1395,6 +1403,16 @@ body:has(dialog[open]) {
   gap: 7px;
   font-size: 12px;
   padding: 10px 0;
+}
+.field-error {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #c02617;
+}
+.contact-dialog [aria-invalid="true"] {
+  border-color: #c02617;
 }
 .form-status {
   font-size: 12px;
@@ -2700,7 +2718,10 @@ body:has(dialog[open]) {
     font-size: 8px;
   }
   .contact-dialog {
-    padding: 34px 23px 24px;
+    padding: 0 23px 24px;
+  }
+  .contact-dialog .dialog-close {
+    margin: 13px -10px -10px auto;
   }
   .contact-dialog .eyebrow {
     font-size: 8px;

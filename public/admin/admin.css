@@ -1,5 +1,5 @@
 /* Inquiry inbox. Same palette as the homepage: near-black, light grey,
-   blue for actions, orange only for the logo dot. */
+   blue for actions, orange only for the logo. */
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -27,21 +27,40 @@ input {
   backdrop-filter: blur(12px);
   border-bottom: 1px solid #e3e3e8;
 }
+/* The homepage's logo: same mark, letters, spacing and orange. */
+@font-face {
+  font-family: "Logo";
+  src: url("/admin/logo-font.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
 .logo {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  font: 800 23px/1.5 "Logo", "Noto Sans KR", system-ui, sans-serif;
+  letter-spacing: -1.4px;
   color: inherit;
   text-decoration: none;
+  white-space: nowrap;
 }
-.logo span {
-  color: #e8722a;
+.logo img {
+  border-radius: 8px;
+}
+.logo b {
+  font-weight: inherit;
+  color: #b34719;
 }
 .bar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   color: #6e6e73;
 }
 .link-button {
+  flex: none;
   margin-left: auto;
   min-height: 44px;
   padding: 0 6px;
@@ -50,6 +69,16 @@ input {
   color: #0066cc;
   font-weight: 600;
   cursor: pointer;
+}
+/* A narrow phone keeps the logo, the title and the button on one line. */
+@media (max-width: 420px) {
+  .bar {
+    gap: 9px;
+  }
+  .bar-title,
+  .link-button {
+    font-size: 14px;
+  }
 }
 main {
   max-width: 760px;
