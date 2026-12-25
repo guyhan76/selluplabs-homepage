@@ -275,17 +275,29 @@ html[lang="en"] .technology-evidence h3 {
 .footer-policy-links a { text-decoration: underline; text-underline-offset: .2em; }
 .footer-policy-links a:first-child { font-weight: 700; }
 .footer-bottom p a { text-decoration: underline; text-underline-offset: .2em; }
+/* The send button matches the KakaoTalk button below it: same width, height and shape. */
+.contact-dialog .form-actions .button[type="submit"] {
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding-block: 0;
+  border-radius: 999px;
+  background: #1d1d1f;
+  font-size: 1rem;
+  font-weight: 650;
+}
 .dialog-kakao {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   width: 100%;
-  min-height: 48px;
-  margin-top: 20px;
+  min-height: 50px;
+  margin-top: 12px;
   border: 1px solid #c7c7cc;
   border-radius: 999px;
   color: #1d1d1f;
+  font-size: 1rem;
   font-weight: 650;
 }
 .dialog-kakao svg { fill: #f5d400; }
