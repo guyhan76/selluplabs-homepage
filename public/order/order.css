@@ -30,7 +30,7 @@ ul { list-style: none; }
 .top-number { display: none; font-size: 15px; color: #55555a; }
 .top-number strong { margin-left: 4px; color: #1d1d1f; }
 /* A computer usually cannot call, so it shows the number instead. */
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (min-width: 480px) {
   .top-call { display: none; }
   .top-number { display: block; }
 }
