@@ -97,3 +97,15 @@ test("opening the admin page puts this device back on the server's list, without
   const saved = await open(page, [], { subscribed: true });
   await expect.poll(() => saved.at(0)).toMatchObject({ method: "POST", quiet: true });
 });
+
+test("the admin header carries the homepage logo on one line", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.goto("/admin/");
+  const logo = page.getByRole("link", { name: "셀업랩스 홈" });
+  await expect(logo).toHaveText("selluplabs.");
+  const mark = logo.locator("img");
+  await expect(mark).toHaveAttribute("src", "/favicon.svg?v=2");
+  expect(await mark.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await page.locator("#logout").evaluate((button) => button.removeAttribute("hidden"));
+  expect(await page.locator(".bar").evaluate((bar) => bar.clientHeight)).toBeLessThan(75);
+});
