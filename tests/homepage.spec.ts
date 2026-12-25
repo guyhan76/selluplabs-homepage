@@ -251,8 +251,8 @@ test("comparison, steps and pricing state the confirmed figures", async ({
   page,
 }) => {
   await expect(page.locator("#compare")).toContainText("1장 20,000원");
-  await expect(page.locator("#compare")).toContainText("1장 약 2,190원");
-  await expect(page.locator(".hero-facts")).toContainText("1,690원부터");
+  await expect(page.locator("#compare")).toContainText("1장 2,190원");
+  await expect(page.locator(".hero-facts")).toHaveText(/^이미지\s1장\s2,190원 · /);
   await expect(
     page.locator("#compare a[href='https://kmong.com/gig/465345']"),
   ).toHaveText("출처");
@@ -267,10 +267,10 @@ test("comparison, steps and pricing state the confirmed figures", async ({
     "이미지 1장5크레딧모션 8초출시 예정16크레딧",
   );
   await expect(pricing.locator(".plan-list .plan-card")).toHaveText([
-    "50크레딧21,900원이미지 10장1장 약 2,190원",
-    "100크레딧41,900원이미지 20장1장 약 2,100원",
-    "250크레딧94,500원이미지 50장1장 약 1,890원",
-    "500크레딧169,000원이미지 100장1장 약 1,690원",
+    "50크레딧21,900원이미지 10장1장 2,190원",
+    "100크레딧41,900원이미지 20장1장 2,095원",
+    "250크레딧94,500원이미지 50장1장 1,890원",
+    "500크레딧169,000원이미지 100장1장 1,690원",
   ]);
   // Monthly plans cannot be bought yet, and credits are sold only in the app.
   await expect(pricing).not.toContainText("원 / 월");

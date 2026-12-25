@@ -26,9 +26,8 @@ const packs = [
 ] as const;
 
 const won = (value: number) => value.toLocaleString("ko-KR");
-// Rounded to the nearest 10 won so "about" stays honest.
 const perImage = (price: number, credits: number) =>
-  Math.round(price / (credits / IMAGE_CREDITS) / 10) * 10;
+  price / (credits / IMAGE_CREDITS);
 
 // The outsourced figures are one public Kmong listing; update both together.
 const OUTSOURCE_SOURCE = "https://kmong.com/gig/465345";
@@ -67,7 +66,7 @@ export function CompareSection() {
             </p>
             <p className="compare-big">{t("3분")}</p>
             <p className="compare-small">
-              {t("1장 약 {price}원", { price: smallestPack })}
+              {t("1장 {price}원", { price: smallestPack })}
             </p>
           </div>
         </div>
@@ -178,7 +177,7 @@ export function PricingSection() {
                   images: String(pack.credits / IMAGE_CREDITS),
                 })}
                 <br />
-                {t("1장 약 {price}원", {
+                {t("1장 {price}원", {
                   price: won(perImage(pack.price, pack.credits)),
                 })}
               </p>
