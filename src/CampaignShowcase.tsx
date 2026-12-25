@@ -312,9 +312,9 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
           </p>
           <h1 id="hero-title">{t("사진을 광고로 바꾸세요.")}</h1>
           <p className="campaign-description">
-            {t(
-              "디자이너 없이 사진과 설명만 넣으면, 원페이지 광고는 3분, 캐러셀은 5분이면 완성됩니다.",
-            )}
+            {t("원페이지 광고는 3분, 캐러셀은 5분이면 완성됩니다.")}
+            <br />
+            {t("상세페이지도 디자이너 없이 만드세요.")}
           </p>
           <a className="studio-button" href={company.studioUrl}>
             {t("광고 만들기")}
