@@ -303,7 +303,21 @@ test("new orders and inquiries alert the owner's devices, without customer detai
     return new Response(null, { status });
   };
   const phone = "https://fcm.googleapis.com/fcm/send/abc";
-  assert.deepEqual(await (await alerts("POST", phone)).json(), { ok: true, sent: true });
+  assert.deepEqual(await (await alerts("POST", phone)).json(), { ok: true, sent: true, status: 201, kept: true });
+  const devices = () => env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM alert_devices").get().n;
+  const quietly = () =>
+    send(env, "/api/admin/alerts", { method: "POST", body: JSON.stringify({ endpoint: phone, quiet: true }) }, NOW, cookie);
+  status = 503;
+  assert.deepEqual(await (await alerts("POST", phone)).json(), { ok: true, sent: false, status: 503, kept: true });
+  assert.equal(devices(), 1);
+  status = 410;
+  assert.deepEqual(await (await alerts("POST", phone)).json(), { ok: true, sent: false, status: 410, kept: false });
+  assert.equal(devices(), 0);
+  status = 201;
+  pushes.length = 1;
+  assert.deepEqual(await (await quietly()).json(), { ok: true });
+  assert.equal(devices(), 1, "a device the server lost is added again");
+  assert.equal(pushes.length, 1, "without another alert");
   const work = [];
   const post = (path, body) =>
     handleApi(new Request(ORIGIN + path, { method: "POST", body, headers: { origin: ORIGIN } }), env, NOW, (w) => work.push(w));

@@ -80,7 +80,7 @@ async function push(db, endpoint, key, now) {
   if (response.status === 404 || response.status === 410)
     await db.prepare("DELETE FROM alert_devices WHERE endpoint = ?").bind(endpoint).run();
   else if (!response.ok) console.error("alert refused", new URL(endpoint).host, response.status);
-  return response.ok;
+  return response.status;
 }
 
 // Never throws: an order must not fail because an alert did.
@@ -96,8 +96,10 @@ export async function alertOwner(env, now) {
   }
 }
 
-// GET the public key, POST to add this device (and send it a first alert),
-// DELETE to remove it. The caller has already checked the admin session.
+// GET the public key, POST to add this device (and send it a test alert, unless
+// `quiet`), DELETE to remove it. A failed test says why: `status` is the push
+// server's answer, 0 when it could not be reached, and `kept` is false when that
+// answer made this site forget the device. The caller has already checked the admin session.
 export async function handleAlerts(request, env, now) {
   const db = env.DB;
   await ensureSchema(db);
@@ -105,8 +107,11 @@ export async function handleAlerts(request, env, now) {
   if (request.method !== "POST" && request.method !== "DELETE") return json({ error: "method" }, 405);
   if (!fromThisSite(request)) return json({ error: "forbidden" }, 403);
   let endpoint;
+  let quiet;
   try {
-    endpoint = new URL((await request.json()).endpoint);
+    const body = await request.json();
+    endpoint = new URL(body.endpoint);
+    quiet = body.quiet === true;
   } catch {
     return json({ error: "invalid" }, 400);
   }
@@ -126,9 +131,10 @@ export async function handleAlerts(request, env, now) {
       )
       .bind(MAX_DEVICES),
   ]);
-  const sent = await push(db, endpoint.href, await signingKey(db), now).catch((error) => {
+  if (quiet) return json({ ok: true });
+  const status = await push(db, endpoint.href, await signingKey(db), now).catch((error) => {
     console.error("alert failed", String(error));
-    return false;
+    return 0;
   });
-  return json({ ok: true, sent });
+  return json({ ok: true, sent: status >= 200 && status < 300, status, kept: status !== 404 && status !== 410 });
 }
