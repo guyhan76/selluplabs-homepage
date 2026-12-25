@@ -5,9 +5,10 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 
-// Every start button opens the aiadcast web until the upgraded app
-// (com.selluplabs.aiadcast.next) is released on Google Play.
+// Start buttons open the aiadcast web; installing and buying credits open the
+// upgraded app on Google Play.
 const WEB_STUDIO = "https://aiadcast-next.onrender.com/";
+const PLAY_APP = "https://play.google.com/store/apps/details?id=com.selluplabs.aiadcast.next";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -235,28 +236,29 @@ test("lightbox navigates all filtered results beyond the first page and restores
   await expect(trigger).toBeFocused();
 });
 
-test("the final call to action starts on the web until the upgraded app is on Google Play", async ({
+test("the final call to action installs the upgraded app from Google Play", async ({
   page,
 }) => {
   const final = page.locator("#get-app");
   await expect(
-    final.getByRole("link", { name: "지금 광고 만들기", exact: true }),
-  ).toHaveAttribute("href", WEB_STUDIO);
-  await expect(final).toContainText("Google Play 출시 예정");
-  await expect(final).toContainText("iOS 준비 중");
+    final.getByRole("link", { name: "Google Play에서 설치", exact: true }),
+  ).toHaveAttribute("href", PLAY_APP);
+  await expect(final).toContainText("아이폰과 PC는 웹에서");
+  await expect(page.locator("body")).not.toContainText("Google Play 출시 예정");
 });
 
 test("comparison, steps and pricing state the confirmed figures", async ({
   page,
 }) => {
   await expect(page.locator("#compare")).toContainText("1장 20,000원");
-  await expect(page.locator("#compare")).toContainText("1장 약 1,700원");
+  await expect(page.locator("#compare")).toContainText("1장 약 2,190원");
+  await expect(page.locator(".hero-facts")).toContainText("1,690원부터");
   await expect(
     page.locator("#compare a[href='https://kmong.com/gig/465345']"),
   ).toHaveText("출처");
   await expect(page.locator("#how li")).toHaveCount(3);
   const pricing = page.locator("#pricing");
-  await expect(pricing.locator(".plan-list .plan-card")).toHaveCount(3);
+  await expect(pricing.locator(".plan-list .plan-card")).toHaveCount(4);
   await expect(pricing).toContainText("aiadcast로 직접 만들 때 요금");
   await expect(
     pricing.getByRole("link", { name: "제작 맡기기", exact: true }),
@@ -264,19 +266,19 @@ test("comparison, steps and pricing state the confirmed figures", async ({
   await expect(pricing.locator(".credit-rates")).toHaveText(
     "이미지 1장5크레딧모션 8초출시 예정16크레딧",
   );
-  await expect(pricing.locator(".plan-credits")).toHaveText([
-    "100크레딧",
-    "250크레딧",
-    "500크레딧",
+  await expect(pricing.locator(".plan-list .plan-card")).toHaveText([
+    "50크레딧21,900원이미지 10장1장 약 2,190원",
+    "100크레딧41,900원이미지 20장1장 약 2,100원",
+    "250크레딧94,500원이미지 50장1장 약 1,890원",
+    "500크레딧169,000원이미지 100장1장 약 1,690원",
   ]);
-  await expect(pricing).toContainText("33,900");
-  await expect(pricing).toContainText("이미지 20장 · 1장 약 1,700원");
-  // Only monthly plans are sold.
-  await expect(pricing).not.toContainText("연간");
+  // Monthly plans cannot be bought yet, and credits are sold only in the app.
+  await expect(pricing).not.toContainText("원 / 월");
+  await expect(pricing).toContainText("월 요금제는 준비 중");
   await expect(pricing.getByRole("button")).toHaveCount(0);
   await expect(
-    pricing.getByRole("link", { name: "플러스 시작하기" }),
-  ).toHaveAttribute("href", WEB_STUDIO);
+    pricing.getByRole("link", { name: "Google Play에서 앱 설치" }),
+  ).toHaveAttribute("href", PLAY_APP);
 });
 
 test("no link offers the early-model app that is not the upgraded release", async ({
@@ -285,7 +287,7 @@ test("no link offers the early-model app that is not the upgraded release", asyn
   await expect(page.locator('a[href*="kr.co.beehivecorp.aiadcast"]')).toHaveCount(0);
 });
 
-test("app dialog has a real screenshot and starts on the web before the Play release", async ({
+test("app dialog has a real screenshot and links to Google Play", async ({
   page,
 }) => {
   await page
@@ -294,8 +296,8 @@ test("app dialog has a real screenshot and starts on the web before the Play rel
   const dialog = page.getByRole("dialog", { name: "aiadcast 모바일 앱" });
   await expect(dialog).toBeVisible();
   await expect(
-    dialog.getByRole("link", { name: "aiadcast 웹에서 시작하기" }),
-  ).toHaveAttribute("href", WEB_STUDIO);
+    dialog.getByRole("link", { name: "Google Play에서 보기" }),
+  ).toHaveAttribute("href", PLAY_APP);
   expect(
     await dialog
       .locator("img")

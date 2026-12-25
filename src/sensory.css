@@ -1468,6 +1468,9 @@
   font-weight: 700;
   color: #0066cc;
 }
+.credit-button {
+  margin-top: 32px;
+}
 .order-card {
   max-width: 440px;
   margin: 56px auto 0;
@@ -1509,13 +1512,4 @@
   font-size: 20px;
   font-weight: 700;
   color: #1d1d1f;
-}
-.plan-credits {
-  margin-top: 12px;
-  font-size: 18px;
-  font-weight: 700;
-  color: #1d1d1f;
-}
-.plan-credits + .plan-images {
-  margin-top: 4px;
 }

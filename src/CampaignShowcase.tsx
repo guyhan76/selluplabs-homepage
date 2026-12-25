@@ -320,7 +320,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             {t("광고 만들기")}
           </a>
           <p className="hero-facts">
-            {t("1장당 약 1,700원 · 상업적 이용 가능")}
+            {t("이미지 1장 1,690원부터 · 상업적 이용 가능")}
           </p>
         </div>
         <figure className="hero-stage">

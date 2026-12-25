@@ -8,32 +8,21 @@ import { company } from "./config";
    is it worth it, how does it work, what does it cost, what about my
    doubts, where do I start, who is behind it.
 
-   Prices and the credit rate match aiadcast's pricing table
-   (src/pricing.ts in aiadcast-next): one image uses 5 credits, one second
+   Prices match the app's Google Play products, and the credit rate its
+   pricing table (src/pricing.ts in aiadcast-next): one image uses 5 credits, one second
    of motion 2. */
 
 const IMAGE_CREDITS = 5;
 const MOTION_CREDITS_PER_SECOND = 2;
 const MOTION_SECONDS = 8;
-const plans = [
-  {
-    id: "plus",
-    name: ["플러스", "Plus"],
-    credits: 100,
-    monthly: 33900,
-  },
-  {
-    id: "business",
-    name: ["비즈니스", "Business"],
-    credits: 250,
-    monthly: 79900,
-  },
-  {
-    id: "ultra",
-    name: ["울트라", "Ultra"],
-    credits: 500,
-    monthly: 149900,
-  },
+// One-time credit packs sold in the Android app (Play Console products
+// topup_50 to topup_500), smallest first. The monthly plans are left out until
+// they can be bought.
+const packs = [
+  { credits: 50, price: 21900 },
+  { credits: 100, price: 41900 },
+  { credits: 250, price: 94500 },
+  { credits: 500, price: 169000 },
 ] as const;
 
 const won = (value: number) => value.toLocaleString("ko-KR");
@@ -46,7 +35,7 @@ const OUTSOURCE_SOURCE = "https://kmong.com/gig/465345";
 
 export function CompareSection() {
   const { t } = useI18n();
-  const plusPerImage = won(perImage(plans[0].monthly, plans[0].credits));
+  const smallestPack = won(perImage(packs[0].price, packs[0].credits));
   return (
     <section
       className="lean-section compare-section"
@@ -78,12 +67,12 @@ export function CompareSection() {
             </p>
             <p className="compare-big">{t("3분")}</p>
             <p className="compare-small">
-              {t("1장 약 {price}원", { price: plusPerImage })}
+              {t("1장 약 {price}원", { price: smallestPack })}
             </p>
           </div>
         </div>
         <p className="lean-footnote">
-          {t("외주는 크몽 SNS 이미지 1장, aiadcast는 플러스 요금제 기준.")}{" "}
+          {t("외주는 크몽 SNS 이미지 1장, aiadcast는 50크레딧 구매 기준.")}{" "}
           <a href={OUTSOURCE_SOURCE} target="_blank" rel="noopener noreferrer">
             {t("출처")}
           </a>
@@ -147,9 +136,7 @@ export function HowSection() {
 }
 
 export function PricingSection() {
-  const { t, language } = useI18n();
-  const name = (pair: readonly [string, string]) =>
-    language === "en" ? pair[1] : pair[0];
+  const { t } = useI18n();
   return (
     <section
       className="lean-section pricing-section"
@@ -179,38 +166,36 @@ export function PricingSection() {
           </div>
         </dl>
         <ul className="plan-list">
-          {plans.map((plan) => {
-            return (
-              <li className="plan-card" key={plan.id}>
-                <h3>{name(plan.name)}</h3>
-                <p className="plan-price">
-                  <strong>{won(plan.monthly)}</strong>
-                  {t("원 / 월")}
-                </p>
-                <p className="plan-credits">
-                  {t("{credits}크레딧", {
-                    credits: String(plan.credits),
-                  })}
-                </p>
-                <p className="plan-images">
-                  {t("이미지 {images}장 · 1장 약 {price}원", {
-                    images: String(plan.credits / IMAGE_CREDITS),
-                    price: won(perImage(plan.monthly, plan.credits)),
-                  })}
-                </p>
-                <a
-                  className="plan-button"
-                  href={company.studioUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={t("{plan} 시작하기", { plan: name(plan.name) })}
-                >
-                  {t("시작하기")}
-                </a>
-              </li>
-            );
-          })}
+          {packs.map((pack) => (
+            <li className="plan-card" key={pack.credits}>
+              <h3>{t("{credits}크레딧", { credits: String(pack.credits) })}</h3>
+              <p className="plan-price">
+                <strong>{won(pack.price)}</strong>
+                {t("원")}
+              </p>
+              <p className="plan-images">
+                {t("이미지 {images}장", {
+                  images: String(pack.credits / IMAGE_CREDITS),
+                })}
+                <br />
+                {t("1장 약 {price}원", {
+                  price: won(perImage(pack.price, pack.credits)),
+                })}
+              </p>
+            </li>
+          ))}
         </ul>
+        <a
+          className="plan-button credit-button"
+          href={company.playUrl ?? company.studioUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("Google Play에서 앱 설치")}
+        </a>
+        <p className="lean-footnote">
+          {t("한 번 결제 · 부가세 포함. 크레딧은 안드로이드 앱 안에서만 살 수 있습니다. PC와 아이폰 웹에서는 아직 살 수 없습니다. 월 요금제는 준비 중입니다.")}
+        </p>
         <div className="plan-card order-card">
           <h3>{t("제작이 필요하면, 맡기세요.")}</h3>
           <p className="plan-price">
@@ -257,7 +242,7 @@ export function FinalCta() {
         <p className="lean-footnote">
           {company.playUrl
             ? t("아이폰과 PC는 웹에서 이용할 수 있어요.")
-            : t("웹에서 바로 · Google Play 출시 예정 · iOS 준비 중")}
+            : t("웹에서 바로 · iOS 준비 중")}
         </p>
       </div>
     </section>
