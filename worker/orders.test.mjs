@@ -104,6 +104,13 @@ test("a transfer order is saved with the server's price and handled by the owner
   assert.equal((await patchOrder(env, cookie, number, "done")).status, 200);
 });
 
+test("keeps up to ten photos and shows each one to the owner", async () => {
+  const env = base();
+  const { number } = await (await place(env, {}, Array(10).fill(JPEG))).json();
+  const cookie = await admin(env);
+  assert.equal((await send(env, `/api/admin/orders/${number}/photos/10`, {}, NOW, cookie)).status, 200);
+});
+
 test("checks input, photos, other sites, bots, repeats and floods", async () => {
   const env = base();
   const fields = async (patch, photos) => (await (await place(env, patch, photos)).json()).fields;
@@ -115,7 +122,7 @@ test("checks input, photos, other sites, bots, repeats and floods", async () => 
   assert.deepEqual(await fields({ agree: "" }), ["agree"]);
   assert.deepEqual(await fields({ rights: "" }), ["rights"]);
   assert.deepEqual(await fields({}, [new TextEncoder().encode("<svg onload=1>")]), ["photos"]);
-  assert.deepEqual(await fields({}, [JPEG, JPEG, JPEG, JPEG]), ["photos"]);
+  assert.deepEqual(await fields({}, Array(11).fill(JPEG)), ["photos"]);
   assert.equal((await place(env, {}, [], NOW, { origin: "https://evil.example" })).status, 403);
   assert.equal((await place(env, { method: "card" })).status, 409, "card is off without settings");
   assert.equal((await place(env, { website: "spam" })).status, 201);

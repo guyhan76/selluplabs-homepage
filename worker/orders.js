@@ -30,9 +30,10 @@ export const KEEP = {
   unpaidDays: 365,
   paidDays: 1827, // five years, E-Commerce Act
 };
-const MAX_PHOTOS = 3;
+const MAX_PHOTOS = 10;
 const MAX_PHOTO_BYTES = 1_500_000; // D1 rows hold up to 2 MB
-const MAX_REQUEST_BYTES = MAX_PHOTOS * MAX_PHOTO_BYTES + 50_000;
+// All photos of one order together; the page shrinks them to fit.
+const MAX_REQUEST_BYTES = 4_550_000;
 const SEND_LIMIT = { minutes: 60, max: 8 };
 const DAILY_LIMIT = 200; // all visitors together, protects the storage
 
@@ -491,7 +492,7 @@ export async function handleAdminOrders(request, env, path, now) {
   await ensureSchema(env.DB);
   if (path === "/api/admin/orders" && request.method === "GET")
     return await listOrders(new URL(request.url), env, now);
-  const photo = path.match(/^\/api\/admin\/orders\/([\w-]+)\/photos\/(\d)$/);
+  const photo = path.match(/^\/api\/admin\/orders\/([\w-]+)\/photos\/(\d{1,2})$/);
   if (photo && request.method === "GET") {
     const row = await env.DB
       .prepare("SELECT data FROM order_photos WHERE number = ? AND position = ?")

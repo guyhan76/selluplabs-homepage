@@ -92,13 +92,56 @@ test("test card payment stays hidden from customers", async ({ page }) => {
   await expect(page.locator("#card-note")).toContainText("테스트 결제");
 });
 
-test("a phone gets a call button and a computer gets the number", async ({ page }, info) => {
+test("a phone gets a call button and a computer keeps the number in the footer", async ({ page }, info) => {
   await open(page);
   const phone = info.project.name === "mobile";
   await expect(page.locator(".top-call")).toBeVisible({ visible: phone });
   await expect(page.locator(".top-call")).toHaveAttribute("href", "tel:+821056356211");
-  await expect(page.locator(".top-number")).toBeVisible({ visible: !phone });
-  await expect(page.locator(".top-number")).toContainText("010-5635-6211");
+  await expect(page.locator("header")).not.toContainText("010-5635-6211");
+  await expect(page.locator("footer")).toContainText("010-5635-6211");
+});
+
+test("a computer shows the order summary beside the form with its button in view", async ({ page }, info) => {
+  test.skip(info.project.name === "mobile", "a phone keeps one column");
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await open(page);
+  await page.getByLabel("상품 또는 서비스 이름").scrollIntoViewIfNeeded();
+  const [form, pay] = await Promise.all([page.locator("#plans").boundingBox(), page.locator(".pay").boundingBox()]);
+  expect(pay!.x).toBeGreaterThan(form!.x + form!.width);
+  await expect(page.locator("#submit")).toBeInViewport({ ratio: 1 });
+});
+
+test("ten photos fit in one order", async ({ page }) => {
+  await open(page);
+  let size = 0;
+  let count = 0;
+  await page.route("**/api/orders", (route) => {
+    const body = route.request().postDataBuffer()!;
+    size = body.length;
+    count = body.toString("latin1").split("image/jpeg").length - 1;
+    return route.fulfill({ status: 201, json: { number: NUMBER, method: "transfer" } });
+  });
+  // Noise is the hardest picture to compress.
+  const noise = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(1600, 1200);
+    const context = canvas.getContext("2d")!;
+    const image = context.createImageData(1600, 1200);
+    for (let i = 0; i < image.data.length; i += 1) image.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
+    context.putImageData(image, 0, 0);
+    const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: "image/jpeg", quality: 0.8 })).arrayBuffer());
+    let text = "";
+    for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(text);
+  });
+  const file = { name: "photo.jpg", mimeType: "image/jpeg", buffer: Buffer.from(noise, "base64") };
+  await page.locator("#files").setInputFiles(Array(11).fill(file));
+  await expect(page.locator("#files-error")).toHaveText("사진은 10장까지 보낼 수 있어요.", { timeout: 20_000 });
+  await expect(page.locator(".photo")).toHaveCount(10);
+  await fill(page);
+  await page.getByRole("button", { name: "주문 신청하기" }).click();
+  await expect(page.getByRole("heading", { name: "주문을 받았어요." })).toBeVisible({ timeout: 20_000 });
+  expect(count).toBe(10);
+  expect(size).toBeLessThan(4_550_000);
 });
 
 test("the KakaoTalk button appears once the channel has an address", async ({ page }) => {

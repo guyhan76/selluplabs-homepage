@@ -7,8 +7,9 @@
     "motion-4": ["영상 4편 + 광고 이미지 4장", 196000],
     "motion-8": ["영상 8편 + 광고 이미지 8장", 380000],
   };
-  const MAX_PHOTOS = 3;
+  const MAX_PHOTOS = 10;
   const MAX_BYTES = 1_400_000;
+  const MAX_TOTAL_BYTES = 4_200_000; // all photos of one order together
   const form = $("order");
   const fields = form.elements;
   const won = (n) => n.toLocaleString("ko-KR") + "원";
@@ -61,8 +62,8 @@
     showButton();
   }
   function showButton() {
-    $("submit").textContent =
-      fields.method.value === "card" ? `${won(plans[fields.plan.value][1])} 결제하기` : "주문 신청하기";
+    const price = won(plans[fields.plan.value][1]);
+    $("submit").textContent = `${price} ${fields.method.value === "card" ? "결제하기" : "주문 신청하기"}`;
   }
   form.addEventListener("change", () => {
     requestId = crypto.randomUUID(); // changed content is a new order
@@ -83,29 +84,39 @@
     { threshold: Array.from({ length: 101 }, (_, i) => i / 100) },
   ).observe($("order"));
 
-  // Photos are shrunk on the phone (2000px JPEG) before they are sent.
-  async function shrink(file) {
+  // Photos are shrunk on the phone (up to 2000px JPEG) before they are sent.
+  const STEPS = [[2000, 0.9], [2000, 0.8], [1600, 0.8], [1600, 0.65], [1200, 0.7], [1000, 0.6], [1000, 0.4]];
+  async function shrink(file, limit = MAX_BYTES) {
     const url = URL.createObjectURL(file);
     try {
       const image = new Image();
       image.src = url;
       await image.decode();
-      const scale = Math.min(1, 2000 / Math.max(image.naturalWidth, image.naturalHeight));
       const canvas = document.createElement("canvas");
-      canvas.width = Math.round(image.naturalWidth * scale);
-      canvas.height = Math.round(image.naturalHeight * scale);
-      const context = canvas.getContext("2d");
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      for (const quality of [0.9, 0.8, 0.65, 0.5]) {
+      for (const [side, quality] of STEPS) {
+        const scale = Math.min(1, side / Math.max(image.naturalWidth, image.naturalHeight));
+        canvas.width = Math.round(image.naturalWidth * scale);
+        canvas.height = Math.round(image.naturalHeight * scale);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
         const blob = await new Promise((done) => canvas.toBlob(done, "image/jpeg", quality));
-        if (blob && blob.size <= MAX_BYTES) return blob;
+        if (blob && blob.size <= limit) return blob;
       }
       throw new Error("too large");
     } finally {
       URL.revokeObjectURL(url);
     }
+  }
+  // Many large photos share one limit, so only the larger ones shrink further.
+  async function fitPhotos() {
+    const total = photos.reduce((sum, blob) => sum + blob.size, 0);
+    if (total <= MAX_TOTAL_BYTES) return photos;
+    const share = Math.floor(MAX_TOTAL_BYTES / photos.length);
+    const fitted = [];
+    for (const blob of photos) fitted.push(blob.size <= share ? blob : await shrink(blob, share));
+    return fitted;
   }
   function drawPhotos() {
     $("photos").querySelectorAll(".photo").forEach((node) => {
@@ -136,7 +147,7 @@
     const chosen = [...$("files").files];
     $("files").value = "";
     let message = "";
-    if (chosen.length > MAX_PHOTOS - photos.length) message = "사진은 3장까지 보낼 수 있어요.";
+    if (chosen.length > MAX_PHOTOS - photos.length) message = `사진은 ${MAX_PHOTOS}장까지 보낼 수 있어요.`;
     $("submit").disabled = true;
     for (const file of chosen.slice(0, MAX_PHOTOS - photos.length)) {
       try {
@@ -182,9 +193,9 @@
     data.set("rights", "yes");
     data.set("requestId", requestId);
     data.set("replaces", replaces);
-    photos.forEach((blob, index) => data.append("photos", blob, `photo-${index + 1}.jpg`));
     let message = "지금은 주문을 저장하지 못했어요. 잠시 후 다시 누르거나 010-5635-6211로 연락해 주세요.";
     try {
+      (await fitPhotos()).forEach((blob, index) => data.append("photos", blob, `photo-${index + 1}.jpg`));
       const response = await fetch("/api/orders", { method: "POST", body: data });
       if (response.ok) {
         const order = await response.json();
