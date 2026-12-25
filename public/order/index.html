@@ -19,14 +19,17 @@
     <div class="top-contact">
     <a class="top-button" id="kakao" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#f5d400" stroke="#1d1d1f" stroke-width="1.6" stroke-linejoin="round" d="M12 3.5c-5.2 0-9.4 3.3-9.4 7.4 0 2.6 1.8 5 4.4 6.3l-.9 3.6 4.1-2.6c.6.1 1.2.1 1.8.1 5.2 0 9.4-3.3 9.4-7.4S17.2 3.5 12 3.5z"/></svg>카톡</a>
     <a class="top-button top-call" href="tel:+821056356211"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>전화<span> 문의</span></a>
-    <p class="top-number">문의 <strong>010-5635-6211</strong></p>
     </div>
   </header>
 
   <main id="main">
     <section class="hero">
-      <h1>상품 사진을<br>움직이는 광고로.</h1>
-      <p class="lead">사진 1장이면 8초 광고를 만들어 드려요.</p>
+      <div class="hero-text">
+        <h1>상품 사진을<br>움직이는 광고로.</h1>
+        <p class="lead">사진 1장이면 8초 광고를 만들어 드려요.</p>
+        <p class="hero-buy"><a class="submit" href="#plans">주문하기</a><span>1편 <strong>49,500원</strong> 부가세 포함</span></p>
+      </div>
+      <div class="hero-clips">
       <ul class="clips" tabindex="0" aria-label="제작 예시 영상">
         <li><video src="/images/motion/car-wash.mp4" poster="/images/motion/car-wash.webp" data-still="/images/motion/car-wash-still.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="출장세차 광고 예시"></video></li>
         <li><video src="/images/motion/galbitang.mp4" poster="/images/motion/galbitang.webp" data-still="/images/motion/galbitang-still.webp" width="720" height="1280" muted loop playsinline preload="none" aria-label="순살갈비탕 광고 예시"></video></li>
@@ -35,6 +38,7 @@
       <div class="clip-foot">
         <p>셀업랩스가 AI로 만든 예시예요. 고객사 작업이 아니며 광고 속 가격은 예시입니다.</p>
         <button type="button" id="pause" aria-pressed="false">영상 멈추기</button>
+      </div>
       </div>
       <ol class="steps">
         <li><strong>주문</strong><span>구성을 고르고 사진을 보내요.</span></li>
@@ -55,7 +59,7 @@
       <fieldset class="block">
         <legend><h2>어떤 상품인가요?</h2></legend>
         <div class="field">
-          <span class="label" id="photo-label">상품 사진 1~3장 <i>나중에 보내도 돼요</i></span>
+          <span class="label" id="photo-label">상품 사진 <i>10장까지, 나중에 보내도 돼요</i></span>
           <div class="photos" id="photos"><label class="add" id="add"><input type="file" id="files" accept="image/*" multiple aria-labelledby="photo-label"><span aria-hidden="true">+</span>사진 고르기</label></div>
           <p class="error" id="files-error" role="alert"></p>
         </div>
@@ -65,8 +69,10 @@
 
       <fieldset class="block">
         <legend><h2>어디로 보내 드릴까요?</h2></legend>
+        <div class="pair">
         <label class="field"><span class="label">이름 또는 회사명</span><input name="name" autocomplete="name" maxlength="100" required><span class="error" role="alert"></span></label>
         <label class="field"><span class="label">휴대폰 번호</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="010-0000-0000" required><span class="error" role="alert"></span></label>
+        </div>
         <label class="field"><span class="label">완성 파일 받을 이메일</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="name@example.com" required><span class="error" role="alert"></span></label>
         <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       </fieldset>
@@ -99,7 +105,7 @@
         <label class="check"><input type="checkbox" name="agree" required><span>주문 내용과 환불 규정을 확인했고, <a href="/terms/#production" target="_blank">이용약관</a>에 동의합니다.</span></label>
         <label class="check"><input type="checkbox" name="rights" required><span>보내는 사진과 상표를 광고에 쓸 권리가 있습니다.</span></label>
         <p class="error" id="form-error" role="alert"></p>
-        <button class="submit" type="submit" id="submit">주문 신청하기</button>
+        <button class="submit" type="submit" id="submit">49,500원 주문 신청하기</button>
         <p class="note">주문 처리에 필요한 정보만 받습니다. <a href="/privacy/#data" target="_blank">개인정보처리방침</a></p>
       </section>
     </form>
