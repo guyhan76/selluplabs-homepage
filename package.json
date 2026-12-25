@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 0.0.0.0",
     "test": "playwright test",
-    "test:worker": "node --test --no-warnings worker/inquiries.test.mjs"
+    "test:worker": "node --test --no-warnings worker/inquiries.test.mjs worker/orders.test.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

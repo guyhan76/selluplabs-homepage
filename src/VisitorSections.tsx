@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
@@ -10,30 +9,30 @@ import { company } from "./config";
    doubts, where do I start, who is behind it.
 
    Prices and the credit rate match aiadcast's pricing table
-   (src/pricing.ts in aiadcast-next): one image uses 5 credits. */
+   (src/pricing.ts in aiadcast-next): one image uses 5 credits, one second
+   of motion 2. */
 
 const IMAGE_CREDITS = 5;
+const MOTION_CREDITS_PER_SECOND = 2;
+const MOTION_SECONDS = 8;
 const plans = [
   {
     id: "plus",
     name: ["플러스", "Plus"],
     credits: 100,
     monthly: 33900,
-    annualMonthly: 25900,
   },
   {
     id: "business",
     name: ["비즈니스", "Business"],
     credits: 250,
     monthly: 79900,
-    annualMonthly: 61900,
   },
   {
     id: "ultra",
     name: ["울트라", "Ultra"],
     credits: 500,
     monthly: 149900,
-    annualMonthly: 116900,
   },
 ] as const;
 
@@ -43,7 +42,7 @@ const perImage = (price: number, credits: number) =>
   Math.round(price / (credits / IMAGE_CREDITS) / 10) * 10;
 
 // The outsourced figures are one public Kmong listing; update both together.
-const OUTSOURCE_SOURCE = "https://kmong.com/gig/635586";
+const OUTSOURCE_SOURCE = "https://kmong.com/gig/465345";
 
 export function CompareSection() {
   const { t } = useI18n();
@@ -56,15 +55,15 @@ export function CompareSection() {
     >
       <div className="wrap">
         <h2 className="lean-title" id="compare-title">
-          {t("맡기면 2일.")}
+          {t("디자이너는 3일.")}
           <br />
-          <span>{t("aiadcast는 3분.")}</span>
+          <span>{t("직접 만들면 3분.")}</span>
         </h2>
         <div className="compare-pair">
           <div className="compare-card">
             <p className="compare-who">{t("디자이너 외주")}</p>
-            <p className="compare-big">{t("2일")}</p>
-            <p className="compare-small">{t("1장 18,000원")}</p>
+            <p className="compare-big">{t("3일")}</p>
+            <p className="compare-small">{t("1장 20,000원")}</p>
           </div>
           <div className="compare-card is-ours">
             <p className="compare-who">
@@ -149,7 +148,6 @@ export function HowSection() {
 
 export function PricingSection() {
   const { t, language } = useI18n();
-  const [annual, setAnnual] = useState(false);
   const name = (pair: readonly [string, string]) =>
     language === "en" ? pair[1] : pair[0];
   return (
@@ -159,57 +157,47 @@ export function PricingSection() {
       aria-labelledby="pricing-title"
     >
       <div className="wrap">
+        <p className="price-kind">{t("aiadcast로 직접 만들 때 요금")}</p>
         <h2 className="lean-title" id="pricing-title">
           {t("필요한 만큼만.")}
         </h2>
-        <p className="lean-line">
-          {t("이미지 1장에 {credits}크레딧", {
-            credits: String(IMAGE_CREDITS),
-          })}
-        </p>
-        <div
-          className="billing-switch"
-          role="group"
-          aria-label={t("결제 주기")}
-        >
-          <button
-            type="button"
-            aria-pressed={!annual}
-            onClick={() => setAnnual(false)}
-          >
-            {t("월간")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={annual}
-            onClick={() => setAnnual(true)}
-          >
-            {t("연간")}
-          </button>
-        </div>
+        <dl className="credit-rates">
+          <div>
+            <dt>{t("이미지 1장")}</dt>
+            <dd>{t("{credits}크레딧", { credits: String(IMAGE_CREDITS) })}</dd>
+          </div>
+          <div>
+            <dt>
+              {t("모션 {seconds}초", { seconds: String(MOTION_SECONDS) })}
+              <small>{t("출시 예정")}</small>
+            </dt>
+            <dd>
+              {t("{credits}크레딧", {
+                credits: String(MOTION_SECONDS * MOTION_CREDITS_PER_SECOND),
+              })}
+            </dd>
+          </div>
+        </dl>
         <ul className="plan-list">
           {plans.map((plan) => {
-            const monthly = annual ? plan.annualMonthly : plan.monthly;
             return (
               <li className="plan-card" key={plan.id}>
                 <h3>{name(plan.name)}</h3>
                 <p className="plan-price">
-                  <strong>{won(monthly)}</strong>
+                  <strong>{won(plan.monthly)}</strong>
                   {t("원 / 월")}
+                </p>
+                <p className="plan-credits">
+                  {t("{credits}크레딧", {
+                    credits: String(plan.credits),
+                  })}
                 </p>
                 <p className="plan-images">
                   {t("이미지 {images}장 · 1장 약 {price}원", {
                     images: String(plan.credits / IMAGE_CREDITS),
-                    price: won(perImage(monthly, plan.credits)),
+                    price: won(perImage(plan.monthly, plan.credits)),
                   })}
                 </p>
-                {annual && (
-                  <p className="plan-billing">
-                    {t("연 {total}원 결제", {
-                      total: won(plan.annualMonthly * 12),
-                    })}
-                  </p>
-                )}
                 <a
                   className="plan-button"
                   href={company.studioUrl}
@@ -223,6 +211,19 @@ export function PricingSection() {
             );
           })}
         </ul>
+        <div className="plan-card order-card">
+          <h3>{t("제작이 필요하면, 맡기세요.")}</h3>
+          <p className="plan-price">
+            <strong>49,500</strong>
+            {t("원 / 1편")}
+          </p>
+          <p className="plan-images">
+            {t("8초 광고 영상을 셀업랩스가 만들어 드립니다.")}
+          </p>
+          <a className="plan-button order-button" href="/order/">
+            {t("제작 맡기기")}
+          </a>
+        </div>
       </div>
     </section>
   );

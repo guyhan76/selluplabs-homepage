@@ -4,14 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>문의 관리 | 셀업랩스</title>
+    <title>주문·문의 관리 | 셀업랩스</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/admin/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/admin/icon-192.png" />
     <link rel="stylesheet" href="/admin/admin.css" />
   </head>
   <body>
     <header class="bar">
       <a class="logo" href="/">selluplabs<span>.</span></a>
-      <span class="bar-title">문의 관리</span>
+      <span class="bar-title">주문·문의 관리</span>
       <button type="button" class="link-button" id="logout" hidden>로그아웃</button>
     </header>
 
@@ -35,6 +37,25 @@
           <li>Type은 <b>Secret</b>, 이름은 <code>ADMIN_PASSWORD</code>, 값에 비밀번호를 넣고 배포합니다.</li>
           <li>이 페이지를 새로고침합니다.</li>
         </ol>
+      </section>
+
+      <nav class="switch" id="switch" aria-label="보기" hidden>
+        <button type="button" id="see-orders">주문 <span id="count-open"></span></button>
+        <button type="button" id="see-inquiries" aria-current="page">문의 <span id="count-inquiries"></span></button>
+      </nav>
+
+      <section id="orders" hidden>
+        <div class="tabs" role="tablist" aria-label="주문 상태">
+          <button type="button" role="tab" data-orders="open" aria-selected="true">진행 중</button>
+          <button type="button" role="tab" data-orders="done" aria-selected="false">끝난 주문</button>
+          <button type="button" role="tab" data-orders="all" aria-selected="false">전체</button>
+        </div>
+        <p class="muted retention">사진은 90일 뒤 자동으로 삭제됩니다. 카드 환불은 나이스페이 관리자에서 하면 여기에 표시됩니다.</p>
+        <button type="button" class="link-button alerts" id="alerts" hidden></button>
+        <p class="muted retention" id="alerts-note" role="status" hidden></p>
+        <p class="message" id="orders-message" role="status"></p>
+        <ul class="list" id="orders-list"></ul>
+        <p class="empty" id="orders-empty" hidden>표시할 주문이 없습니다.</p>
       </section>
 
       <section id="inbox" hidden>
@@ -67,5 +88,7 @@
     </template>
 
     <script src="/admin/admin.js" defer></script>
+    <script src="/admin/orders.js" defer></script>
+    <script src="/admin/alerts.js" defer></script>
   </body>
 </html>

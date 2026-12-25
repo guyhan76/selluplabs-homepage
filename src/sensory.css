@@ -685,16 +685,6 @@
 .pricing-section .lean-line {
   color: #515154;
 }
-.billing-switch {
-  background: #e3e3e8;
-}
-.billing-switch button {
-  color: #3a3a3c;
-}
-.billing-switch button[aria-pressed="true"] {
-  background: #1d1d1f;
-  color: #fff;
-}
 .plan-card {
   background: #fff;
   box-shadow: 0 30px 60px -44px rgb(0 0 0 / 35%);
@@ -707,9 +697,6 @@
 }
 .plan-images {
   color: #3a3a3c;
-}
-.plan-billing {
-  color: #6e6e73;
 }
 .plan-button {
   background: #1d1d1f;
@@ -1461,4 +1448,74 @@
     transform: none;
     transition: none;
   }
+}
+
+/* ---------- Two ways to get an ad ----------
+   Blue makes it yourself in aiadcast; orange, only on the order card,
+   has us make it. */
+.final-button,
+.plan-button {
+  background: #0071e3;
+  color: #fff;
+}
+.final-button:hover,
+.plan-button:hover {
+  background: #0077ed;
+}
+.price-kind {
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0066cc;
+}
+.order-card {
+  max-width: 440px;
+  margin: 56px auto 0;
+}
+.order-button {
+  background: var(--accent);
+  color: #0b0b0c;
+}
+.order-button:hover {
+  background: var(--accent-bright);
+}
+
+/* What a credit buys, in one glance above the plans. */
+.credit-rates {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  max-width: 440px;
+  margin: 28px auto 0;
+}
+.credit-rates div {
+  flex: 1 1 0;
+  padding: 16px 8px;
+  border-radius: 18px;
+  background: #fff;
+}
+.credit-rates dt {
+  font-size: 15px;
+  color: #515154;
+}
+.credit-rates small {
+  margin-left: 6px;
+  font-size: 13px;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.credit-rates dd {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1d1d1f;
+}
+.plan-credits {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1d1d1f;
+}
+.plan-credits + .plan-images {
+  margin-top: 4px;
 }

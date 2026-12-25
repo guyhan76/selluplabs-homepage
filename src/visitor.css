@@ -138,26 +138,6 @@
 .pricing-section .lean-line {
   color: #a1a1a6;
 }
-.billing-switch {
-  display: inline-flex;
-  margin-top: 34px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #1d1d1f;
-}
-.billing-switch button {
-  min-width: 96px;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #a1a1a6;
-}
-.billing-switch button[aria-pressed="true"] {
-  background: #f5f5f7;
-  color: #111;
-}
 .plan-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -198,11 +178,6 @@
   margin-top: 8px;
   font-size: 15px;
   color: #d2d2d7;
-}
-.plan-billing {
-  margin-top: 4px;
-  font-size: 13px;
-  color: #a1a1a6;
 }
 .plan-button {
   display: inline-grid;
@@ -281,7 +256,6 @@
   text-underline-offset: 4px;
 }
 
-.billing-switch button:focus-visible,
 .plan-button:focus-visible,
 .final-button:focus-visible,
 .company-contact:focus-visible {
@@ -372,7 +346,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .billing-switch button,
   .plan-button,
   .final-button {
     transition: none;

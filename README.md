@@ -118,3 +118,19 @@ Codex 환경의 **저장 및 게시**는 개발 환경을 재사용하기 위한
 영어 요청은 Worker가 초기 HTML 메타데이터를 영어로 변환하므로 JavaScript를 실행하지 않는 공유 봇도 영어 canonical/title/description을 받습니다. `/sitemap.xml`에는 한국어·영어 홈페이지와 기존 `/younghwa/`가 포함됩니다. 다운로드 자료의 기존 noindex 헤더와 파일은 유지합니다.
 
 검증: `npm run build`, `node --test tests/worker-routing.mjs`, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm test`. 로컬 Worker 확인은 `npx wrangler dev --local`을 사용합니다. 운영 배포 후 HTTP/HTTPS × apex/www, 언어 메타데이터, robots/sitemap MIME 타입, 영화패키지와 다운로드를 다시 확인해야 합니다. Google/Naver 소유 확인·사이트맵 제출과 색인 반영은 별도입니다.
+
+## 주문 페이지와 카드 결제
+
+`/order/`에서 모션 광고 제작을 주문합니다. 화면은 `public/order/`, 접수와 결제는 `worker/orders.js`, 관리 화면은 `/admin/`의 주문 탭입니다. 가격은 `worker/orders.js`의 `PLANS`가 기준이고, 화면 가격이 다르면 `tests/order.spec.ts`가 실패합니다.
+
+카드 결제는 나이스페이(Server 승인, Basic 인증)를 씁니다. 아래 값을 Cloudflare의 Variables and Secrets에 모두 Secret으로 넣어야 열리고(일반 변수는 다음 배포 때 지워집니다), 없으면 계좌이체 주문만 받습니다. 키는 저장소에 넣지 않습니다.
+
+- `NICEPAY_MODE`: `test`면 `/order/?card=test`에서만 카드가 보이고, `live`면 모든 손님에게 보입니다.
+- `NICEPAY_CLIENT_ID`, `NICEPAY_SECRET_KEY`: 나이스페이 관리자에서 발급한 키
+- 웹훅 주소: `https://www.selluplabs.com/api/payments/nicepay/webhook`
+
+카카오톡 문의: `contact.json`의 `kakaoChatUrl`에 채널 채팅 주소(`https://pf.kakao.com/_…/chat`)를 넣으면 주문 페이지와 홈페이지에 "카톡 문의" 버튼이 나타납니다. 비어 있으면 보이지 않습니다.
+
+새 주문이나 문의가 들어오면 `/admin/`에서 알림을 켠 기기로 웹 푸시를 보냅니다(`worker/alerts.js`). 별도 계정이나 비용이 없고, 알림에는 손님 정보를 담지 않습니다.
+
+`npm run test:worker`가 접수, 결제 승인, 망취소, 웹훅을 점검합니다.

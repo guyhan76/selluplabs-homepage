@@ -248,19 +248,31 @@ test("the final call to action starts on the web until the upgraded app is on Go
 test("comparison, steps and pricing state the confirmed figures", async ({
   page,
 }) => {
-  await expect(page.locator("#compare")).toContainText("1장 18,000원");
+  await expect(page.locator("#compare")).toContainText("1장 20,000원");
   await expect(page.locator("#compare")).toContainText("1장 약 1,700원");
   await expect(
-    page.locator("#compare a[href='https://kmong.com/gig/635586']"),
+    page.locator("#compare a[href='https://kmong.com/gig/465345']"),
   ).toHaveText("출처");
   await expect(page.locator("#how li")).toHaveCount(3);
   const pricing = page.locator("#pricing");
-  await expect(pricing.locator(".plan-card")).toHaveCount(3);
+  await expect(pricing.locator(".plan-list .plan-card")).toHaveCount(3);
+  await expect(pricing).toContainText("aiadcast로 직접 만들 때 요금");
+  await expect(
+    pricing.getByRole("link", { name: "제작 맡기기", exact: true }),
+  ).toHaveAttribute("href", "/order/");
+  await expect(pricing.locator(".credit-rates")).toHaveText(
+    "이미지 1장5크레딧모션 8초출시 예정16크레딧",
+  );
+  await expect(pricing.locator(".plan-credits")).toHaveText([
+    "100크레딧",
+    "250크레딧",
+    "500크레딧",
+  ]);
   await expect(pricing).toContainText("33,900");
   await expect(pricing).toContainText("이미지 20장 · 1장 약 1,700원");
-  await pricing.getByRole("button", { name: "연간", exact: true }).click();
-  await expect(pricing).toContainText("25,900");
-  await expect(pricing).toContainText("연 1,402,800원 결제");
+  // Only monthly plans are sold.
+  await expect(pricing).not.toContainText("연간");
+  await expect(pricing.getByRole("button")).toHaveCount(0);
   await expect(
     pricing.getByRole("link", { name: "플러스 시작하기" }),
   ).toHaveAttribute("href", WEB_STUDIO);
@@ -382,9 +394,9 @@ test("FAQ answers expand and collapse and navigation reaches the right section",
   const button = page.getByRole("button", { name: /어떤 이미지 비율로/ });
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#faq-answer-2")).toContainText("스토리 9:16");
+  await expect(page.locator("#faq-answer-3")).toContainText("스토리 9:16");
   await button.click();
-  await expect(page.locator("#faq-answer-2")).toBeHidden();
+  await expect(page.locator("#faq-answer-3")).toBeHidden();
   if (isMobile) {
     await page.getByRole("button", { name: "메뉴 열기" }).click();
     await page
@@ -435,11 +447,13 @@ test("layout fits narrow phones, tablets, and wide desktop screens", async ({
 test("company contact information is accurate and actionable in both languages", async ({
   page,
 }) => {
-  const address = "서울특별시 마포구 양화로 176 B2001-30호";
+  const address =
+    "서울특별시 마포구 양화로 176, 동교동 스타피카소 지하2층 비2001-30호 (동교동)";
   const footer = page.locator("footer");
   await expect(footer).toContainText(address);
+  await expect(footer).toContainText("통신판매업신고 2026-서울마포-2946");
   await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
-    "010-5635-6211",
+    "☎️ 010-5635-6211",
   );
   await expect(
     footer.locator("a[href='mailto:selluplabs@gmail.com']"),
@@ -465,7 +479,7 @@ test("company contact information is accurate and actionable in both languages",
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(footer).toContainText("176 Yanghwa-ro");
   await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
-    "+82 10-5635-6211",
+    "☎️ +82 10-5635-6211",
   );
   await expect(page.locator("#about")).toContainText("Certified venture company");
   await expect(page.locator("#about")).toContainText("1 patent application");

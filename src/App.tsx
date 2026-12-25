@@ -1,6 +1,6 @@
 import { useI18n } from "./i18n";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Mail, Menu, Plus, X } from "lucide-react";
+import { ArrowUpRight, Mail, Menu, MessageCircle, Plus, X } from "lucide-react";
 import { company } from "./config";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
@@ -26,6 +26,11 @@ const navigationCopy = [
 ];
 // Only the doubts the sections above do not already settle.
 const faqCopy = [
+  {
+    question: "직접 만들기와 제작 맡기기는 무엇이 다른가요?",
+    answer:
+      "직접 만들기는 aiadcast에서 손님이 광고 이미지를 만드는 월 요금제예요. 제작 맡기기는 사진을 보내 주시면 셀업랩스가 8초 광고 영상을 만들어 드리는 주문이고, 1편 49,500원이에요. 매달 릴스를 맡기는 숏폼 대행은 별도 상품이에요.",
+  },
   {
     question: "AI가 만든 티가 나거나 내 상품과 다르게 나오지 않나요?",
     answer:
@@ -279,6 +284,23 @@ export default function App() {
                 </span>
               </p>
               <p>
+                {t("통신판매업신고 ")}
+                {t(company.mailOrderNumber)}
+                <span>
+                  <a
+                    href={company.businessRecordUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("사업자정보 확인")}
+                  </a>
+                </span>
+                <span>
+                  {t("호스팅 제공 ")}
+                  {company.hosting}
+                </span>
+              </p>
+              <p>
                 {address}
                 <span>
                   {t("정보통신업 · AI 마케팅 콘텐츠 서비스 개발 및 운영")}
@@ -286,14 +308,34 @@ export default function App() {
               </p>
             </div>
             <div className="footer-contact-details">
-              <a href={company.phoneHref}>
+              {company.kakaoChatUrl && (
+                <a
+                  className="contact-line"
+                  href={company.kakaoChatUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="contact-line-icon" aria-hidden="true">
+                    <MessageCircle size={16} />
+                  </span>
+                  {t("카톡 문의")}
+                </a>
+              )}
+              <a className="contact-line" href={company.phoneHref}>
+                <span className="contact-line-icon" aria-hidden="true">☎️ </span>
                 {language === "en" ? company.phone : company.domesticPhone}
               </a>
-              <a href={`mailto:${company.email}`}>{company.email}</a>
+              <a className="contact-line" href={`mailto:${company.email}`}>
+                <span className="contact-line-icon" aria-hidden="true">
+                  <Mail size={16} />
+                </span>
+                {company.email}
+              </a>
             </div>
             <nav className="footer-policy-links" aria-label={t("서비스 정책")}>
               <a href="/privacy/">{t("개인정보처리방침")}</a>
               <a href="/terms/">{t("서비스 이용약관")}</a>
+              <a href="/order/#refund">{t("환불 규정")}</a>
             </nav>
             <span className="copyright">
               © {new Date().getFullYear()} selluplabs. All rights reserved.

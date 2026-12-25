@@ -1,0 +1,517 @@
+// Motion ad orders from /order/. An order is saved first, then paid by bank
+// transfer (the owner texts the account and marks it paid at /admin) or by card
+// through NICEPAY's "server approval" window.
+//
+// Card settings live in the Cloudflare dashboard, never in this repository:
+//   NICEPAY_MODE        "test" (sandbox) or "live"; card payment is off without it
+//   NICEPAY_CLIENT_ID   client key, issued for the server approval model
+//   NICEPAY_SECRET_KEY  secret key, Basic authentication
+// In test mode the card option appears only at /order/?card=test, so customers
+// never see it. Refunds are made in the NICEPAY merchant admin; its webhook
+// (/api/payments/nicepay/webhook) records them here.
+
+import contact from "../contact.json" with { type: "json" };
+import { alertOwner } from "./alerts.js";
+import { clean, clientKey, fromThisSite, json, minutesAgo, sameText, sha256 } from "./shared.js";
+
+// The price list. The page shows the same amounts (public/order/).
+export const PLANS = {
+  "motion-1": { name: "모션 광고 영상 1편", amount: 49_500 },
+  "motion-4": { name: "모션 광고 영상 4편 + 이미지 4장", amount: 196_000 },
+  "motion-8": { name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000 },
+};
+// Effective date of the terms the customer agreed to (public/terms).
+export const TERMS_VERSION = "2026-12-25";
+
+const DAY = 86_400_000;
+export const KEEP = {
+  photosDays: 90,
+  abandonedDays: 30, // card window opened, never paid
+  unpaidDays: 365,
+  paidDays: 1827, // five years, E-Commerce Act
+};
+const MAX_PHOTOS = 3;
+const MAX_PHOTO_BYTES = 1_500_000; // D1 rows hold up to 2 MB
+const MAX_REQUEST_BYTES = MAX_PHOTOS * MAX_PHOTO_BYTES + 50_000;
+const SEND_LIMIT = { minutes: 60, max: 8 };
+const DAILY_LIMIT = 200; // all visitors together, protects the storage
+
+/* Order states
+   awaiting   card window opened, not paid
+   approving  approval request in flight
+   check      the card result is unknown: look it up in the NICEPAY admin
+   new        bank transfer requested
+   paid · done · cancelled */
+const OPEN = ["new", "paid", "check", "approving"];
+
+const schemaReady = new WeakMap();
+function ensureSchema(db) {
+  if (!schemaReady.has(db)) {
+    const ready = db
+      .batch([
+        db.prepare(`CREATE TABLE IF NOT EXISTS orders (
+          number TEXT PRIMARY KEY,
+          request_id TEXT NOT NULL UNIQUE,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          plan TEXT NOT NULL,
+          amount INTEGER NOT NULL,
+          method TEXT NOT NULL,
+          mode TEXT NOT NULL DEFAULT 'live',
+          status TEXT NOT NULL,
+          name TEXT NOT NULL,
+          phone TEXT NOT NULL,
+          email TEXT NOT NULL,
+          product TEXT NOT NULL,
+          points TEXT NOT NULL DEFAULT '',
+          terms TEXT NOT NULL,
+          tid TEXT NOT NULL DEFAULT '',
+          paid_at TEXT,
+          refunded INTEGER NOT NULL DEFAULT 0,
+          client_key TEXT NOT NULL DEFAULT ''
+        )`),
+        db.prepare("CREATE INDEX IF NOT EXISTS orders_created ON orders (created_at)"),
+        db.prepare(`CREATE TABLE IF NOT EXISTS order_photos (
+          number TEXT NOT NULL,
+          position INTEGER NOT NULL,
+          created_at TEXT NOT NULL,
+          data BLOB NOT NULL,
+          PRIMARY KEY (number, position)
+        )`),
+      ])
+      .catch((error) => {
+        schemaReady.delete(db);
+        throw error;
+      });
+    schemaReady.set(db, ready);
+  }
+  return schemaReady.get(db);
+}
+
+// Retention promised in /privacy, run whenever orders are written or listed.
+async function tidy(db, now) {
+  const ago = (days) => new Date(now - days * DAY).toISOString();
+  await db.batch([
+    db.prepare("DELETE FROM order_photos WHERE created_at < ?").bind(ago(KEEP.photosDays)),
+    db
+      .prepare("DELETE FROM orders WHERE paid_at IS NULL AND status = 'awaiting' AND created_at < ?")
+      .bind(ago(KEEP.abandonedDays)),
+    db
+      .prepare("DELETE FROM orders WHERE paid_at IS NULL AND created_at < ?")
+      .bind(ago(KEEP.unpaidDays)),
+    db.prepare("DELETE FROM orders WHERE created_at < ?").bind(ago(KEEP.paidDays)),
+    db.prepare("DELETE FROM order_photos WHERE number NOT IN (SELECT number FROM orders)"),
+    db
+      .prepare("UPDATE orders SET client_key = '' WHERE client_key <> '' AND created_at < ?")
+      .bind(minutesAgo(now, 24 * 60)),
+  ]);
+}
+
+export function cardSettings(env) {
+  const mode = env.NICEPAY_MODE;
+  const clientId = env.NICEPAY_CLIENT_ID?.trim();
+  const secret = env.NICEPAY_SECRET_KEY?.trim();
+  if ((mode !== "test" && mode !== "live") || !clientId || !secret) return null;
+  return {
+    mode,
+    clientId,
+    secret,
+    api: mode === "live" ? "https://api.nicepay.co.kr" : "https://sandbox-api.nicepay.co.kr",
+  };
+}
+
+// S261228-7KQ2MD: the date in Korea and six characters without look-alikes.
+function orderNumber(now) {
+  const day = new Date(now + 9 * 3_600_000).toISOString().slice(2, 10).replace(/-/g, "");
+  const letters = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const random = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => letters[b % 32]).join("");
+  return `S${day}-${random}`;
+}
+
+export function validateOrder(form) {
+  const text = (name, max) => clean(form.get(name), max);
+  const order = {
+    requestId: text("requestId", 36),
+    plan: text("plan", 20),
+    method: text("method", 20),
+    name: text("name", 100),
+    phone: text("phone", 30),
+    email: text("email", 200),
+    product: text("product", 100),
+    points: text("points", 1000),
+  };
+  const errors = [];
+  if (!/^[0-9a-f-]{36}$/.test(order.requestId)) errors.push("requestId");
+  if (!Object.hasOwn(PLANS, order.plan)) errors.push("plan");
+  if (order.method !== "transfer" && order.method !== "card") errors.push("method");
+  if (!order.name || order.name.length > 100) errors.push("name");
+  if (!/^(01\d{8,9}|821\d{8,9})$/.test(order.phone.replace(/\D/g, ""))) errors.push("phone");
+  if (order.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.email)) errors.push("email");
+  if (!order.product || order.product.length > 100) errors.push("product");
+  if (order.points.length > 1000) errors.push("points");
+  if (form.get("agree") !== "yes") errors.push("agree");
+  if (form.get("rights") !== "yes") errors.push("rights");
+  return { order, errors };
+}
+
+// The page sends JPEGs only; check the bytes, not the claimed type.
+async function readPhotos(form) {
+  const files = form.getAll("photos");
+  if (files.length > MAX_PHOTOS) return null;
+  const photos = [];
+  for (const file of files) {
+    if (typeof file === "string" || !file.size || file.size > MAX_PHOTO_BYTES) return null;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return null;
+    photos.push(bytes);
+  }
+  return photos;
+}
+
+const receipt = (row, card, origin) => ({
+  number: row.number,
+  method: row.method,
+  ...(card && row.method === "card" && row.status === "awaiting"
+    ? {
+        payment: {
+          clientId: card.clientId,
+          method: "card",
+          orderId: row.number,
+          amount: row.amount,
+          goodsName: PLANS[row.plan].name,
+          buyerName: row.name.slice(0, 10),
+          buyerTel: row.phone.replace(/\D/g, ""),
+          buyerEmail: row.email.length <= 60 ? row.email : "",
+          returnUrl: `${origin}/api/payments/nicepay/return`,
+        },
+      }
+    : {}),
+});
+
+async function createOrder(request, env, now, later) {
+  if (!fromThisSite(request)) return json({ error: "forbidden" }, 403);
+  if (!(request.headers.get("content-type") || "").includes("multipart/form-data"))
+    return json({ error: "invalid" }, 400);
+  if (Number(request.headers.get("content-length") || 0) > MAX_REQUEST_BYTES)
+    return json({ error: "too_large" }, 413);
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return json({ error: "invalid" }, 400);
+  }
+  // A field people never see; bots that fill it get a quiet success.
+  if (clean(form.get("website"), 200)) return json({ number: orderNumber(now), method: "transfer" }, 201);
+  const { order, errors } = validateOrder(form);
+  const photos = await readPhotos(form);
+  if (!photos) errors.push("photos");
+  if (errors.length) return json({ error: "invalid", fields: errors }, 400);
+  const card = cardSettings(env);
+  if (order.method === "card" && !card) return json({ error: "card_unavailable" }, 409);
+
+  const db = env.DB;
+  const origin = new URL(request.url).origin;
+  await ensureSchema(db);
+  await tidy(db, now);
+  // The same request sent twice (a lost reply, a double tap) is one order.
+  const existing = await db
+    .prepare("SELECT * FROM orders WHERE request_id = ?")
+    .bind(order.requestId)
+    .first();
+  if (existing) return json(receipt(existing, card, origin));
+
+  const key = await clientKey(request, now);
+  const count = async (sql, ...values) => (await db.prepare(sql).bind(...values).first())?.n ?? 0;
+  if (
+    (await count(
+      "SELECT COUNT(*) AS n FROM orders WHERE client_key = ? AND created_at >= ?",
+      key,
+      minutesAgo(now, SEND_LIMIT.minutes),
+    )) >= SEND_LIMIT.max ||
+    (await count("SELECT COUNT(*) AS n FROM orders WHERE created_at >= ?", minutesAgo(now, 24 * 60))) >=
+      DAILY_LIMIT
+  )
+    return json({ error: "too_many" }, 429);
+
+  // Paying again after closing the card window replaces the first attempt, so
+  // a window left open somewhere can no longer charge the customer.
+  const replaces = clean(form.get("replaces"), 36);
+  if (replaces) {
+    await db.prepare("DELETE FROM orders WHERE request_id = ? AND status = 'awaiting'").bind(replaces).run();
+    const settled = await db
+      .prepare("SELECT status FROM orders WHERE request_id = ? AND method = 'card'")
+      .bind(replaces)
+      .first();
+    if (settled && settled.status !== "cancelled") return json({ error: "in_payment" }, 409);
+  }
+
+  const at = new Date(now).toISOString();
+  const row = {
+    number: orderNumber(now),
+    ...order,
+    amount: PLANS[order.plan].amount,
+    status: order.method === "card" ? "awaiting" : "new",
+  };
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO orders (number, request_id, created_at, updated_at, plan, amount, method, mode,
+           status, name, phone, email, product, points, terms, client_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        row.number, row.requestId, at, at, row.plan, row.amount, row.method,
+        row.method === "card" ? card.mode : "live",
+        row.status, row.name, row.phone, row.email, row.product, row.points, TERMS_VERSION, key,
+      ),
+    ...photos.map((bytes, index) =>
+      db
+        .prepare("INSERT INTO order_photos (number, position, created_at, data) VALUES (?, ?, ?, ?)")
+        .bind(row.number, index + 1, at, bytes.buffer),
+    ),
+  ]);
+  // A card order is announced once it is paid.
+  if (row.method === "transfer") later(alertOwner(env, now));
+  return json(receipt(row, card, origin), 201);
+}
+
+// Moves an order only from the states given, so repeated or late messages
+// about the same payment cannot change it twice.
+async function move(db, number, from, to, now, extra = {}) {
+  const columns = Object.keys(extra);
+  const result = await db
+    .prepare(
+      `UPDATE orders SET status = ?, updated_at = ?${columns.map((c) => `, ${c} = ?`).join("")}
+       WHERE number = ? AND status IN (${from.map(() => "?").join(", ")})`,
+    )
+    .bind(to, new Date(now).toISOString(), ...Object.values(extra), number, ...from)
+    .run();
+  return Boolean(result.meta?.changes);
+}
+
+async function nicepay(card, path, body) {
+  const response = await fetch(card.api + path, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json;charset=utf-8",
+      authorization: `Basic ${btoa(`${card.clientId}:${card.secret}`)}`,
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000),
+  });
+  return await response.json();
+}
+
+// The customer's browser comes back here from the card window. Nothing is
+// charged until the approval call below succeeds.
+async function cardReturn(request, env, now, later) {
+  const origin = new URL(request.url).origin;
+  const back = (result, number = "") =>
+    new Response(null, {
+      status: 303,
+      headers: {
+        location: `${origin}/order/?result=${result}${number ? `&number=${encodeURIComponent(number)}` : ""}`,
+        "cache-control": "no-store",
+      },
+    });
+  const card = cardSettings(env);
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return back("failed");
+  }
+  if (!card) return back("failed");
+  const value = (name) => clean(form.get(name), 500);
+  if (value("authResultCode") !== "0000") return back("failed");
+
+  const db = env.DB;
+  await ensureSchema(db);
+  const order = await db
+    .prepare("SELECT * FROM orders WHERE number = ? AND method = 'card'")
+    .bind(value("orderId"))
+    .first();
+  const tid = value("tid");
+  const signature = await sha256(value("authToken") + card.clientId + value("amount") + card.secret);
+  if (
+    !order ||
+    order.mode !== card.mode ||
+    !/^[\w-]{1,30}$/.test(tid) ||
+    value("clientId") !== card.clientId ||
+    value("amount") !== String(order.amount) ||
+    !sameText(value("signature"), signature)
+  )
+    return back("failed");
+  if (order.status === "paid" || order.status === "done") return back("paid", order.number);
+  // A reload of this step must not approve twice.
+  if (!(await move(db, order.number, ["awaiting"], "approving", now, { tid })))
+    return back(order.status === "cancelled" ? "failed" : "check", order.number);
+
+  let answer;
+  try {
+    answer = await nicepay(card, `/v1/payments/${tid}`, { amount: order.amount });
+    if (typeof answer?.resultCode !== "string") throw new Error("unexpected approval answer");
+  } catch (error) {
+    // No clear answer: ask NICEPAY to undo it, as its manual requires.
+    console.error("nicepay approval unclear", order.number, String(error));
+    const undone = await nicepay(card, "/v1/payments/netcancel", { orderId: order.number }).catch(() => null);
+    if (undone?.resultCode === "0000") {
+      await move(db, order.number, ["approving"], "cancelled", now);
+      return back("failed");
+    }
+    await move(db, order.number, ["approving"], "check", now);
+    later(alertOwner(env, now));
+    return back("check", order.number);
+  }
+  if (answer.resultCode !== "0000") {
+    console.error("nicepay approval refused", order.number, answer.resultCode);
+    await move(db, order.number, ["approving"], "awaiting", now);
+    return back("failed");
+  }
+  if (answer.status !== "paid" || Number(answer.amount) !== order.amount || answer.orderId !== order.number) {
+    console.error("nicepay approval mismatch", order.number, answer.status);
+    await move(db, order.number, ["approving"], "check", now);
+    later(alertOwner(env, now));
+    return back("check", order.number);
+  }
+  await move(db, order.number, ["approving"], "paid", now, { paid_at: new Date(now).toISOString() });
+  later(alertOwner(env, now));
+  return back("paid", order.number);
+}
+
+// NICEPAY reports payments and refunds here and expects the text "OK".
+// Unsigned or unknown messages (its registration test) are ignored.
+async function cardWebhook(request, env, now) {
+  const ok = () => new Response("OK", { headers: { "content-type": "text/html;charset=utf-8" } });
+  const card = cardSettings(env);
+  if (!card) return ok();
+  let event;
+  try {
+    event = JSON.parse(await request.text());
+  } catch {
+    return ok();
+  }
+  const { tid, amount, ediDate, signature, status, orderId, balanceAmt } = event ?? {};
+  if (typeof signature !== "string" || typeof orderId !== "string") return ok();
+  if (!sameText(signature, await sha256(`${tid}${amount}${ediDate}${card.secret}`))) return ok();
+  const db = env.DB;
+  await ensureSchema(db);
+  const order = await db
+    .prepare("SELECT * FROM orders WHERE number = ? AND method = 'card'")
+    .bind(orderId)
+    .first();
+  // The signature does not cover the order number, so the payment key must be
+  // the one this order was approved with.
+  if (!order || order.mode !== card.mode || !order.tid || order.tid !== tid) return ok();
+  const at = new Date(now).toISOString();
+  if (status === "paid" && Number(amount) === order.amount)
+    await move(db, orderId, ["awaiting", "approving", "check"], "paid", now, { paid_at: at });
+  if (status === "cancelled")
+    await move(db, orderId, ["awaiting", "approving", "check", "paid", "done"], "cancelled", now, {
+      refunded: order.paid_at ? order.amount : 0,
+    });
+  const balance = Number(balanceAmt ?? NaN);
+  if (status === "partialCancelled" && Number.isInteger(balance) && balance >= 0)
+    await db
+      .prepare("UPDATE orders SET refunded = ?, updated_at = ? WHERE number = ?")
+      .bind(Math.max(0, order.amount - balance), at, orderId)
+      .run();
+  return ok();
+}
+
+export async function handleOrders(request, env, path, now, later) {
+  if (path === "/api/orders/options") {
+    if (request.method !== "GET") return json({ error: "method" }, 405, { allow: "GET" });
+    return json({ card: cardSettings(env)?.mode ?? "off", kakao: contact.kakaoChatUrl });
+  }
+  const routes = {
+    "/api/orders": createOrder,
+    "/api/payments/nicepay/return": cardReturn,
+    "/api/payments/nicepay/webhook": cardWebhook,
+  };
+  if (!Object.hasOwn(routes, path)) return json({ error: "not_found" }, 404);
+  if (request.method !== "POST") return json({ error: "method" }, 405, { allow: "POST" });
+  return await routes[path](request, env, now, later);
+}
+
+// ---- Owner's side (the caller has already checked the admin session) ----
+
+async function listOrders(url, env, now) {
+  const db = env.DB;
+  await tidy(db, now);
+  const filters = {
+    open: `WHERE status IN (${OPEN.map((s) => `'${s}'`).join(", ")})`,
+    done: "WHERE status IN ('done', 'cancelled')",
+    all: "",
+  };
+  const filter = filters[url.searchParams.get("status")] ?? filters.open;
+  const rows = await db
+    .prepare(
+      `SELECT number, created_at, plan, amount, method, mode, status, name, phone, email, product, points,
+         tid, paid_at, refunded,
+         (SELECT COUNT(*) FROM order_photos p WHERE p.number = orders.number) AS photos
+       FROM orders ${filter} ORDER BY created_at DESC LIMIT 300`,
+    )
+    .all();
+  const open = await db.prepare(`SELECT COUNT(*) AS n FROM orders ${filters.open}`).first();
+  return json({
+    orders: (rows.results || []).map((row) => ({ ...row, planName: PLANS[row.plan]?.name ?? row.plan })),
+    open: open?.n ?? 0,
+  });
+}
+
+// What the owner may record by hand. Card payments and refunds come from
+// NICEPAY, so for those only "delivered" and the unclear cases are manual.
+const APPROVAL_MINUTES = 2; // longer than the approval and undo calls can take
+const MANUAL = {
+  transfer: { paid: ["new"], done: ["paid"], cancelled: ["new", "paid"] },
+  card: { paid: ["check", "approving"], done: ["paid"], cancelled: ["check", "approving"] },
+};
+async function updateOrder(request, env, number, now) {
+  let input;
+  try {
+    input = await request.json();
+  } catch {
+    return json({ error: "invalid" }, 400);
+  }
+  const db = env.DB;
+  const order = await db.prepare("SELECT method, status, updated_at FROM orders WHERE number = ?").bind(number).first();
+  if (!order) return json({ error: "not_found" }, 404);
+  const allowed = MANUAL[order.method];
+  if (!Object.hasOwn(allowed, input?.status ?? "")) return json({ error: "invalid" }, 400);
+  if (order.status === "approving" && order.updated_at > minutesAgo(now, APPROVAL_MINUTES))
+    return json({ error: "conflict" }, 409);
+  const extra = input.status === "paid" ? { paid_at: new Date(now).toISOString() } : {};
+  return (await move(db, number, allowed[input.status], input.status, now, extra))
+    ? json({ ok: true })
+    : json({ error: "conflict" }, 409);
+}
+
+export async function handleAdminOrders(request, env, path, now) {
+  await ensureSchema(env.DB);
+  if (path === "/api/admin/orders" && request.method === "GET")
+    return await listOrders(new URL(request.url), env, now);
+  const photo = path.match(/^\/api\/admin\/orders\/([\w-]+)\/photos\/(\d)$/);
+  if (photo && request.method === "GET") {
+    const row = await env.DB
+      .prepare("SELECT data FROM order_photos WHERE number = ? AND position = ?")
+      .bind(photo[1], Number(photo[2]))
+      .first();
+    if (!row) return json({ error: "not_found" }, 404);
+    // D1 returns a BLOB as an array of numbers.
+    return new Response(new Uint8Array(row.data), {
+      headers: {
+        "content-type": "image/jpeg",
+        "content-disposition": `inline; filename="${photo[1]}-${photo[2]}.jpg"`,
+        "x-content-type-options": "nosniff",
+        "cache-control": "no-store",
+      },
+    });
+  }
+  const item = path.match(/^\/api\/admin\/orders\/([\w-]+)$/);
+  if (item && request.method === "PATCH") {
+    if (!fromThisSite(request)) return json({ error: "forbidden" }, 403);
+    return await updateOrder(request, env, item[1], now);
+  }
+  return json({ error: "not_found" }, 404);
+}

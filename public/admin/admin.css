@@ -228,3 +228,43 @@ code {
   text-align: center;
   color: #6e6e73;
 }
+.switch {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+.switch[hidden] {
+  display: none;
+}
+.switch button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6e6e73;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+.switch button[aria-current] {
+  color: #1d1d1f;
+}
+.switch span {
+  color: #b8480f;
+}
+.photos {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.photos img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.alerts {
+  margin: 14px 0 0;
+}

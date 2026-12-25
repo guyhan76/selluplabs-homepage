@@ -1405,16 +1405,6 @@ body:has(dialog[open]) {
 .form-status:empty {
   display: none;
 }
-.dialog-email {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 23px;
-  padding-top: 21px;
-  border-top: 1px solid #d7dbe3;
-  font-size: 13px;
-  color: #545e70;
-}
 .app-dialog {
   width: 900px;
 }
@@ -2768,9 +2758,6 @@ body:has(dialog[open]) {
   }
   .copy-button {
     font-size: 11px;
-  }
-  .dialog-email {
-    font-size: 12px;
   }
   .app-dialog[open] {
     grid-template-columns: 1fr;

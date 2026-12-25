@@ -25,6 +25,8 @@
   let pendingDelete = null;
 
   const show = (view) => {
+    // public/admin/orders.js follows the sign-in state through this event.
+    document.dispatchEvent(new CustomEvent("admin:view", { detail: view }));
     for (const id of ["login", "setup", "inbox"]) $(id).hidden = id !== view;
     $("logout").hidden = view !== "inbox";
   };
@@ -113,7 +115,7 @@
     }
     show("inbox");
     $("inbox-message").textContent = "";
-    $("count-new").textContent = data.counts.new;
+    $("count-new").textContent = $("count-inquiries").textContent = data.counts.new;
     $("count-done").textContent = data.counts.done;
     $("retention").textContent = `문의는 접수 후 ${Math.round(data.retentionDays / 365)}년이 지나면 자동으로 삭제됩니다.`;
     pendingDelete = null;
@@ -135,10 +137,10 @@
     load();
   }
 
-  for (const tab of document.querySelectorAll("[role=tab]")) {
+  for (const tab of document.querySelectorAll("[role=tab][data-status]")) {
     tab.addEventListener("click", () => {
       status = tab.dataset.status;
-      for (const other of document.querySelectorAll("[role=tab]"))
+      for (const other of document.querySelectorAll("[role=tab][data-status]"))
         other.setAttribute("aria-selected", String(other === tab));
       load();
     });
