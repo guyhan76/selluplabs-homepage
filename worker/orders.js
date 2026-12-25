@@ -21,7 +21,7 @@ export const PLANS = {
   "motion-8": { name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000 },
 };
 // Effective date of the terms the customer agreed to (public/terms).
-export const TERMS_VERSION = "2026-12-28";
+export const TERMS_VERSION = "2026-12-25";
 
 const DAY = 86_400_000;
 export const KEEP = {
