@@ -1,5 +1,5 @@
 import { useI18n } from "./i18n";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, RefObject } from "react";
 import {
   ArrowUpRight,
@@ -12,6 +12,30 @@ import {
   X,
 } from "lucide-react";
 import { company } from "./config";
+
+type InquiryField = "name" | "phone" | "email" | "message";
+const inquiryFields: InquiryField[] = ["name", "phone", "email", "message"];
+const fieldErrors: Record<InquiryField | "contact", string> = {
+  name: "이름이나 회사명을 적어주세요.",
+  contact: "연락처나 이메일 중 하나는 꼭 적어주세요.",
+  phone: "연락처를 숫자 8자리 이상으로 적어주세요.",
+  email: "이메일 주소를 다시 확인해주세요.",
+  message: "문의 내용을 적어주세요.",
+};
+// The same rules as validateInquiry in worker/inquiries.js. The form checks
+// them itself so that every refusal is written in the window.
+function checkInquiry(form: Record<InquiryField, string>) {
+  const errors: Partial<Record<InquiryField, string>> = {};
+  const phone = form.phone.trim();
+  const email = form.email.trim();
+  if (!form.name.trim()) errors.name = fieldErrors.name;
+  if (!phone && !email) errors.phone = fieldErrors.contact;
+  if (phone && !(/^[0-9+()\-.\s]{8,30}$/.test(phone) && phone.replace(/\D/g, "").length >= 8))
+    errors.phone = fieldErrors.phone;
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = fieldErrors.email;
+  if (!form.message.trim()) errors.message = fieldErrors.message;
+  return errors;
+}
 
 export function ContactDialog({
   dialogRef,
@@ -26,6 +50,8 @@ export function ContactDialog({
     "idle",
   );
   const [status, setStatus] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<InquiryField, string>>>({});
+  const formRef = useRef<HTMLFormElement>(null);
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -85,8 +111,12 @@ export function ContactDialog({
   const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`[${t("셀업랩스")}] ${inquiryType} — ${form.name}`)}&body=${encodeURIComponent(body)}`;
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!form.phone.trim() && !form.email.trim()) {
-      setStatus("연락처나 이메일 중 하나는 꼭 적어주세요.");
+    const found = checkInquiry(form);
+    setErrors(found);
+    const first = inquiryFields.find((name) => found[name]);
+    if (first) {
+      setStatus("");
+      formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
     setState("sending");
@@ -131,16 +161,33 @@ export function ContactDialog({
       );
     }
   };
+  const change = (name: InquiryField, value: string) => {
+    setForm({ ...form, [name]: value });
+    const left = { ...errors, [name]: undefined };
+    // An email also settles "a phone number or an email".
+    if (name === "email" && left.phone === fieldErrors.contact) left.phone = undefined;
+    setErrors(left);
+  };
+  const invalid = (name: InquiryField) =>
+    errors[name]
+      ? { "aria-invalid": true, "aria-describedby": `contact-${name}-error` }
+      : {};
+  const fieldError = (name: InquiryField) =>
+    errors[name] && (
+      <p className="field-error" id={`contact-${name}-error`}>
+        {t(errors[name])}
+      </p>
+    );
+  // A click outside does not close this window: a visitor who misses a field,
+  // or drags a selection past the edge, must not lose sight of the draft.
   return (
     <dialog
       ref={dialogRef}
       className="contact-dialog"
       aria-labelledby="contact-dialog-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dialogRef.current?.close();
-      }}
       onClose={() => {
         setStatus("");
+        setErrors({});
         setCopied(false);
         if (state === "sent") {
           setState("idle");
@@ -186,47 +233,59 @@ export function ContactDialog({
           </button>
         </div>
       ) : (
-        <form onSubmit={submit}>
+        <form ref={formRef} onSubmit={submit} noValidate>
           <div className="form-row">
-            <label>
-              {t("이름 / 회사명")}
-              <input
-                required
-                name="name"
-                autoComplete="organization"
-                maxLength={100}
-                value={form.name}
-                placeholder={t("이름 또는 회사명")}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            </label>
-            <label>
-              {t("연락처")}
-              <input
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                maxLength={30}
-                value={form.phone}
-                placeholder="010-0000-0000"
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-            </label>
+            <div className="field">
+              <label>
+                {t("이름 / 회사명")}
+                <input
+                  required
+                  name="name"
+                  {...invalid("name")}
+                  autoComplete="organization"
+                  maxLength={100}
+                  value={form.name}
+                  placeholder={t("이름 또는 회사명")}
+                  onChange={(e) => change("name", e.target.value)}
+                />
+              </label>
+              {fieldError("name")}
+            </div>
+            <div className="field">
+              <label>
+                {t("연락처")}
+                <input
+                  name="phone"
+                  {...invalid("phone")}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={30}
+                  value={form.phone}
+                  placeholder="010-0000-0000"
+                  onChange={(e) => change("phone", e.target.value)}
+                />
+              </label>
+              {fieldError("phone")}
+            </div>
           </div>
           <div className="form-row">
-            <label>
-              {t("회신 이메일")}
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                maxLength={200}
-                value={form.email}
-                placeholder="name@company.com"
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-            </label>
+            <div className="field">
+              <label>
+                {t("회신 이메일")}
+                <input
+                  name="email"
+                  {...invalid("email")}
+                  type="email"
+                  autoComplete="email"
+                  maxLength={200}
+                  value={form.email}
+                  placeholder="name@company.com"
+                  onChange={(e) => change("email", e.target.value)}
+                />
+              </label>
+              {fieldError("email")}
+            </div>
             <label>
               {t("문의 유형")}
               <span className="select-wrap">
@@ -244,19 +303,22 @@ export function ContactDialog({
               </span>
             </label>
           </div>
-          <label>
-            {t("문의 내용")}
-            <textarea
-              required
-              name="message"
-              rows={4}
-              minLength={5}
-              maxLength={2000}
-              value={form.message}
-              placeholder={t(kind.prompt)}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
-            />
-          </label>
+          <div className="field">
+            <label>
+              {t("문의 내용")}
+              <textarea
+                required
+                name="message"
+                {...invalid("message")}
+                rows={4}
+                maxLength={2000}
+                value={form.message}
+                placeholder={t(kind.prompt)}
+                onChange={(e) => change("message", e.target.value)}
+              />
+            </label>
+            {fieldError("message")}
+          </div>
           {/* Hidden from people; bots that fill it are ignored. */}
           <input
             className="inquiry-trap"

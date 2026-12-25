@@ -95,7 +95,11 @@ export function validateInquiry(input) {
   };
   const errors = [];
   if (!inquiry.name || inquiry.name.length > 100) errors.push("name");
-  if (inquiry.phone && !/^[0-9+()\-.\s]{8,30}$/.test(inquiry.phone)) errors.push("phone");
+  if (
+    inquiry.phone &&
+    !(/^[0-9+()\-.\s]{8,30}$/.test(inquiry.phone) && inquiry.phone.replace(/\D/g, "").length >= 8)
+  )
+    errors.push("phone");
   if (
     inquiry.email &&
     (inquiry.email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inquiry.email))
@@ -103,7 +107,7 @@ export function validateInquiry(input) {
     errors.push("email");
   if (!inquiry.phone && !inquiry.email) errors.push("contact");
   if (!TYPES.has(inquiry.type)) errors.push("type");
-  if (inquiry.message.length < 5 || inquiry.message.length > 2000) errors.push("message");
+  if (!inquiry.message || inquiry.message.length > 2000) errors.push("message");
   return { inquiry, errors };
 }
 
