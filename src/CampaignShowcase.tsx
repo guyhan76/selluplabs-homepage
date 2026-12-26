@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useI18n } from "./i18n";
-import { company } from "./config";
+import { StartButton, StartHint, StartLabel } from "./start";
 import { GeneratedShowcase } from "./GeneratedShowcase";
 import { DetailShowcase, detailPages } from "./DetailShowcase";
 import { MotionShowcase } from "./MotionShowcase";
@@ -316,9 +316,10 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
             <br />
             {t("상세페이지도 디자이너 없이 만드세요.")}
           </p>
-          <a className="studio-button" href={company.studioUrl}>
-            {t("광고 만들기")}
-          </a>
+          <StartButton className="studio-button">
+            <StartLabel />
+          </StartButton>
+          <StartHint />
           <p className="hero-facts">
             {t("이미지 1장 2,190원 · 상업적 이용 가능")}
           </p>
@@ -470,9 +471,9 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
                 { count: singles.length },
               )}
             </p>
-            <a className="plain-action" href={company.studioUrl + "#create"}>
+            <StartButton className="plain-action" page="create">
               {t("원페이지 만들기")} <ArrowUpRight size={17} />
-            </a>
+            </StartButton>
           </header>
 
           {singleView === "rail" ? (
@@ -611,9 +612,9 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
                 { categories: generatedCategories.length, count: totalExamples },
               )}
             </p>
-            <a className="plain-action" href={company.studioUrl + "#create"}>
+            <StartButton className="plain-action" page="create">
               {t("포장재 광고 만들기")} <ArrowUpRight size={17} />
-            </a>
+            </StartButton>
           </header>
 
           {packagingView === "rail" ? (
@@ -725,9 +726,9 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
                 "첫 장에서 시선을 끌고, 마지막 장에서 구매나 상담으로 안내합니다. 캠페인을 골라 처음부터 끝까지 넘겨보세요.",
               )}
             </p>
-            <a className="plain-action" href={company.studioUrl + "#carousel"}>
+            <StartButton className="plain-action" page="carousel">
               {t("캐러셀 만들기")} <ArrowUpRight size={17} />
-            </a>
+            </StartButton>
           </header>
           <div className="wrap series-layout">
           <div className="series-picker">

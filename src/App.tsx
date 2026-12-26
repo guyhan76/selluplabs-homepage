@@ -2,6 +2,7 @@ import { useI18n } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Mail, Menu, MessageCircle, Plus, X } from "lucide-react";
 import { company } from "./config";
+import { LoginLink } from "./start";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
 import { ShortformSection } from "./ShortformSection";
@@ -170,6 +171,7 @@ export default function App() {
                 EN
               </button>
             </div>
+            <LoginLink className="header-login" />
             <button
               type="button"
               className="header-contact"
@@ -213,6 +215,9 @@ export default function App() {
               <ArrowUpRight size={18} />
             </a>
           ))}
+          <LoginLink className="mobile-login">
+            <ArrowUpRight size={18} />
+          </LoginLink>
         </nav>
       </header>
       <main id="main">

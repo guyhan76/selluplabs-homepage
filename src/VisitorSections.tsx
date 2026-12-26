@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
+import { BuyCredits, StartButton, StartHint, StartLabel } from "./start";
 
 /* Everything below the format examples, written the way a product page
    reads: one large line, one short line, the number that matters, one
@@ -184,16 +185,9 @@ export function PricingSection() {
             </li>
           ))}
         </ul>
-        <a
-          className="plan-button credit-button"
-          href={company.playUrl ?? company.studioUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t("Google Play에서 앱 설치")}
-        </a>
+        <BuyCredits className="plan-button credit-button" />
         <p className="lean-footnote">
-          {t("한 번 결제 · 부가세 포함. 크레딧은 안드로이드 앱 안에서만 살 수 있습니다. PC와 아이폰 웹에서는 아직 살 수 없습니다. 월 요금제는 준비 중입니다.")}
+          {t("한 번 결제 · 부가세 포함. 안드로이드 앱에서 충전한 크레딧은 같은 계정으로 PC와 아이폰 웹에서도 쓸 수 있습니다. 월 요금제는 준비 중입니다.")}
         </p>
         <div className="plan-card order-card">
           <h3>{t("제작이 필요하면, 맡기세요.")}</h3>
@@ -215,8 +209,6 @@ export function PricingSection() {
 
 export function FinalCta() {
   const { t } = useI18n();
-  // Google Play once the upgraded app is released, the web studio until then.
-  const startUrl = company.playUrl ?? company.studioUrl;
   return (
     <section
       className="lean-section final-cta"
@@ -229,20 +221,11 @@ export function FinalCta() {
           <br />
           <span>{t("당신의 상품입니다.")}</span>
         </h2>
-        <a
-          className="final-button"
-          href={startUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {company.playUrl ? t("Google Play에서 설치") : t("지금 광고 만들기")}
+        <StartButton className="final-button">
+          <StartLabel />
           <ArrowUpRight size={18} aria-hidden="true" />
-        </a>
-        <p className="lean-footnote">
-          {company.playUrl
-            ? t("아이폰과 PC는 웹에서 이용할 수 있어요.")
-            : t("웹에서 바로 · iOS 준비 중")}
-        </p>
+        </StartButton>
+        <StartHint />
       </div>
     </section>
   );

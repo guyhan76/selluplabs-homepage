@@ -26,9 +26,8 @@ export const company = {
   // Google Play page of the upgraded aiadcast app
   // (com.selluplabs.aiadcast.next). The older listing with the same name
   // (kr.co.beehivecorp.aiadcast) is the early model and must not be offered.
-  playUrl: (import.meta.env.VITE_PLAY_URL?.trim() ||
-    "https://play.google.com/store/apps/details?id=com.selluplabs.aiadcast.next") as
-    | string
-    | null,
+  playUrl:
+    import.meta.env.VITE_PLAY_URL?.trim() ||
+    "https://play.google.com/store/apps/details?id=com.selluplabs.aiadcast.next",
   patent: "10-2026-0158120",
 } as const;

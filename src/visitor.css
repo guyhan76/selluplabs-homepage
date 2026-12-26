@@ -478,3 +478,128 @@
 .inquiry-sent .button {
   margin-top: 8px;
 }
+
+/* Starting: the button is a link on a phone and opens a window on a PC, so
+   both kinds must look the same. */
+button.studio-button,
+button.plain-action,
+button.final-button,
+button.plan-button,
+button.case-install {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+button.plain-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  background: none;
+}
+.start-hint {
+  margin-top: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #1d1d1f;
+  word-break: keep-all;
+}
+.start-hint + .hero-facts {
+  margin-top: 6px;
+}
+.final-cta .start-hint {
+  color: #f5f5f7;
+}
+.header-login {
+  color: #1d1d1f;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.header-login:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.start-dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  padding: 44px 40px 32px;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: #1d1d1f;
+  text-align: center;
+  word-break: keep-all;
+}
+.start-dialog h2 {
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+.start-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 28px;
+}
+.start-ways section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 24px;
+  border-radius: 18px;
+  background: #f5f5f7;
+}
+.start-ways h3 {
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.start-ways p {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #55555b;
+}
+.start-qr {
+  display: block;
+  margin-top: 18px;
+  border-radius: 12px;
+  overflow: hidden;
+  line-height: 0;
+}
+.start-ways .studio-button {
+  margin-block: auto;
+}
+.start-note {
+  margin-top: 22px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.buy-steps {
+  display: grid;
+  gap: 8px;
+  width: fit-content;
+  margin: 22px auto 0;
+  padding-left: 20px;
+  list-style: decimal;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.buy-steps ~ .start-qr {
+  width: fit-content;
+  margin-inline: auto;
+}
+@media (max-width: 1100px) {
+  .header-login {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .start-dialog {
+    padding: 40px 20px 24px;
+  }
+  .start-ways {
+    grid-template-columns: 1fr;
+  }
+}
