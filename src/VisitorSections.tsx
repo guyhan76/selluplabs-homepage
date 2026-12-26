@@ -156,7 +156,6 @@ export function PricingSection() {
           <div>
             <dt>
               {t("모션 {seconds}초", { seconds: String(MOTION_SECONDS) })}
-              <small>{t("출시 예정")}</small>
             </dt>
             <dd>
               {t("{credits}크레딧", {
