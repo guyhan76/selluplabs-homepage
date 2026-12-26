@@ -16,26 +16,28 @@ import { BuyCredits, StartButton, StartHint, StartLabel } from "./start";
 const IMAGE_CREDITS = 5;
 const MOTION_CREDITS_PER_SECOND = 2;
 const MOTION_SECONDS = 8;
-// One-time credit packs sold in the Android app (Play Console products
-// topup_50 to topup_500), smallest first. The monthly plans are left out until
-// they can be bought.
-const packs = [
-  { credits: 50, price: 21900 },
-  { credits: 100, price: 41900 },
-  { credits: 250, price: 94500 },
-  { credits: 500, price: 169000 },
+// What the Android app sells: three monthly plans (Play Console plan_basic,
+// plan_business, plan_ultra) and one one-time pack (topup_100).
+const offers = [
+  { name: "베이직", monthly: true, credits: 100, price: 39800 },
+  { name: "비즈니스", monthly: true, credits: 250, price: 89500 },
+  { name: "울트라", monthly: true, credits: 500, price: 159000 },
+  { name: "1회 결제", monthly: false, credits: 100, price: 41900 },
 ] as const;
+const basic = offers[0];
 
 const won = (value: number) => value.toLocaleString("ko-KR");
 const perImage = (price: number, credits: number) =>
   price / (credits / IMAGE_CREDITS);
+
+// The headline price, always shown as the Basic plan's.
+const basicPerImage = won(perImage(basic.price, basic.credits));
 
 // The outsourced figures are one public Kmong listing; update both together.
 const OUTSOURCE_SOURCE = "https://kmong.com/gig/465345";
 
 export function CompareSection() {
   const { t } = useI18n();
-  const smallestPack = won(perImage(packs[0].price, packs[0].credits));
   return (
     <section
       className="lean-section compare-section"
@@ -67,12 +69,13 @@ export function CompareSection() {
             </p>
             <p className="compare-big">{t("3분")}</p>
             <p className="compare-small">
-              {t("1장 {price}원", { price: smallestPack })}
+              {t("1장 {price}원", { price: basicPerImage })}
+              <small>{t("월 베이직 기준")}</small>
             </p>
           </div>
         </div>
         <p className="lean-footnote">
-          {t("외주는 크몽 SNS 이미지 1장, aiadcast는 50크레딧 구매 기준.")}{" "}
+          {t("외주는 크몽 SNS 이미지 1장, aiadcast는 월 베이직(39,800원에 20장) 기준.")}{" "}
           <a href={OUTSOURCE_SOURCE} target="_blank" rel="noopener noreferrer">
             {t("출처")}
           </a>
@@ -166,20 +169,27 @@ export function PricingSection() {
           </div>
         </dl>
         <ul className="plan-list">
-          {packs.map((pack) => (
-            <li className="plan-card" key={pack.credits}>
-              <h3>{t("{credits}크레딧", { credits: String(pack.credits) })}</h3>
+          {offers.map((offer) => (
+            <li className="plan-card" key={offer.name}>
+              <h3>
+                {t(offer.name)}
+                {offer.monthly && <small>{t("곧 출시")}</small>}
+              </h3>
               <p className="plan-price">
-                <strong>{won(pack.price)}</strong>
-                {t("원")}
+                <strong>{won(offer.price)}</strong>
+                {t(offer.monthly ? "원 / 월" : "원")}
               </p>
               <p className="plan-images">
+                {t(offer.monthly ? "매월 {credits}크레딧" : "{credits}크레딧", {
+                  credits: String(offer.credits),
+                })}
+                <br />
                 {t("이미지 {images}장", {
-                  images: String(pack.credits / IMAGE_CREDITS),
+                  images: String(offer.credits / IMAGE_CREDITS),
                 })}
                 <br />
                 {t("1장 {price}원", {
-                  price: won(perImage(pack.price, pack.credits)),
+                  price: won(perImage(offer.price, offer.credits)),
                 })}
               </p>
             </li>
@@ -187,7 +197,7 @@ export function PricingSection() {
         </ul>
         <BuyCredits className="plan-button credit-button" />
         <p className="lean-footnote">
-          {t("한 번 결제 · 부가세 포함. 안드로이드 앱에서 충전한 크레딧은 같은 계정으로 PC와 아이폰 웹에서도 쓸 수 있습니다. 월 요금제는 준비 중입니다.")}
+          {t("부가세 포함. 월 요금제는 매월 자동 결제되며, 곧 나올 새 앱 버전부터 살 수 있습니다. 앱에서 산 크레딧은 같은 계정으로 PC와 아이폰 웹에서도 쓸 수 있습니다.")}
         </p>
         <div className="plan-card order-card">
           <h3>{t("제작이 필요하면, 맡기세요.")}</h3>

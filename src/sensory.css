@@ -1501,6 +1501,19 @@
   font-size: 15px;
   color: #515154;
 }
+.plan-list h3 small {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.compare-small small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+}
 .credit-rates small {
   margin-left: 6px;
   font-size: 13px;
