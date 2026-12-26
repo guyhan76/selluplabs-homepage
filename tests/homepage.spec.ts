@@ -353,7 +353,7 @@ test("comparison, steps and pricing state the confirmed figures", async ({
     pricing.getByRole("link", { name: "제작 맡기기", exact: true }),
   ).toHaveAttribute("href", "/order/");
   await expect(pricing.locator(".credit-rates")).toHaveText(
-    "이미지 1장5크레딧모션 8초출시 예정16크레딧",
+    "이미지 1장5크레딧모션 8초16크레딧",
   );
   await expect(pricing.locator(".plan-list .plan-card")).toHaveText([
     "50크레딧21,900원이미지 10장1장 2,190원",
