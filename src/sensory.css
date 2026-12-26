@@ -1501,12 +1501,6 @@
   font-size: 15px;
   color: #515154;
 }
-.credit-rates small {
-  margin-left: 6px;
-  font-size: 13px;
-  color: var(--accent-ink);
-  white-space: nowrap;
-}
 .credit-rates dd {
   margin: 4px 0 0;
   font-size: 20px;
