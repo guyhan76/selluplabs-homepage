@@ -15,7 +15,7 @@ import {
   totalExamples,
 } from "./generatedExamples";
 import type { OutputFormat } from "./generatedExamples";
-import { company } from "./config";
+import { StartButton } from "./start";
 
 const INITIAL_COUNT = 8;
 const PAGE_SIZE = 12;
@@ -349,15 +349,10 @@ export function GeneratedShowcase() {
                 <ArrowUpRight size={16} />
               </a>
             </div>
-            <a
-              className="case-install"
-              href={company.studioUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <StartButton className="case-install" page="create">
               {t("내 상품도 aiadcast로 만들어보기 ")}
               <ArrowUpRight size={17} />
-            </a>
+            </StartButton>
           </>
         )}
       </dialog>

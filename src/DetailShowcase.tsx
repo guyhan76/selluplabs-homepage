@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2, Pause, Play, X } from "lucide-react";
 import { useI18n } from "./i18n";
-import { company } from "./config";
+import { StartButton } from "./start";
 import { MotionRow } from "./MotionRow";
 
 /* Detail pages: the long product pages made for Coupang and Smart Store.
@@ -160,9 +160,9 @@ export function DetailShowcase() {
             { count: detailPages.length },
           )}
         </p>
-        <a className="plain-action" href={company.studioUrl + "#detail-page"}>
+        <StartButton className="plain-action" page="detail-page">
           {t("상세페이지 만들기")} <ArrowUpRight size={17} />
-        </a>
+        </StartButton>
       </header>
       <div
         className={

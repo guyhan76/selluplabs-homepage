@@ -1,14 +1,30 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { generatedCategories, allExamples } from "../src/generatedExamples";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import jsQR from "jsqr";
 
-// Start buttons open the aiadcast web; installing and buying credits open the
-// upgraded app on Google Play.
+// Start buttons depend on the device (src/start.tsx): Android goes to the app on
+// Google Play, iPhone to the web studio, and a PC chooses in a small window.
 const WEB_STUDIO = "https://aiadcast-next.onrender.com/";
 const PLAY_APP = "https://play.google.com/store/apps/details?id=com.selluplabs.aiadcast.next";
+
+const isAndroid = (project: string) => project === "mobile";
+
+// A section's own button keeps its page of the studio when it goes to the web.
+async function expectStart(page: Page, project: string, name: string, hash: string) {
+  if (isAndroid(project)) {
+    await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute("href", PLAY_APP);
+    return;
+  }
+  await page.getByRole("button", { name, exact: true }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: "웹에서 시작하기" }),
+  ).toHaveAttribute("href", `${WEB_STUDIO}?lang=ko#${hash}`);
+  await page.keyboard.press("Escape");
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -38,9 +54,7 @@ test("first screen explains the business and loads real product output without J
     });
   expect(heading).toBeLessThan(1.5);
   await expect(page.locator(".campaign-description")).toBeInViewport();
-  await expect(
-    page.getByRole("link", { name: "광고 만들기", exact: true }),
-  ).toBeInViewport();
+  await expect(page.locator(".campaign-intro .studio-button")).toBeInViewport();
   await expect(page.locator("footer")).toContainText("셀업랩스 주식회사");
   await expect(page.locator("footer")).toContainText("대표이사 한동석");
   await expect(page.locator("#technology")).toContainText("특허 1건 출원");
@@ -224,9 +238,7 @@ test("lightbox navigates all filtered results beyond the first page and restores
   );
   await page.keyboard.press("ArrowRight");
   await expect(dialog.locator("h2")).toHaveText("브랜드 쇼핑백");
-  await expect(
-    dialog.getByRole("link", { name: "내 상품도 aiadcast로 만들어보기" }),
-  ).toHaveAttribute("href", WEB_STUDIO);
+  await expect(dialog.locator(".case-install")).toBeVisible();
   const result = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
@@ -236,20 +248,97 @@ test("lightbox navigates all filtered results beyond the first page and restores
   await expect(trigger).toBeFocused();
 });
 
-test("the final call to action installs the upgraded app from Google Play", async ({
+test("the first and last start buttons say and do the same thing on each device", async ({
   page,
-}) => {
-  const final = page.locator("#get-app");
-  await expect(
-    final.getByRole("link", { name: "Google Play에서 설치", exact: true }),
-  ).toHaveAttribute("href", PLAY_APP);
-  await expect(final).toContainText("아이폰과 PC는 웹에서");
-  await expect(page.locator("body")).not.toContainText("Google Play 출시 예정");
+}, info) => {
+  const first = page.locator(".campaign-intro .studio-button");
+  const last = page.locator("#get-app .final-button");
+  if (isAndroid(info.project.name)) {
+    for (const button of [first, last]) {
+      await expect(button).toHaveText("앱에서 광고 만들기");
+      await expect(button).toHaveAttribute("href", PLAY_APP);
+    }
+    await expect(page.locator(".campaign-intro .start-hint")).toContainText("‘열기’");
+    await expect(page.locator(".header-login, .mobile-login")).toHaveCount(0);
+    return;
+  }
+  await expect(page.locator(".header-login")).toHaveAttribute(
+    "href",
+    `${WEB_STUDIO}?lang=ko`,
+  );
+  for (const button of [first, last]) {
+    await expect(button).toHaveText("광고 만들기");
+    await button.click();
+    const start = page.getByRole("dialog", { name: "어디서 만드시겠어요?" });
+    await expect(start.getByRole("link", { name: "웹에서 시작하기" })).toHaveAttribute(
+      "href",
+      `${WEB_STUDIO}?lang=ko`,
+    );
+    await expect(
+      start.getByRole("link", { name: "Google Play에서 aiadcast 열기" }),
+    ).toHaveAttribute("href", PLAY_APP);
+    await expect(start).toContainText("크레딧은 안드로이드 앱에서만");
+    await page.keyboard.press("Escape");
+    await expect(start).not.toBeVisible();
+    await expect(button).toBeFocused();
+  }
+});
+
+test("the start window's QR code opens the app page and passes accessibility checks", async ({
+  page,
+}, info) => {
+  test.skip(isAndroid(info.project.name), "phones go straight to the app");
+  await page.locator(".campaign-intro .studio-button").click();
+  const code = page.locator(".start-dialog[open] .start-qr");
+  const { data, info: size } = await sharp(await code.screenshot())
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  expect(jsQR(new Uint8ClampedArray(data), size.width, size.height)?.data).toBe(PLAY_APP);
+  const { violations } = await new AxeBuilder({ page })
+    .include(".start-dialog[open]")
+    .analyze();
+  expect(violations).toEqual([]);
+});
+
+test("the start window opens over an example and closing it returns there", async ({
+  page,
+}, info) => {
+  test.skip(isAndroid(info.project.name), "phones go straight to the app");
+  await page.locator("#packaging").getByRole("button", { name: "60장 모두 보기" }).click();
+  await page.locator(".generated-showcase button:has(img)").first().click();
+  await page.locator(".case-install").click();
+  const start = page.getByRole("dialog", { name: "어디서 만드시겠어요?" });
+  await expect(start).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(start).not.toBeVisible();
+  await expect(page.locator(".case-dialog")).toBeVisible();
+});
+
+test("an iPhone starts on the web and is told where credits are sold", async ({
+  browser,
+}, info) => {
+  test.skip(isAndroid(info.project.name), "one run is enough");
+  const { defaultBrowserType: _, ...iphone } = devices["iPhone 13"];
+  const context = await browser.newContext({ ...iphone, baseURL: info.project.use.baseURL });
+  const phone = await context.newPage();
+  await phone.goto("/");
+  const start = phone.locator(".campaign-intro .studio-button");
+  await expect(start).toHaveText("웹에서 광고 만들기");
+  await expect(start).toHaveAttribute("href", `${WEB_STUDIO}?lang=ko`);
+  await expect(phone.locator(".campaign-intro .start-hint")).toContainText("안드로이드 앱에서만");
+  await expect(phone.locator("#pricing .credit-button")).toHaveCount(0);
+  await expect(phone.locator("#pricing .start-hint")).toContainText("아직 살 수 없어요");
+  await phone.getByRole("button", { name: "메뉴 열기" }).click();
+  await expect(phone.locator(".mobile-login")).toBeVisible();
+  await phone.goto("/?lang=en");
+  await expect(start).toHaveAttribute("href", `${WEB_STUDIO}?lang=en`);
+  await context.close();
 });
 
 test("comparison, steps and pricing state the confirmed figures", async ({
   page,
-}) => {
+}, info) => {
   await expect(page.locator("#compare")).toContainText("1장 20,000원");
   await expect(page.locator("#compare")).toContainText("1장 2,190원");
   await expect(page.locator(".hero-facts")).toHaveText(/^이미지\s1장\s2,190원 · /);
@@ -275,9 +364,17 @@ test("comparison, steps and pricing state the confirmed figures", async ({
   // Monthly plans cannot be bought yet, and credits are sold only in the app.
   await expect(pricing).not.toContainText("원 / 월");
   await expect(pricing).toContainText("월 요금제는 준비 중");
-  await expect(pricing.getByRole("button")).toHaveCount(0);
+  if (isAndroid(info.project.name)) {
+    await expect(
+      pricing.getByRole("link", { name: "앱에서 크레딧 충전" }),
+    ).toHaveAttribute("href", PLAY_APP);
+    return;
+  }
+  await pricing.getByRole("button", { name: "크레딧 충전 방법 보기" }).click();
   await expect(
-    pricing.getByRole("link", { name: "Google Play에서 앱 설치" }),
+    page
+      .getByRole("dialog", { name: "크레딧은 앱에서 충전해요." })
+      .getByRole("link", { name: "Google Play에서 aiadcast 열기" }),
   ).toHaveAttribute("href", PLAY_APP);
 });
 
@@ -845,7 +942,7 @@ test("the carousel rail moves with arrows, keys and swipes", async ({
 
 test("the hero opens real finished ads and links distinguish formats", async ({
   page,
-}) => {
+}, info) => {
   const order = await page
     .locator(".hero-ad img")
     .evaluateAll((images) =>
@@ -862,20 +959,13 @@ test("the hero opens real finished ads and links distinguish formats", async ({
     page.getByRole("dialog").locator(".viewer-picture img"),
   ).toHaveAttribute("src", "/images/campaigns/single/running-shoe.webp");
   await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("link", { name: "광고 만들기", exact: true }),
-  ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/");
-  await expect(
-    page.getByRole("link", { name: "원페이지 만들기", exact: true }),
-  ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#create");
-  await expect(
-    page.getByRole("link", { name: "캐러셀 만들기", exact: true }),
-  ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#carousel");
+  await expectStart(page, info.project.name, "원페이지 만들기", "create");
+  await expectStart(page, info.project.name, "캐러셀 만들기", "carousel");
 });
 
 test("packaging ads have their own section with featured picks and the full archive", async ({
   page,
-}) => {
+}, info) => {
   await page.locator(".format-links").getByRole("link", { name: /포장재 사례/ }).click();
   await expect(page).toHaveURL(/#packaging$/);
   const section = page.locator("#packaging");
@@ -905,9 +995,7 @@ test("packaging ads have their own section with featured picks and the full arch
   );
   await section.getByRole("button", { name: "넘겨보기로 돌아가기" }).click();
   await expect(section.locator(".packaging-rail > li")).toHaveCount(10);
-  await expect(
-    page.getByRole("link", { name: "포장재 광고 만들기", exact: true }),
-  ).toHaveAttribute("href", "https://aiadcast-next.onrender.com/#create");
+  await expectStart(page, info.project.name, "포장재 광고 만들기", "create");
 });
 
 test("the aiadcast logo appears in its supplied colours on light and dark", async ({
@@ -964,9 +1052,9 @@ test("direct links open each format and English replaces the new copy", async ({
   await expect(page.locator("#packaging-title")).toHaveText(
     "From boxes to bottles.",
   );
-  await expect(
-    page.getByRole("link", { name: "Create an ad", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator(".campaign-intro .studio-button")).toHaveText(
+    /^Create an ad( in the app)?$/,
+  );
   await page.getByRole("button", { name: "한국어" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "사진을 광고로 바꾸세요.",
@@ -1028,7 +1116,7 @@ test("the short-form agency section explains the 3331 month and is reached throu
 
 test("detail pages: every full page loads, scroll on their own and pause", async ({
   page,
-}) => {
+}, info) => {
   await expect(page.locator('.desktop-nav a[href="#detail"]')).toHaveText("상세페이지");
   await expect(page.locator('.format-links a[href="#detail"]')).toContainText("상세페이지 사례");
   const section = page.locator("#detail");
@@ -1056,10 +1144,7 @@ test("detail pages: every full page loads, scroll on their own and pause", async
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".detail-viewer")).toBeHidden();
-  await expect(section.getByRole("link", { name: "상세페이지 만들기" })).toHaveAttribute(
-    "href",
-    /#detail-page$/,
-  );
+  await expectStart(page, info.project.name, "상세페이지 만들기", "detail-page");
   // The test browser prefers reduced motion: the pages stay still and the
   // pause button, which would have nothing to stop, is hidden.
   await expect(section.getByRole("button", { name: "움직임 멈추기" })).toBeHidden();

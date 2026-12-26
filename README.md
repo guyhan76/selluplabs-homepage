@@ -74,7 +74,7 @@ PC와 모바일에서 광고 형식별 제작 링크, 원페이지 확대, 캐�
 - `src/international.css`: 언어 버튼·연락처와 영어 화면 반응형 스타일
 - `public/images/`: 실제 aiadcast 로고, 앱 홈 화면, 실제 생성 이미지 60장과 WebP 미리보기 및 링크 공유용 이미지
 
-문의 이메일은 `selluplabs@gmail.com`입니다. 첫 화면과 사례의 시작 버튼은 aiadcast 웹(`studioUrl`)으로, 설치와 크레딧 구매 버튼은 Google Play의 고도화 앱(`com.selluplabs.aiadcast.next`)으로 연결됩니다. 초기 모델 앱(`kr.co.beehivecorp.aiadcast`)은 연결하지 않습니다. 필요하면 `.env.example`을 참고하여 공개 환경변수 `VITE_CONTACT_EMAIL`, `VITE_PLAY_URL`로 변경할 수 있습니다. 값은 빌드 시 포함되며 변경 후 다시 빌드해야 합니다. `VITE_` 환경변수에 비밀키를 넣지 마세요.
+문의 이메일은 `selluplabs@gmail.com`입니다. 시작 버튼은 `src/start.tsx`가 기기에 맞춰 연결합니다. 안드로이드는 Google Play의 고도화 앱(`com.selluplabs.aiadcast.next`), 아이폰은 aiadcast 웹(`studioUrl`)으로 가고, PC는 웹과 앱 QR을 고르는 창을 엽니다. 크레딧은 안드로이드 앱에서만 팔기 때문에 안드로이드 손님은 웹으로 보내지 않습니다. 초기 모델 앱(`kr.co.beehivecorp.aiadcast`)은 연결하지 않습니다. 필요하면 `.env.example`을 참고하여 공개 환경변수 `VITE_CONTACT_EMAIL`, `VITE_PLAY_URL`로 변경할 수 있습니다. 값은 빌드 시 포함되며 변경 후 다시 빌드해야 합니다. `VITE_` 환경변수에 비밀키를 넣지 마세요.
 
 ## 문의 동작
 
