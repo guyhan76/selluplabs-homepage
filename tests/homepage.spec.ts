@@ -519,10 +519,10 @@ test("contact form keeps the draft and offers email when saving fails", async ({
   await expect(dialog.getByLabel("이름 / 회사명")).toHaveValue("브라우저 검증 회사");
   await expect(
     dialog.getByRole("link", { name: "이메일로 보내기" }),
-  ).toHaveAttribute("href", /^mailto:selluplabs@gmail\.com\?subject=/);
+  ).toHaveAttribute("href", /^mailto:help@selluplabs\.com\?subject=/);
   await dialog.getByRole("button", { name: "내용 복사", exact: true }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain("selluplabs@gmail.com");
+  expect(copied).toContain("help@selluplabs.com");
   expect(copied).toContain("제휴·기타 문의");
 });
 
@@ -595,8 +595,8 @@ test("company contact information is accurate and actionable in both languages",
     "☎️ 010-5635-6211",
   );
   await expect(
-    footer.locator("a[href='mailto:selluplabs@gmail.com']"),
-  ).toHaveText("selluplabs@gmail.com");
+    footer.locator("a[href='mailto:help@selluplabs.com']"),
+  ).toHaveText("help@selluplabs.com");
   await expect(page.locator("#about")).toContainText("벤처기업 확인");
   await expect(page.locator("#about")).toContainText("특허 1건 출원");
   await expect(page.locator("#about")).toContainText("연구개발전담부서");
