@@ -603,3 +603,15 @@ button.plain-action {
     grid-template-columns: 1fr;
   }
 }
+
+/* English units are longer; on a phone they drop below the amount. */
+@media (max-width: 560px) {
+  :lang(en) .plan-list .plan-price {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  :lang(en) .plan-list .plan-price strong {
+    flex-basis: 100%;
+    display: block;
+  }
+}

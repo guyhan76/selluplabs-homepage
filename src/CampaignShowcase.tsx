@@ -321,7 +321,7 @@ export function CampaignShowcase({ onPreview }: { onPreview: () => void }) {
           </StartButton>
           <StartHint />
           <p className="hero-facts">
-            {t("이미지 1장 2,190원 · 상업적 이용 가능")}
+            {t("이미지 1장 1,990원(월 베이직 기준) · 상업적 이용 가능")}
           </p>
         </div>
         <figure className="hero-stage">

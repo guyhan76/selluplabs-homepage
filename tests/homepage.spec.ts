@@ -340,8 +340,8 @@ test("comparison, steps and pricing state the confirmed figures", async ({
   page,
 }, info) => {
   await expect(page.locator("#compare")).toContainText("1장 20,000원");
-  await expect(page.locator("#compare")).toContainText("1장 2,190원");
-  await expect(page.locator(".hero-facts")).toHaveText(/^이미지\s1장\s2,190원 · /);
+  await expect(page.locator("#compare")).toContainText("1장 1,990원월 베이직 기준");
+  await expect(page.locator(".hero-facts")).toHaveText(/^이미지\s1장\s1,990원\(월\s베이직\s기준\) · /);
   await expect(
     page.locator("#compare a[href='https://kmong.com/gig/465345']"),
   ).toHaveText("출처");
@@ -356,14 +356,13 @@ test("comparison, steps and pricing state the confirmed figures", async ({
     "이미지 1장5크레딧모션 8초16크레딧",
   );
   await expect(pricing.locator(".plan-list .plan-card")).toHaveText([
-    "50크레딧21,900원이미지 10장1장 2,190원",
-    "100크레딧41,900원이미지 20장1장 2,095원",
-    "250크레딧94,500원이미지 50장1장 1,890원",
-    "500크레딧169,000원이미지 100장1장 1,690원",
+    "베이직곧 출시39,800원 / 월매월 100크레딧이미지 20장1장 1,990원",
+    "비즈니스곧 출시89,500원 / 월매월 250크레딧이미지 50장1장 1,790원",
+    "울트라곧 출시159,000원 / 월매월 500크레딧이미지 100장1장 1,590원",
+    "1회 결제41,900원100크레딧이미지 20장1장 2,095원",
   ]);
-  // Monthly plans cannot be bought yet, and credits are sold only in the app.
-  await expect(pricing).not.toContainText("원 / 월");
-  await expect(pricing).toContainText("월 요금제는 준비 중");
+  // The plans are shown ahead of the app version that sells them.
+  await expect(pricing).toContainText("곧 나올 새 앱 버전부터 살 수 있습니다");
   if (isAndroid(info.project.name)) {
     await expect(
       pricing.getByRole("link", { name: "앱에서 크레딧 충전" }),
