@@ -264,7 +264,7 @@
     paid: ["결제가 끝났어요.", (sent) => [...later(sent), "광고 이미지를 먼저 보여 드려요.", "승인하신 이미지로 영상을 만들어 이메일로 보내 드려요."]],
     check: ["결제를 확인하고 있어요.", () => ["카드사 답이 늦어지고 있어요. 다시 결제하지 마세요.", "결과를 확인해 문자로 알려 드려요."]],
   };
-  const later = (sent) => (sent ? [] : ["상품 사진은 selluplabs@gmail.com으로 주문번호와 함께 보내 주세요."]);
+  const later = (sent) => (sent ? [] : ["상품 사진은 help@selluplabs.com으로 주문번호와 함께 보내 주세요."]);
   function finish(kind, number, sent) {
     const [title, steps] = outcomes[kind];
     $("done-title").textContent = title;

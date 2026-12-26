@@ -81,7 +81,7 @@ test("card payment opens the card window, and a failed payment keeps what was ty
   await expect(page.getByLabel("상품 또는 서비스 이름")).toHaveValue("소금빵 6개입");
   await page.goto(`/order/?result=paid&number=${NUMBER}`);
   await expect(page.getByRole("heading", { name: "결제가 끝났어요." })).toBeVisible();
-  await expect(page.locator("#done")).toContainText("상품 사진은 selluplabs@gmail.com으로");
+  await expect(page.locator("#done")).toContainText("상품 사진은 help@selluplabs.com으로");
 });
 
 test("test card payment stays hidden from customers", async ({ page }) => {

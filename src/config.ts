@@ -21,7 +21,7 @@ export const company = {
   hosting: "Cloudflare, Inc.",
   // KakaoTalk channel chat from contact.json; its buttons stay hidden while empty.
   kakaoChatUrl: import.meta.env.VITE_KAKAO_CHAT_URL?.trim() || contact.kakaoChatUrl,
-  email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || "selluplabs@gmail.com",
+  email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || "help@selluplabs.com",
   studioUrl: "https://aiadcast-next.onrender.com/",
   // Google Play page of the upgraded aiadcast app
   // (com.selluplabs.aiadcast.next). The older listing with the same name
