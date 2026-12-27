@@ -6,7 +6,7 @@ import { LoginLink } from "./start";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
 import { ShortformSection } from "./ShortformSection";
-import { CustomOrderPage, type CustomFormat } from "./CustomOrderPage";
+import { CustomOrderPage } from "./CustomOrderPage";
 import {
   CompanySection,
   CompareSection,
@@ -88,12 +88,6 @@ function useRevealOnScroll() {
 /* The made-to-order page is its own view: /custom on the site, or #custom
    (which also works in previews). Any other hash returns to the homepage
    and scrolls to that section once it has rendered. */
-const customFormatNames: Record<CustomFormat, string> = {
-  onepage: "원페이지 이미지",
-  carousel: "캐러셀",
-  detail: "상세페이지",
-  motion: "모션 8초 광고",
-};
 const onCustomPath = () => /^\/custom\/?$/.test(window.location.pathname);
 const isCustomView = () => onCustomPath() || window.location.hash === "#custom";
 function useCustomView() {
@@ -271,12 +265,7 @@ export default function App() {
       <main id="main">
         {custom ? (
           <CustomOrderPage
-            onContact={(type, format) =>
-              openContact(
-                type,
-                format && `[${t("주문제작")}: ${t(customFormatNames[format])}]\n`,
-              )
-            }
+            onContact={(type) => openContact(type, `[${t("주문제작")}]\n`)}
           />
         ) : (
           <>

@@ -14,7 +14,6 @@ export const formats: {
   uses: string;
   image: string;
   clip?: string;
-  inquiry: "service" | "detail";
   packs: { name: string; price: number; detail: string }[];
 }[] = [
   {
@@ -23,7 +22,6 @@ export const formats: {
     summary: "상품 하나를 한 장에 담은 광고 이미지",
     uses: "SNS 피드, 광고, 스토어 대표 이미지",
     image: "/images/campaigns/single/smart-tv.webp",
-    inquiry: "service",
     packs: [
       { name: "1장", price: 33_000, detail: "상품 1개 · 문구 포함 · 2영업일" },
       { name: "5장", price: 150_000, detail: "상품 5개까지 · 문구 포함 · 4영업일" },
@@ -35,7 +33,6 @@ export const formats: {
     summary: "넘겨 보며 읽는 여러 장의 광고 이미지",
     uses: "인스타그램 게시물(캐러셀), 카드뉴스",
     image: "/images/campaigns/perfume/1.webp",
-    inquiry: "service",
     packs: [
       { name: "5장 1세트", price: 99_000, detail: "기획·문구 포함 · 3영업일" },
       { name: "10장 1세트", price: 176_000, detail: "기획·문구 포함 · 5영업일" },
@@ -47,7 +44,6 @@ export const formats: {
     summary: "구매를 결정하게 하는 긴 상품 설명 페이지",
     uses: "쿠팡, 스마트스토어, 자사몰",
     image: "/images/detail/ariel-mask.webp",
-    inquiry: "detail",
     packs: [
       { name: "6섹션", price: 198_000, detail: "기획·문구 포함 · 5영업일" },
       { name: "10섹션", price: 330_000, detail: "기획·문구 포함 · 7영업일" },
@@ -61,7 +57,6 @@ export const formats: {
     uses: "릴스, 쇼츠, 스토리 광고",
     image: "/images/detail/earphone/05-motion.webp",
     clip: "/images/detail/earphone/05-motion.mp4",
-    inquiry: "service",
     packs: [
       { name: "1편", price: 49_500, detail: "8초 · 상품 1개 · 3영업일" },
       { name: "4편 + 광고 이미지 4장", price: 196_000, detail: "1편당 49,000원 · 5영업일" },

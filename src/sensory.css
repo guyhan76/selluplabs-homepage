@@ -1842,14 +1842,6 @@
 .custom-button:hover {
   background: #000;
 }
-.custom-button.is-quiet {
-  background: #fff;
-  color: #1d1d1f;
-  box-shadow: inset 0 0 0 1px #d2d2d7;
-}
-.custom-button.is-quiet:hover {
-  background: #fafafa;
-}
 .custom-button:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;

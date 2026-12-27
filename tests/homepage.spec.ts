@@ -366,8 +366,8 @@ test("comparison, steps and pricing state the confirmed figures", async ({
     "울트라159,000원 / 월매월 500크레딧이미지 100장1장 1,590원",
     "1회 결제41,900원100크레딧이미지 20장1장 2,095원",
   ]);
-  // The plans are shown ahead of the app version that sells them.
-  await expect(pricing).toContainText("곧 나올 새 앱 버전부터 살 수 있습니다");
+  // Nothing is written under the button.
+  await expect(pricing.locator(".lean-footnote, .start-hint")).toHaveCount(0);
   if (isAndroid(info.project.name)) {
     await expect(
       pricing.getByRole("link", { name: "앱에서 크레딧 충전" }),
@@ -1297,10 +1297,12 @@ test("the made-to-order page lists four formats and opens the matching inquiry",
     await expect(cards.nth(index).getByRole("link", { name: /바로 주문하기/ })).toHaveAttribute("href", `/order/?type=${type}`);
   await expect(page.locator("#campaigns, #faq")).toHaveCount(0);
 
-  await cards.nth(2).getByRole("button", { name: "상담 문의하기" }).click();
+  // One consultation button, at the end of the page.
+  await expect(cards.getByRole("button", { name: "상담 문의하기" })).toHaveCount(0);
+  await page.locator(".custom-end").getByRole("button", { name: "상담 문의하기" }).click();
   const form = page.getByRole("dialog");
-  await expect(form.getByRole("combobox")).toHaveValue("detail");
-  await expect(form.getByRole("textbox", { name: /문의 내용/ })).toHaveValue(/주문제작: 상세페이지/);
+  await expect(form.getByRole("combobox")).toHaveValue("service");
+  await expect(form.getByRole("textbox", { name: /문의 내용/ })).toHaveValue(/^\[주문제작\]/);
   await page.keyboard.press("Escape");
 
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();

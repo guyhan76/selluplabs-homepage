@@ -1,8 +1,6 @@
 import { ArrowUpRight, Check } from "lucide-react";
 import { useI18n } from "./i18n";
-import { formats, LAUNCH, launchPrice, type CustomFormat } from "./customFormats";
-
-export type { CustomFormat };
+import { formats, LAUNCH, launchPrice } from "./customFormats";
 
 /* The made-to-order page (#custom, or /custom on the site): the four things
    SellUp Labs makes for a client, with what each costs, a button to order
@@ -24,7 +22,7 @@ const steps = [
 export function CustomOrderPage({
   onContact,
 }: {
-  onContact: (type: "service" | "detail", format?: CustomFormat) => void;
+  onContact: (type: "service") => void;
 }) {
   const { t } = useI18n();
   const won = (price: number) =>
@@ -43,7 +41,7 @@ export function CustomOrderPage({
             <span>{t("셀업랩스가 만들어 드립니다.")}</span>
           </h1>
           <p className="custom-lead">
-            {t("원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고. 상품 사진만 보내 주세요.")}
+            {t("원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고. 상품/서비스 사진과 설명을 보내 주세요.")}
           </p>
           {LAUNCH && (
             <p className="custom-launch">
@@ -118,13 +116,6 @@ export function CustomOrderPage({
                     {t("바로 주문하기")}
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
-                  <button
-                    type="button"
-                    className="custom-button is-quiet"
-                    onClick={() => onContact(format.inquiry, format.id)}
-                  >
-                    {t("상담 문의하기")}
-                  </button>
                 </div>
               </div>
             </li>

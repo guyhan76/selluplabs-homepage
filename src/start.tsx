@@ -222,14 +222,9 @@ export function BuyCredits({ className }: { className: string }) {
     );
   if (device === "android")
     return (
-      <>
-        <a className={className} href={company.playUrl}>
-          {t("앱에서 크레딧 충전")}
-        </a>
-        <p className="start-hint">
-          {t("앱에 로그인한 뒤 ‘크레딧 충전’에서 구매하세요.")}
-        </p>
-      </>
+      <a className={className} href={company.playUrl}>
+        {t("앱에서 크레딧 충전")}
+      </a>
     );
   return (
     <button

@@ -214,9 +214,6 @@ export function PricingSection() {
           ))}
         </ul>
         <BuyCredits className="plan-button credit-button" />
-        <p className="lean-footnote">
-          {t("부가세 포함. 월 요금제는 매월 자동 결제되며, 곧 나올 새 앱 버전부터 살 수 있습니다. 앱에서 산 크레딧은 같은 계정으로 PC와 아이폰 웹에서도 쓸 수 있습니다.")}
-        </p>
       </div>
     </section>
   );
