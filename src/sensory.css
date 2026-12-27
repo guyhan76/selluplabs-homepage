@@ -1588,6 +1588,10 @@
   object-fit: cover;
   object-position: top;
 }
+/* The motion clip has no headline to keep, so it centres on the scene. */
+.custom-visual video {
+  object-position: center;
+}
 .custom-body {
   display: flex;
   flex: 1;
@@ -1753,9 +1757,6 @@
   .custom-formats,
   .custom-flow ol {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .custom-visual {
-    aspect-ratio: 16 / 11;
   }
 }
 .sr-only {

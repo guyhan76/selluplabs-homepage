@@ -150,7 +150,7 @@ export function CustomOrderPage({
                     aria-hidden="true"
                   />
                 ) : (
-                  <img src={format.image} alt="" loading="lazy" decoding="async" />
+                  <img src={format.image} alt="" decoding="async" />
                 )}
               </div>
               <div className="custom-body">
