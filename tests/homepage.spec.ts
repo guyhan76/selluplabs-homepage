@@ -248,13 +248,14 @@ test("lightbox navigates all filtered results beyond the first page and restores
   await expect(trigger).toBeFocused();
 });
 
-test("the first and last start buttons say and do the same thing on each device", async ({
+test("the start button says and does the right thing on each device", async ({
   page,
 }, info) => {
   const first = page.locator(".campaign-intro .studio-button");
-  const last = page.locator("#get-app .final-button");
+  // One start button only: the closing "next ad" section with a second one is gone.
+  await expect(page.locator("#get-app")).toHaveCount(0);
   if (isAndroid(info.project.name)) {
-    for (const button of [first, last]) {
+    for (const button of [first]) {
       await expect(button).toHaveText("앱에서 광고 만들기");
       await expect(button).toHaveAttribute("href", PLAY_APP);
     }
@@ -266,7 +267,7 @@ test("the first and last start buttons say and do the same thing on each device"
     "href",
     `${WEB_STUDIO}?lang=ko`,
   );
-  for (const button of [first, last]) {
+  for (const button of [first]) {
     await expect(button).toHaveText("앱으로 광고 만들기");
     await button.click();
     const start = page.getByRole("dialog", { name: "어디서 만드시겠어요?" });
@@ -364,7 +365,7 @@ test("comparison, steps and pricing state the confirmed figures", async ({
     "베이직39,800원 / 월매월 100크레딧이미지 20장1장 1,990원",
     "비즈니스89,500원 / 월매월 250크레딧이미지 50장1장 1,790원",
     "울트라159,000원 / 월매월 500크레딧이미지 100장1장 1,590원",
-    "1회 결제41,900원100크레딧이미지 20장1장 2,095원",
+    "1회 결제44,000원100크레딧이미지 20장1장 2,200원",
   ]);
   // Nothing is written under the button.
   await expect(pricing.locator(".lean-footnote, .start-hint")).toHaveCount(0);

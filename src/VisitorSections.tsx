@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
-import { BuyCredits, StartButton, StartHint, StartLabel } from "./start";
+import { BuyCredits } from "./start";
 import { formats, LAUNCH, launchPrice } from "./customFormats";
 
 /* Everything below the format examples, written the way a product page
@@ -23,7 +23,7 @@ const offers = [
   { name: "베이직", monthly: true, credits: 100, price: 39800 },
   { name: "비즈니스", monthly: true, credits: 250, price: 89500 },
   { name: "울트라", monthly: true, credits: 500, price: 159000 },
-  { name: "1회 결제", monthly: false, credits: 100, price: 41900 },
+  { name: "1회 결제", monthly: false, credits: 100, price: 44000 },
 ] as const;
 const basic = offers[0];
 
@@ -278,30 +278,6 @@ export function MadeToOrderSection() {
           {t("주문제작 가격 보기")}
           <ArrowUpRight size={17} aria-hidden="true" />
         </a>
-      </div>
-    </section>
-  );
-}
-
-export function FinalCta() {
-  const { t } = useI18n();
-  return (
-    <section
-      className="lean-section final-cta"
-      id="get-app"
-      aria-labelledby="final-title"
-    >
-      <div className="wrap">
-        <h2 className="lean-title" id="final-title">
-          {t("다음 광고는,")}
-          <br />
-          <span>{t("당신의 상품입니다.")}</span>
-        </h2>
-        <StartButton className="final-button">
-          <StartLabel />
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </StartButton>
-        <StartHint />
       </div>
     </section>
   );

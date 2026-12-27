@@ -10,7 +10,6 @@ import { CustomOrderPage } from "./CustomOrderPage";
 import {
   CompanySection,
   CompareSection,
-  FinalCta,
   MadeToOrderSection,
   HowSection,
   PricingSection,
@@ -309,7 +308,6 @@ export default function App() {
             </div>
           </div>
         </section>
-        <FinalCta />
         <ShortformSection />
         <CompanySection
           onContact={() => openContact()}
