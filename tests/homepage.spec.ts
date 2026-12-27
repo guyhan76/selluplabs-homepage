@@ -258,7 +258,7 @@ test("the first and last start buttons say and do the same thing on each device"
       await expect(button).toHaveText("앱에서 광고 만들기");
       await expect(button).toHaveAttribute("href", PLAY_APP);
     }
-    await expect(page.locator(".campaign-intro .start-hint")).toContainText("‘열기’");
+    await expect(page.locator(".campaign-intro .start-hint")).toHaveCount(0);
     await expect(page.locator(".header-login, .mobile-login")).toHaveCount(0);
     return;
   }
@@ -1131,7 +1131,7 @@ test("detail pages: every full page loads, scroll on their own and pause", async
   }
   // Each page opens full size, in its original resolution, and pages turn.
   await section.getByRole("button", { name: /^화장품, .* 상세페이지 크게 보기$/ }).click();
-  const viewer = page.getByRole("dialog", { name: "랑콤 레네르지 콜라겐 리프트 크림" });
+  const viewer = page.getByRole("dialog", { name: "리에비뉴 콜라겐 리프트 퍼밍 크림" });
   await expect(viewer).toBeVisible();
   const full = viewer.locator(".detail-viewer-page img");
   await expect
@@ -1227,7 +1227,7 @@ test("detail motion: every card opens its page at the moving scene", async ({ pa
   await expect(viewer.locator(".detail-viewer-bar p")).toContainText("7 / 14");
   await viewer.getByRole("button", { name: "다음 상세페이지" }).click();
   await expect(viewer.locator(".detail-viewer-bar p")).toContainText("8 / 14");
-  await expect(viewer.locator("video")).toHaveAttribute("src", /persil-baby\/motion\.mp4$/);
+  await expect(viewer.locator("video")).toHaveAttribute("src", /bubblione\/motion\.mp4$/);
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
   // From the wall a page opens as it was made: no clip, from its top.

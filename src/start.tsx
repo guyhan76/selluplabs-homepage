@@ -201,18 +201,12 @@ export function StartLabel() {
   return t("광고 만들기");
 }
 
-/* One line right under the main buttons, only where a visitor could wonder. */
+/* Right under the main buttons on an iPhone: how web credits work. */
 export function StartHint() {
   const { t } = useI18n();
   const { device } = useStart();
-  if (device === "pc") return null;
-  return (
-    <p className="start-hint">
-      {device === "android"
-        ? t("구글플레이가 열리면 ‘설치’, 이미 있으면 ‘열기’를 누르세요.")
-        : t(CREDIT_RULE)}
-    </p>
-  );
+  if (device !== "ios") return null;
+  return <p className="start-hint">{t(CREDIT_RULE)}</p>;
 }
 
 /* Under the prices: Android goes to the app, a PC gets the steps, and an

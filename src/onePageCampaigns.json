@@ -120,8 +120,8 @@
     "kind": "service"
   },
   {
-    "id": "minisforum-ms-s1-max",
-    "title": ["미니스포럼 MS-S1 MAX", "MINISFORUM MS-S1 MAX"],
+    "id": "orkvane-s1-tower",
+    "title": ["오크베인 S1 타워", "ORKVANE S1 Tower"],
     "kind": "product"
   },
   {
