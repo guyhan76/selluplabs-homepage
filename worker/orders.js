@@ -1,4 +1,5 @@
-// Motion ad orders from /order/. An order is saved first, then paid by bank
+// Made-to-order ads from /order/: one-page images, carousels, detail pages and
+// 8-second motion ads. An order is saved first, then paid by bank
 // transfer (the owner texts the account and marks it paid at /admin) or by card
 // through NICEPAY's "server approval" window.
 //
@@ -14,14 +15,42 @@ import contact from "../contact.json" with { type: "json" };
 import { alertOwner } from "./alerts.js";
 import { clean, clientKey, fromThisSite, json, minutesAgo, sameText, sha256 } from "./shared.js";
 
-// The price list. The page shows the same amounts (public/order/).
+// The price list, VAT included. The page shows the same amounts
+// (public/order/) and so does the made-to-order page (src/CustomOrderPage.tsx).
+// units: how many separately made pieces an order holds, for partial refunds.
 export const PLANS = {
-  "motion-1": { name: "모션 광고 영상 1편", amount: 49_500 },
-  "motion-4": { name: "모션 광고 영상 4편 + 이미지 4장", amount: 196_000 },
-  "motion-8": { name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000 },
+  "onepage-1": { format: "onepage", name: "원페이지 이미지 1장", amount: 33_000, units: 1 },
+  "onepage-5": { format: "onepage", name: "원페이지 이미지 5장", amount: 150_000, units: 5 },
+  "carousel-5": { format: "carousel", name: "캐러셀 5장 1세트", amount: 99_000, units: 1 },
+  "carousel-10": { format: "carousel", name: "캐러셀 10장 1세트", amount: 176_000, units: 1 },
+  "detail-6": { format: "detail", name: "상세페이지 6섹션", amount: 198_000, units: 1 },
+  "detail-10": { format: "detail", name: "상세페이지 10섹션", amount: 330_000, units: 1 },
+  "detail-10m": { format: "detail", name: "상세페이지 10섹션 + 모션 2개", amount: 495_000, units: 1 },
+  "motion-1": { format: "motion", name: "모션 광고 영상 1편", amount: 49_500, units: 1 },
+  "motion-4": { format: "motion", name: "모션 광고 영상 4편 + 이미지 4장", amount: 196_000, units: 4 },
+  "motion-8": { format: "motion", name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000, units: 8 },
 };
+/* Launch offer: 20% off the first ten image orders (not motion ads) whose
+   customer agrees to be shown as a case with a short review. An order counts
+   once it is placed by transfer or paid by card, and stops counting if it is
+   cancelled. Set LAUNCH to null to end the offer. */
+export const LAUNCH = { rate: 0.2, orders: 10 };
+export const launchAmount = (plan) =>
+  Math.round((PLANS[plan].amount * (1 - LAUNCH.rate)) / 100) * 100;
+const launchPlan = (plan) => Boolean(LAUNCH) && PLANS[plan]?.format !== "motion";
+const isLaunchOrder = (row) =>
+  launchPlan(row.plan) && row.amount === launchAmount(row.plan) && row.amount !== PLANS[row.plan].amount;
+const planName = (row) =>
+  (PLANS[row.plan]?.name ?? row.plan) + (isLaunchOrder(row) ? " (런칭 특가)" : "");
+async function launchLeft(db) {
+  if (!LAUNCH) return 0;
+  const rows = await db
+    .prepare("SELECT plan, amount FROM orders WHERE mode = 'live' AND status NOT IN ('awaiting', 'cancelled')")
+    .all();
+  return Math.max(0, LAUNCH.orders - (rows.results || []).filter(isLaunchOrder).length);
+}
 // Effective date of the terms the customer agreed to (public/terms).
-export const TERMS_VERSION = "2026-12-25";
+export const TERMS_VERSION = "2026-12-28";
 
 const DAY = 86_400_000;
 export const KEEP = {
@@ -144,6 +173,8 @@ export function validateOrder(form) {
   const errors = [];
   if (!/^[0-9a-f-]{36}$/.test(order.requestId)) errors.push("requestId");
   if (!Object.hasOwn(PLANS, order.plan)) errors.push("plan");
+  order.launch = form.get("launch") === "yes";
+  if (order.launch && !launchPlan(order.plan)) errors.push("launch");
   if (order.method !== "transfer" && order.method !== "card") errors.push("method");
   if (!order.name || order.name.length > 100) errors.push("name");
   if (!/^(01\d{8,9}|821\d{8,9})$/.test(order.phone.replace(/\D/g, ""))) errors.push("phone");
@@ -246,11 +277,13 @@ async function createOrder(request, env, now, later) {
     if (settled && settled.status !== "cancelled") return json({ error: "in_payment" }, 409);
   }
 
+  if (order.launch && (await launchLeft(db)) <= 0) return json({ error: "launch_full" }, 409);
+
   const at = new Date(now).toISOString();
   const row = {
     number: orderNumber(now),
     ...order,
-    amount: PLANS[order.plan].amount,
+    amount: order.launch ? launchAmount(order.plan) : PLANS[order.plan].amount,
     status: order.method === "card" ? "awaiting" : "new",
   };
   await db.batch([
@@ -423,7 +456,14 @@ async function cardWebhook(request, env, now) {
 export async function handleOrders(request, env, path, now, later) {
   if (path === "/api/orders/options") {
     if (request.method !== "GET") return json({ error: "method" }, 405, { allow: "GET" });
-    return json({ card: cardSettings(env)?.mode ?? "off", kakao: contact.kakaoChatUrl });
+    let left = 0;
+    try {
+      await ensureSchema(env.DB);
+      left = await launchLeft(env.DB);
+    } catch (error) {
+      console.error("launch count failed", String(error));
+    }
+    return json({ card: cardSettings(env)?.mode ?? "off", kakao: contact.kakaoChatUrl, launchLeft: left });
   }
   const routes = {
     "/api/orders": createOrder,
@@ -456,7 +496,7 @@ async function listOrders(url, env, now) {
     .all();
   const open = await db.prepare(`SELECT COUNT(*) AS n FROM orders ${filters.open}`).first();
   return json({
-    orders: (rows.results || []).map((row) => ({ ...row, planName: PLANS[row.plan]?.name ?? row.plan })),
+    orders: (rows.results || []).map((row) => ({ ...row, planName: planName(row) })),
     open: open?.n ?? 0,
   });
 }

@@ -74,10 +74,10 @@ const formats: {
   },
 ];
 
-/* Launch offer: the first ten orders of the three consultation formats get
-   20% off, for agreeing to be shown as a case with a short review. The
-   motion ad is paid on the /order page at its own prices, so it is left out.
-   Set LAUNCH to null to end the offer. */
+/* Launch offer: the first ten image orders (not motion ads) get 20% off, for
+   agreeing to be shown as a case with a short review. The order page and the
+   server count the ten and must match: worker/orders.js LAUNCH.
+   Set LAUNCH to null to end the offer (here and there). */
 const LAUNCH: { rate: number; orders: number } | null = { rate: 0.2, orders: 10 };
 const launchPrice = (price: number) =>
   LAUNCH ? Math.round((price * (1 - LAUNCH.rate)) / 100) * 100 : price;
@@ -89,8 +89,8 @@ const promises = [
 ];
 
 const steps = [
-  { title: "상담 문의", text: "만들 상품과 쓰실 곳을 남겨 주세요." },
-  { title: "주문 확정", text: "연락드려 구성과 일정을 정하고 결제해요." },
+  { title: "주문", text: "바로 주문하거나, 상담으로 구성을 먼저 정해요." },
+  { title: "사진·결제", text: "상품 사진을 보내고 카드나 계좌이체로 결제해요." },
   { title: "시안 확인", text: "시안을 먼저 보여 드리고 의견을 반영해요." },
   { title: "완성 파일", text: "바로 쓸 수 있는 파일로 보내 드려요." },
 ];
@@ -188,15 +188,13 @@ export function CustomOrderPage({
                   ))}
                 </dl>
                 <div className="custom-actions">
-                  {format.id === "motion" && (
-                    <a className="custom-button" href="/order/">
-                      {t("바로 주문하기")}
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </a>
-                  )}
+                  <a className="custom-button" href={`/order/?type=${format.id}`}>
+                    {t("바로 주문하기")}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
                   <button
                     type="button"
-                    className={format.id === "motion" ? "custom-button is-quiet" : "custom-button"}
+                    className="custom-button is-quiet"
                     onClick={() => onContact(format.inquiry, format.id)}
                   >
                     {t("상담 문의하기")}

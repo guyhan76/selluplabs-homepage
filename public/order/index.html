@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>모션 광고 제작 주문 | 셀업랩스</title>
-  <meta name="description" content="상품 사진으로 8초 세로 광고 영상을 만들어 드립니다. 1편 49,500원부터, 부가세 포함. 이미지를 먼저 확인하고 영상을 받으세요.">
-  <meta property="og:title" content="상품 사진을 움직이는 광고로 | 셀업랩스">
-  <meta property="og:description" content="8초 세로 광고 1편 49,500원, 부가세 포함.">
+  <title>광고 제작 주문 | 셀업랩스</title>
+  <meta name="description" content="원페이지 이미지, 캐러셀, 상세페이지, 8초 모션 광고를 만들어 드립니다. 부가세 포함 가격, 시안을 먼저 확인하고 완성 파일을 받으세요.">
+  <meta property="og:title" content="상품 사진으로 광고 제작 주문 | 셀업랩스">
+  <meta property="og:description" content="원페이지·캐러셀·상세페이지·모션 광고, 부가세 포함 가격으로 바로 주문하세요.">
   <meta property="og:image" content="https://www.selluplabs.com/images/motion/car-wash-still.webp">
   <link rel="canonical" href="https://www.selluplabs.com/order/">
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
@@ -25,9 +25,9 @@
   <main id="main">
     <section class="hero">
       <div class="hero-text">
-        <h1>상품 사진을<br>움직이는 광고로.</h1>
-        <p class="lead">사진 1장이면 8초 광고를 만들어 드려요.</p>
-        <p class="hero-buy"><a class="submit" href="#plans">주문하기</a><span>1편 <strong>49,500원</strong> 부가세 포함</span></p>
+        <h1>상품 사진만<br>보내 주세요.</h1>
+        <p class="lead">원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고를 만들어 드려요.</p>
+        <p class="hero-buy"><a class="submit" href="#plans">주문하기</a><span>모든 가격 <strong>부가세 포함</strong></span></p>
       </div>
       <div class="hero-clips">
       <ul class="clips" tabindex="0" aria-label="제작 예시 영상">
@@ -42,18 +42,35 @@
       </div>
       <ol class="steps">
         <li><strong>주문</strong><span>구성을 고르고 사진을 보내요.</span></li>
-        <li><strong>광고 이미지 확인</strong><span>이미지를 먼저 보여 드려요. 승인 전에는 전액 환불돼요.</span></li>
-        <li><strong>영상 받기</strong><span>완성 파일을 이메일로 보내 드려요.</span></li>
+        <li><strong>시안 확인</strong><span>시안을 먼저 보여 드려요. 승인 전에는 전액 환불돼요.</span></li>
+        <li><strong>완성 파일 받기</strong><span>완성 파일을 이메일로 보내 드려요.</span></li>
       </ol>
     </section>
 
     <form id="order" novalidate>
       <fieldset class="block" id="plans">
-        <legend><h2>몇 편이 필요하세요?</h2></legend>
-        <label class="plan"><input type="radio" name="plan" value="motion-1" checked><span class="plan-box"><span class="plan-name">영상 1편</span><strong>49,500원</strong><span class="plan-detail">8초 · 상품 1개 · 3영업일</span></span></label>
-        <label class="plan"><input type="radio" name="plan" value="motion-4"><span class="plan-box"><span class="plan-name">영상 4편 + 광고 이미지 4장</span><strong>196,000원</strong><span class="plan-detail">각 8초 · 상품 1개, 문구가 다른 4편 · 5영업일<br>1편당 49,000원, 이미지 파일도 드려요</span></span></label>
-        <label class="plan"><input type="radio" name="plan" value="motion-8"><span class="plan-box"><span class="plan-name">영상 8편 + 광고 이미지 8장</span><strong>380,000원</strong><span class="plan-detail">각 8초 · 상품 4개까지 · 10영업일<br>1편당 47,500원, 이미지 파일도 드려요</span></span></label>
-        <p class="note">8초 세로 영상(MP4)이고 소리는 없어요. 문구, 색, 속도는 한 편에 2번까지 고쳐 드려요. 제작 기간은 결제와 사진을 모두 확인한 다음 영업일부터 계산해요.</p>
+        <legend><h2>무엇을 만들까요?</h2></legend>
+        <div class="formats" role="radiogroup" aria-label="제작 종류">
+          <label class="format"><input type="radio" name="format" value="onepage"><span>원페이지 이미지</span></label>
+          <label class="format"><input type="radio" name="format" value="carousel"><span>캐러셀</span></label>
+          <label class="format"><input type="radio" name="format" value="detail"><span>상세페이지</span></label>
+          <label class="format"><input type="radio" name="format" value="motion" checked><span>모션 8초 광고</span></label>
+        </div>
+        <p class="format-lead" id="format-lead"></p>
+        <div class="plans" role="radiogroup" aria-label="구성">
+        <label class="plan" data-format="onepage"><input type="radio" name="plan" value="onepage-1"><span class="plan-box"><span class="plan-name">원페이지 이미지 1장</span><strong class="plan-price"></strong><span class="plan-detail">상품 1개 · 문구 포함 · 2영업일</span></span></label>
+        <label class="plan" data-format="onepage"><input type="radio" name="plan" value="onepage-5"><span class="plan-box"><span class="plan-name">원페이지 이미지 5장</span><strong class="plan-price"></strong><span class="plan-detail">상품 5개까지 · 문구 포함 · 4영업일</span></span></label>
+        <label class="plan" data-format="carousel"><input type="radio" name="plan" value="carousel-5"><span class="plan-box"><span class="plan-name">캐러셀 5장 1세트</span><strong class="plan-price"></strong><span class="plan-detail">상품 1개 · 기획·문구 포함 · 3영업일</span></span></label>
+        <label class="plan" data-format="carousel"><input type="radio" name="plan" value="carousel-10"><span class="plan-box"><span class="plan-name">캐러셀 10장 1세트</span><strong class="plan-price"></strong><span class="plan-detail">상품 1개 · 기획·문구 포함 · 5영업일</span></span></label>
+        <label class="plan" data-format="detail"><input type="radio" name="plan" value="detail-6"><span class="plan-box"><span class="plan-name">상세페이지 6섹션</span><strong class="plan-price"></strong><span class="plan-detail">상품 1개 · 기획·문구 포함 · 5영업일</span></span></label>
+        <label class="plan" data-format="detail"><input type="radio" name="plan" value="detail-10"><span class="plan-box"><span class="plan-name">상세페이지 10섹션</span><strong class="plan-price"></strong><span class="plan-detail">상품 1개 · 기획·문구 포함 · 7영업일</span></span></label>
+        <label class="plan" data-format="detail"><input type="radio" name="plan" value="detail-10m"><span class="plan-box"><span class="plan-name">상세페이지 10섹션 + 모션 2개</span><strong class="plan-price"></strong><span class="plan-detail">움직이는 장면 2개 포함 · 10영업일</span></span></label>
+        <label class="plan" data-format="motion"><input type="radio" name="plan" value="motion-1" checked><span class="plan-box"><span class="plan-name">영상 1편</span><strong class="plan-price"></strong><span class="plan-detail">8초 · 상품 1개 · 3영업일</span></span></label>
+        <label class="plan" data-format="motion"><input type="radio" name="plan" value="motion-4"><span class="plan-box"><span class="plan-name">영상 4편 + 광고 이미지 4장</span><strong class="plan-price"></strong><span class="plan-detail">각 8초 · 상품 1개, 문구가 다른 4편 · 5영업일<br>1편당 49,000원, 이미지 파일도 드려요</span></span></label>
+        <label class="plan" data-format="motion"><input type="radio" name="plan" value="motion-8"><span class="plan-box"><span class="plan-name">영상 8편 + 광고 이미지 8장</span><strong class="plan-price"></strong><span class="plan-detail">각 8초 · 상품 4개까지 · 10영업일<br>1편당 47,500원, 이미지 파일도 드려요</span></span></label>
+        </div>
+        <label class="check launch" id="launch-box" hidden><input type="checkbox" name="launch"><span><strong>런칭 특가 20% 받기<em id="launch-left"></em></strong>완성물을 셀업랩스 작업 사례로 소개하고 짧은 후기를 남기는 데 동의해요.</span></label>
+        <p class="note" id="plan-note"></p>
       </fieldset>
 
       <fieldset class="block">
@@ -64,7 +81,7 @@
           <p class="error" id="files-error" role="alert"></p>
         </div>
         <label class="field"><span class="label">상품 또는 서비스 이름</span><input name="product" maxlength="100" placeholder="예: 순살갈비탕 700g" required><small id="many" hidden>상품이 여러 개면 이름을 모두 적어 주세요.</small><span class="error" role="alert"></span></label>
-        <label class="field"><span class="label">광고에 넣을 문구 <i>안 적어도 돼요</i></span><textarea name="points" rows="3" maxlength="1000" placeholder="예: 10개 29,900원, 당일배송"></textarea></label>
+        <label class="field"><span class="label" id="points-label">광고에 넣을 문구 <i>안 적어도 돼요</i></span><textarea name="points" id="points" rows="3" maxlength="1000" placeholder="예: 10개 29,900원, 당일배송"></textarea></label>
       </fieldset>
 
       <fieldset class="block">
@@ -87,17 +104,17 @@
         <div class="refund" id="refund">
           <h3>환불 규정</h3>
           <dl>
-            <div><dt>이미지 승인 전</dt><dd>전액 환불</dd></div>
+            <div><dt>시안 승인 전</dt><dd>전액 환불</dd></div>
             <div><dt>제작 시작 후 단순 변심</dt><dd id="refund-after">환불 불가</dd></div>
-            <div><dt>승인한 이미지와 다를&nbsp;시</dt><dd>무료 수정</dd></div>
+            <div><dt>승인한 시안과 다를&nbsp;시</dt><dd>무료 수정</dd></div>
           </dl>
           <details id="refund-more">
             <summary>자세히 보기</summary>
             <ul>
-              <li>승인: 보내 드린 이미지에 문자나 이메일로 “확인”이라고 답하신 때입니다.</li>
+              <li>승인: 보내 드린 시안에 문자나 이메일로 “확인”이라고 답하신 때입니다.</li>
               <li id="refund-rest" hidden></li>
-              <li>무료 수정: 상품 모양, 글자, 가격이 이미지와 다를 때 해 드립니다. 바로잡지 못하면 그 영상 값을 환불합니다.</li>
-              <li>취향 수정: 문구, 색, 속도를 한 편에 2번까지 고쳐 드립니다. 승인 뒤 상품이나 장면을 바꾸면 새 주문입니다.</li>
+              <li id="refund-fix">무료 수정: 상품 모양, 글자, 가격이 시안과 다를 때 해 드립니다. 바로잡지 못하면 그 영상 값을 환불합니다.</li>
+              <li id="refund-taste">취향 수정: 문구, 색, 속도를 한 편에 2번까지 고쳐 드립니다. 승인 뒤 상품이나 장면을 바꾸면 새 주문입니다.</li>
               <li>법에서 정한 환불 권리는 그대로 보장합니다.</li>
             </ul>
           </details>

@@ -1529,7 +1529,7 @@
   font-weight: 700;
 }
 .site-header .desktop-nav a[aria-current="page"] {
-  color: var(--accent);
+  color: #b3471a; /* the accent, darkened to read on the white header */
 }
 .custom-page {
   word-break: keep-all;

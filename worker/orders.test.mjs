@@ -6,7 +6,7 @@ import { createHash, createPublicKey, verify } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { handleApi } from "./inquiries.js";
 import contact from "../contact.json" with { type: "json" };
-import { KEEP, PLANS } from "./orders.js";
+import { KEEP, LAUNCH, PLANS } from "./orders.js";
 
 function fakeD1() {
   const sqlite = new DatabaseSync(":memory:");
@@ -253,8 +253,8 @@ test("the KakaoTalk address is empty or a channel chat", () => {
 
 test("test keys use the sandbox and are marked as test orders", async () => {
   const env = withCard("test");
-  assert.deepEqual(await (await send(env, "/api/orders/options")).json(), { card: "test", kakao: contact.kakaoChatUrl });
-  assert.deepEqual(await (await send(base(), "/api/orders/options")).json(), { card: "off", kakao: contact.kakaoChatUrl });
+  assert.deepEqual(await (await send(env, "/api/orders/options")).json(), { card: "test", kakao: contact.kakaoChatUrl, launchLeft: LAUNCH.orders });
+  assert.deepEqual(await (await send(base(), "/api/orders/options")).json(), { card: "off", kakao: contact.kakaoChatUrl, launchLeft: LAUNCH.orders });
   const { number } = await (await place(env, { method: "card", plan: "motion-1" })).json();
   const calls = nicepay(approved(number, 49_500));
   await comeBack(env, number, 49_500);
@@ -281,7 +281,7 @@ test("keeps photos and orders only as long as the privacy policy says", async ()
   const photos = env.DB.sqlite.prepare("SELECT number FROM order_photos").all().map((r) => r.number);
   assert.deepEqual(photos, [recent]);
   assert.equal(row(env, recent).client_key, "");
-  assert.equal(Object.keys(PLANS).length, 3);
+  assert.equal(Object.keys(PLANS).length, 10);
 });
 
 test("new orders and inquiries alert the owner's devices, without customer details", async () => {
@@ -365,4 +365,31 @@ test("new orders and inquiries alert the owner's devices, without customer detai
   await inquiry("테스트 상회");
   await Promise.all(work);
   assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM alert_devices").get().n, 0, "a gone device is forgotten");
+});
+
+test("every format is priced by the server, and the launch offer is limited to ten image orders", async () => {
+  const env = base();
+  const prices = { "onepage-1": 33_000, "carousel-5": 99_000, "detail-10m": 495_000 };
+  for (const [plan, amount] of Object.entries(prices)) {
+    const { number } = await (await place(env, { plan })).json();
+    assert.equal(row(env, number).amount, amount, plan);
+  }
+  // The launch price is 20% off, rounded to 100 won, and the owner sees it.
+  const first = await (await place(env, { plan: "detail-6", launch: "yes" })).json();
+  assert.equal(row(env, first.number).amount, 158_400);
+  const cookie = await admin(env);
+  const list = await (await send(env, "/api/admin/orders", {}, NOW, cookie)).json();
+  assert.equal(list.orders.find((o) => o.number === first.number).planName, "상세페이지 6섹션 (런칭 특가)");
+  // Motion ads are not part of the offer.
+  assert.equal((await place(env, { plan: "motion-1", launch: "yes" })).status, 400);
+  // Ten in all, counted on the server; a cancelled one frees its place.
+  for (let i = 1; i < LAUNCH.orders; i += 1)
+    assert.equal((await place(env, { plan: "onepage-1", launch: "yes" }, [JPEG], NOW + i * 3_600_000)).status, 201);
+  assert.equal((await (await send(env, "/api/orders/options")).json()).launchLeft, 0);
+  const full = await place(env, { plan: "carousel-5", launch: "yes" }, [JPEG], NOW + 20 * 3_600_000);
+  assert.equal(full.status, 409);
+  assert.equal((await full.json()).error, "launch_full");
+  assert.equal((await patchOrder(env, cookie, first.number, "cancelled")).status, 200);
+  assert.equal((await (await send(env, "/api/orders/options")).json()).launchLeft, 1);
+  assert.equal(PLANS["onepage-1"].format, "onepage");
 });

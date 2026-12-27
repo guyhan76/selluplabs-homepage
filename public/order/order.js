@@ -1,12 +1,58 @@
-// Motion ad orders. The server decides the price from the plan id; the amounts
-// here are for display and must match worker/orders.js.
+// Made-to-order ads. The server decides the price from the plan id; the
+// amounts here are for display and must match worker/orders.js.
 {
   const $ = (id) => document.getElementById(id);
+  // [name, price, pieces made one by one, for partial refunds]
   const plans = {
-    "motion-1": ["영상 1편", 49500],
-    "motion-4": ["영상 4편 + 광고 이미지 4장", 196000],
-    "motion-8": ["영상 8편 + 광고 이미지 8장", 380000],
+    "onepage-1": ["원페이지 이미지 1장", 33000, 1],
+    "onepage-5": ["원페이지 이미지 5장", 150000, 5],
+    "carousel-5": ["캐러셀 5장 1세트", 99000, 1],
+    "carousel-10": ["캐러셀 10장 1세트", 176000, 1],
+    "detail-6": ["상세페이지 6섹션", 198000, 1],
+    "detail-10": ["상세페이지 10섹션", 330000, 1],
+    "detail-10m": ["상세페이지 10섹션 + 모션 2개", 495000, 1],
+    "motion-1": ["영상 1편", 49500, 1],
+    "motion-4": ["영상 4편 + 광고 이미지 4장", 196000, 4],
+    "motion-8": ["영상 8편 + 광고 이미지 8장", 380000, 8],
   };
+  const formats = {
+    onepage: {
+      note: "JPG·PNG 파일로 드려요. 원본 디자인 파일은 포함되지 않아요. 문구, 색, 배치는 2번까지 고쳐 드려요. 제작 기간은 결제와 사진을 모두 확인한 다음 영업일부터 계산해요.",
+      lead: "상품 하나를 한 장에 담은 광고 이미지예요. 스마트스토어 대표 이미지, SNS 광고, 배너에 써요.",
+      first: "onepage-1",
+      piece: "이미지",
+      points: ["광고에 넣을 문구", "예: 10개 29,900원, 당일배송"],
+      taste: "취향 수정: 문구, 색, 배치를 2번까지 고쳐 드립니다. 승인 뒤 상품이나 구성을 바꾸면 새 주문입니다.",
+    },
+    carousel: {
+      note: "4:5 세로 JPG·PNG 파일로 드려요. 원본 디자인 파일은 포함되지 않아요. 문구, 색, 배치는 2번까지 고쳐 드려요. 제작 기간은 결제와 사진을 모두 확인한 다음 영업일부터 계산해요.",
+      lead: "인스타그램 게시물로 넘겨 보는 여러 장짜리 이미지예요. 4:5 세로(1080×1350)로 만들어요.",
+      first: "carousel-5",
+      piece: "세트",
+      points: ["카드에 담을 내용", "예: 신제품 소개, 사용법 3단계, 이벤트 안내"],
+      taste: "취향 수정: 문구, 색, 배치를 세트마다 2번까지 고쳐 드립니다. 승인 뒤 주제나 장수를 바꾸면 새 주문입니다.",
+    },
+    detail: {
+      note: "긴 JPG와 섹션별로 나눈 JPG로 드려요(모션 구성은 MP4 포함). 원본 디자인 파일은 포함되지 않아요. 문구, 색, 배치는 2번까지 고쳐 드려요. 제작 기간은 결제와 사진을 모두 확인한 다음 영업일부터 계산해요.",
+      lead: "쿠팡·스마트스토어에 바로 올리는 상품 상세페이지예요. 기획과 문구까지 함께 만들어요.",
+      first: "detail-6",
+      piece: "상세페이지",
+      points: ["상품 특징과 판매 채널", "예: 핵심 특징 3가지, 쿠팡·스마트스토어 판매"],
+      taste: "취향 수정: 문구, 색, 배치를 2번까지 고쳐 드립니다. 승인 뒤 상품이나 섹션 구성을 바꾸면 새 주문입니다.",
+    },
+    motion: {
+      note: "8초 세로 영상(MP4)이고 소리는 없어요. 문구, 색, 속도는 한 편에 2번까지 고쳐 드려요. 제작 기간은 결제와 사진을 모두 확인한 다음 영업일부터 계산해요.",
+      lead: "상품 사진으로 만드는 8초 세로 광고 영상이에요. 릴스, 쇼츠, 틱톡에 바로 올려요.",
+      first: "motion-1",
+      piece: "영상",
+      points: ["광고에 넣을 문구", "예: 10개 29,900원, 당일배송"],
+      taste: "취향 수정: 문구, 색, 속도를 한 편에 2번까지 고쳐 드립니다. 승인 뒤 상품이나 장면을 바꾸면 새 주문입니다.",
+    },
+  };
+  // Launch offer, checked again on the server: 20% off image orders, first ten.
+  const LAUNCH_RATE = 0.2;
+  const launchPrice = (price) => Math.round((price * (1 - LAUNCH_RATE)) / 100) * 100;
+  let launchLeft = 0;
   const MAX_PHOTOS = 10;
   const MAX_BYTES = 1_400_000;
   const MAX_TOTAL_BYTES = 4_200_000; // all photos of one order together
@@ -50,29 +96,62 @@
     });
   }
 
+  const format = () => fields.plan.value.split("-")[0];
+  const launchOn = () => format() !== "motion" && launchLeft > 0 && fields.launch.checked;
+  const price = () => {
+    const amount = plans[fields.plan.value][1];
+    return launchOn() ? launchPrice(amount) : amount;
+  };
+  function showFormat() {
+    const kind = formats[fields.format.value];
+    document.querySelectorAll(".plan").forEach((node) => (node.hidden = node.dataset.format !== fields.format.value));
+    if (format() !== fields.format.value) fields.plan.value = kind.first;
+    $("format-lead").textContent = kind.lead;
+    $("plan-note").textContent = kind.note;
+    $("points-label").firstChild.textContent = kind.points[0] + " ";
+    $("points").placeholder = kind.points[1];
+    $("refund-taste").textContent = kind.taste;
+  }
   function showPlan() {
-    const [name, price] = plans[fields.plan.value];
-    $("sum-name").textContent = $("bar-name").textContent = name;
-    $("sum-price").textContent = $("bar-price").textContent = won(price);
-    $("many").hidden = fields.plan.value !== "motion-8";
-    const videos = Number(fields.plan.value.split("-")[1]);
-    $("refund-after").textContent = videos === 1 ? "환불 불가" : "남은 영상만 환불";
-    $("refund-rest").hidden = videos === 1;
-    $("refund-rest").textContent = `남은 영상: 만들기 시작하지 않은 영상은 1편당 ${won(price / videos)}씩 환불합니다.`;
+    const [name, , units] = plans[fields.plan.value];
+    const kind = formats[format()];
+    const offer = format() !== "motion" && launchLeft > 0;
+    $("launch-box").hidden = !offer;
+    document.querySelectorAll(".plan").forEach((node) => {
+      const amount = plans[node.querySelector("input").value][1];
+      const box = node.querySelector(".plan-price");
+      if (offer && fields.launch.checked && node.dataset.format !== "motion")
+        box.innerHTML = `<s><span class="sr-only">정가 </span>${won(amount)}</s> <span class="sr-only">런칭 특가 </span>${won(launchPrice(amount))}`;
+      else box.textContent = won(amount);
+    });
+    const label = name + (launchOn() ? " (런칭 특가)" : "");
+    $("sum-name").textContent = $("bar-name").textContent = label;
+    $("sum-price").textContent = $("bar-price").textContent = won(price());
+    $("many").hidden = !(fields.plan.value === "motion-8" || fields.plan.value === "onepage-5");
+    $("refund-after").textContent = units === 1 ? "환불 불가" : `남은 ${kind.piece}만 환불`;
+    $("refund-rest").hidden = units === 1;
+    $("refund-rest").textContent = `남은 ${kind.piece}: 만들기 시작하지 않은 ${kind.piece}${kind.piece === "영상" ? "은" : "는"} ${kind.piece === "영상" ? "1편" : "1장"}당 ${won(price() / units)}씩 환불합니다.`;
+    $("refund-fix").textContent = `무료 수정: 상품 모양, 글자, 가격이 승인한 시안과 다를 때 해 드립니다. 바로잡지 못하면 그 ${kind.piece} 값을 환불합니다.`;
     showButton();
   }
   function showButton() {
-    const price = won(plans[fields.plan.value][1]);
-    $("submit").textContent = `${price} ${fields.method.value === "card" ? "결제하기" : "주문 신청하기"}`;
+    $("submit").textContent = `${won(price())} ${fields.method.value === "card" ? "결제하기" : "주문 신청하기"}`;
   }
-  form.addEventListener("change", () => {
+  form.addEventListener("change", (event) => {
     requestId = crypto.randomUUID(); // changed content is a new order
+    if (event.target.name === "format") showFormat();
     showPlan();
   });
   if (location.hash === "#refund") $("refund-more").open = true;
-  // A link can open the page with a plan already chosen: /order/?plan=motion-4
-  const asked = new URLSearchParams(location.search).get("plan");
+  // A link can open the page with a kind or a plan already chosen:
+  // /order/?type=detail or /order/?plan=motion-4
+  const params = new URLSearchParams(location.search);
+  const asked = params.get("plan");
+  const askedType = params.get("type");
   if (Object.hasOwn(plans, asked ?? "")) fields.plan.value = asked;
+  else if (Object.hasOwn(formats, askedType ?? "")) fields.plan.value = formats[askedType].first;
+  fields.format.value = format();
+  showFormat();
   showPlan();
 
   // The bar leads to the form and leaves once the visitor is filling it in.
@@ -189,6 +268,7 @@
     const data = new FormData();
     for (const name of ["plan", "method", "product", "points", "name", "phone", "email", "website"])
       data.set(name, fields[name].value);
+    if (launchOn()) data.set("launch", "yes");
     data.set("agree", "yes");
     data.set("rights", "yes");
     data.set("requestId", requestId);
@@ -204,11 +284,20 @@
       }
       if (response.status === 400) message = "입력한 내용과 사진을 다시 확인해 주세요.";
       if (response.status === 429) message = "짧은 시간에 주문이 많이 들어왔어요. 잠시 후 다시 눌러 주세요.";
-      if (response.status === 409)
+      if (response.status === 409) {
+        const { error } = await response.json();
         message =
-          (await response.json()).error === "in_payment"
+          error === "in_payment"
             ? "앞에서 연 결제를 처리하고 있어요. 다시 결제하지 말고 010-5635-6211로 확인해 주세요."
-            : "지금은 카드로 결제할 수 없어요. 계좌이체를 골라 주세요.";
+            : error === "launch_full"
+              ? "런칭 특가가 방금 마감됐어요. 정가로 주문하려면 다시 눌러 주세요."
+              : "지금은 카드로 결제할 수 없어요. 계좌이체를 골라 주세요.";
+        if (error === "launch_full") {
+          launchLeft = 0;
+          fields.launch.checked = false;
+          showPlan();
+        }
+      }
     } catch {}
     release(message);
   });
@@ -223,6 +312,7 @@
   // Photos are not kept; they are already saved with the order.
   const DRAFT = "sellup-order";
   const DRAFT_FIELDS = ["plan", "product", "points", "name", "phone", "email"];
+  const DRAFT_CHECKS = ["launch"];
   const store = (work) => {
     try {
       return work(sessionStorage);
@@ -243,7 +333,14 @@
   }
   async function openCard(payment) {
     store((s) =>
-      s.setItem(DRAFT, JSON.stringify({ photos: photos.length, ...Object.fromEntries(DRAFT_FIELDS.map((n) => [n, fields[n].value])) })),
+      s.setItem(
+        DRAFT,
+        JSON.stringify({
+          photos: photos.length,
+          ...Object.fromEntries(DRAFT_FIELDS.map((n) => [n, fields[n].value])),
+          ...Object.fromEntries(DRAFT_CHECKS.map((n) => [n, fields[n].checked])),
+        }),
+      ),
     );
     const failed = "결제가 끝나지 않았어요. 돈은 빠져나가지 않았으니 다시 시도해 주세요.";
     try {
@@ -259,9 +356,14 @@
     release("");
   }
 
+  // What happens next, by kind of order; "영상" is used for motion ads only.
+  const making = () =>
+    format() === "motion"
+      ? ["광고 이미지를 먼저 보여 드려요.", "승인하신 이미지로 영상을 만들어 이메일로 보내 드려요."]
+      : ["시안을 먼저 보여 드려요.", "승인하시면 완성 파일을 이메일로 보내 드려요."];
   const outcomes = {
-    transfer: ["주문을 받았어요.", (sent) => ["확인한 뒤 입금 계좌를 문자로 보내 드려요.", ...later(sent), "입금이 확인되면 광고 이미지를 먼저 보여 드려요."]],
-    paid: ["결제가 끝났어요.", (sent) => [...later(sent), "광고 이미지를 먼저 보여 드려요.", "승인하신 이미지로 영상을 만들어 이메일로 보내 드려요."]],
+    transfer: ["주문을 받았어요.", (sent) => ["확인한 뒤 입금 계좌를 문자로 보내 드려요.", ...later(sent), "입금이 확인되면 " + making()[0]]],
+    paid: ["결제가 끝났어요.", (sent) => [...later(sent), ...making()]],
     check: ["결제를 확인하고 있어요.", () => ["카드사 답이 늦어지고 있어요. 다시 결제하지 마세요.", "결과를 확인해 문자로 알려 드려요."]],
   };
   const later = (sent) => (sent ? [] : ["상품 사진은 help@selluplabs.com으로 주문번호와 함께 보내 주세요."]);
@@ -289,9 +391,13 @@
     history.replaceState(null, "", "/order/");
     if ((result === "paid" || result === "check") && /^S\d{6}-[2-9A-Z]{6}$/.test(number)) {
       store((s) => s.removeItem(DRAFT));
+      if (Object.hasOwn(plans, draft?.plan ?? "")) fields.plan.value = draft.plan;
       finish(result, number, (draft?.photos ?? 1) > 0);
     } else {
       for (const name of DRAFT_FIELDS) if (typeof draft?.[name] === "string") fields[name].value = draft[name];
+      for (const name of DRAFT_CHECKS) if (typeof draft?.[name] === "boolean") fields[name].checked = draft[name];
+      fields.format.value = format();
+      showFormat();
       showPlan();
       $("form-error").textContent =
         "결제가 끝나지 않았어요. 다시 시도해 주세요." + (draft?.photos ? " 사진은 다시 골라 주세요." : "");
@@ -303,7 +409,10 @@
   // only at /order/?card=test.
   fetch("/api/orders/options")
     .then((response) => response.json())
-    .then(({ card, kakao }) => {
+    .then(({ card, kakao, launchLeft: left }) => {
+      launchLeft = Number.isInteger(left) ? left : 0;
+      $("launch-left").textContent = launchLeft > 0 ? ` · 남은 ${launchLeft}건` : "";
+      showPlan();
       if (kakao) {
         $("kakao").href = kakao;
         $("kakao").hidden = false;

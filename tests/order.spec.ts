@@ -6,8 +6,8 @@ import { PLANS } from "../worker/orders.js";
 const NUMBER = "S261228-7KQ2MD";
 const PHOTO = "public/images/motion/bakery-still.webp";
 
-async function open(page: Page, card = "off", path = "/order/", kakao = "") {
-  await page.route("**/api/orders/options", (route) => route.fulfill({ json: { card, kakao } }));
+async function open(page: Page, card = "off", path = "/order/", kakao = "", launchLeft = 0) {
+  await page.route("**/api/orders/options", (route) => route.fulfill({ json: { card, kakao, launchLeft } }));
   const ready = page.waitForResponse("**/api/orders/options");
   await page.goto(path);
   await ready;
@@ -26,6 +26,7 @@ test("the homepage leads to the order page, whose prices match the server", asyn
   await expect(page.getByRole("link", { name: "제작 맡기기", exact: true })).toHaveAttribute("href", "/order/");
   await open(page);
   for (const [id, plan] of Object.entries(PLANS)) {
+    await page.locator(`input[name=format][value=${plan.format}]`).check({ force: true });
     await page.locator(`input[value=${id}]`).check({ force: true });
     await expect(page.locator("#sum-price")).toHaveText(plan.amount.toLocaleString("ko-KR") + "원");
     await expect(page.locator(".plan", { has: page.locator(`input[value=${id}]`) })).toContainText(
@@ -38,6 +39,11 @@ test("the homepage leads to the order page, whose prices match the server", asyn
   await expect(page.locator("#refund-rest")).toContainText("1편당 47,500원");
   await page.locator("input[value=motion-1]").check({ force: true });
   await expect(page.locator("#refund-after")).toHaveText("환불 불가");
+  // Five one-page images are made one by one, so unmade ones are refunded.
+  await page.locator("input[name=format][value=onepage]").check({ force: true });
+  await page.locator("input[value=onepage-5]").check({ force: true });
+  await expect(page.locator("#refund-after")).toHaveText("남은 이미지만 환불");
+  await expect(page.locator("#refund-rest")).toContainText("1장당 30,000원");
   await expect(page.locator("footer")).toContainText("2026-서울마포-2946");
 });
 
@@ -163,4 +169,40 @@ test("the order page is accessible and fits every width", async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
+});
+
+test("each kind opens with its own packages, and the launch price is sent only when agreed", async ({ page }) => {
+  await open(page, "off", "/order/?type=carousel", "", 3);
+  await expect(page.locator("input[name=format][value=carousel]")).toBeChecked();
+  await expect(page.locator(".plan:visible")).toHaveCount(2);
+  await expect(page.locator(".plan:visible .plan-name")).toHaveText(["캐러셀 5장 1세트", "캐러셀 10장 1세트"]);
+  await expect(page.locator("#sum-price")).toHaveText("99,000원");
+  await expect(page.locator("#launch-left")).toHaveText(" · 남은 3건");
+  await page.getByText("런칭 특가 20% 받기").click();
+  await expect(page.locator("#sum-price")).toHaveText("79,200원");
+  await expect(page.locator("#sum-name")).toHaveText("캐러셀 5장 1세트 (런칭 특가)");
+  // Motion ads are not part of the offer.
+  await page.locator("input[name=format][value=motion]").check({ force: true });
+  await expect(page.locator("#launch-box")).toBeHidden();
+  await expect(page.locator("#sum-price")).toHaveText("49,500원");
+  await page.locator("input[name=format][value=detail]").check({ force: true });
+  await expect(page.locator("#sum-price")).toHaveText("158,400원");
+  await expect(page.getByLabel(/상품 특징과 판매 채널/)).toBeVisible();
+  let sent = "";
+  await page.route("**/api/orders", (route) => {
+    sent = route.request().postDataBuffer()?.toString("utf8") ?? "";
+    return route.fulfill({ status: 201, json: { number: NUMBER, method: "transfer" } });
+  });
+  await fill(page);
+  await page.getByRole("button", { name: "158,400원 주문 신청하기" }).click();
+  await expect(page.locator("#done")).toContainText("시안을 먼저 보여 드려요");
+  expect(sent).toContain('name="plan"\r\n\r\ndetail-6');
+  expect(sent).toContain('name="launch"\r\n\r\nyes');
+});
+
+test("with no launch places left, the offer is not shown", async ({ page }) => {
+  await open(page, "off", "/order/?plan=onepage-5");
+  await expect(page.locator("input[value=onepage-5]")).toBeChecked();
+  await expect(page.locator("#launch-box")).toBeHidden();
+  await expect(page.locator("#sum-price")).toHaveText("150,000원");
 });

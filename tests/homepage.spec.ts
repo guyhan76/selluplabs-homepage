@@ -1288,7 +1288,8 @@ test("the made-to-order page lists four formats and opens the matching inquiry",
   await expect(page.locator(".custom-promises")).toContainText("시안 승인 전에는 전액 환불");
   await expect(cards.nth(3)).toContainText("49,500원");
   await expect(cards.locator(".custom-vat")).toHaveText(Array(4).fill(/^부가세 포함/));
-  await expect(cards.nth(3).getByRole("link", { name: /바로 주문하기/ })).toHaveAttribute("href", "/order/");
+  for (const [index, type] of ["onepage", "carousel", "detail", "motion"].entries())
+    await expect(cards.nth(index).getByRole("link", { name: /바로 주문하기/ })).toHaveAttribute("href", `/order/?type=${type}`);
   await expect(page.locator("#campaigns, #faq")).toHaveCount(0);
 
   await cards.nth(2).getByRole("button", { name: "상담 문의하기" }).click();
