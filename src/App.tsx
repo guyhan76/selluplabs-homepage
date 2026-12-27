@@ -11,6 +11,7 @@ import {
   CompanySection,
   CompareSection,
   FinalCta,
+  MadeToOrderSection,
   HowSection,
   PricingSection,
 } from "./VisitorSections";
@@ -283,6 +284,7 @@ export default function App() {
         <CompareSection />
         <HowSection />
         <PricingSection />
+        <MadeToOrderSection />
         <section className="faq-section" id="faq" aria-labelledby="faq-title">
           <div className="wrap faq-layout">
             <div>

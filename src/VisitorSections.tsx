@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useI18n } from "./i18n";
 import { company } from "./config";
 import { BuyCredits, StartButton, StartHint, StartLabel } from "./start";
+import { formats, LAUNCH, launchPrice } from "./customFormats";
 
 /* Everything below the format examples, written the way a product page
    reads: one large line, one short line, the number that matters, one
@@ -147,7 +148,26 @@ export function PricingSection() {
       aria-labelledby="pricing-title"
     >
       <div className="wrap">
-        <p className="price-kind">{t("aiadcast로 직접 만들 때 요금")}</p>
+        <p className="price-kind">
+          {t("aiadcast로 직접 만들 때 요금")
+            .split("aiadcast")
+            .flatMap((part, index) => [
+              ...(index
+                ? [
+                    <img
+                      key="logo"
+                      className="price-kind-logo"
+                      src="/images/aiadcast-logo-light.webp"
+                      alt="aiadcast"
+                      width="1132"
+                      height="179"
+                      loading="lazy"
+                    />,
+                  ]
+                : []),
+              part,
+            ])}
+        </p>
         <h2 className="lean-title" id="pricing-title">
           {t("필요한 만큼만.")}
         </h2>
@@ -198,19 +218,71 @@ export function PricingSection() {
         <p className="lean-footnote">
           {t("부가세 포함. 월 요금제는 매월 자동 결제되며, 곧 나올 새 앱 버전부터 살 수 있습니다. 앱에서 산 크레딧은 같은 계정으로 PC와 아이폰 웹에서도 쓸 수 있습니다.")}
         </p>
-        <div className="plan-card order-card">
-          <h3>{t("제작이 필요하면, 맡기세요.")}</h3>
-          <p className="plan-price">
-            <strong>33,000</strong>
-            {t("원부터")}
+      </div>
+    </section>
+  );
+}
+
+/* Right under the app's prices: what SellUp Labs makes for you instead,
+   leading to the made-to-order page with every package and price. */
+export function MadeToOrderSection() {
+  const { t } = useI18n();
+  const won = (price: number) => t("{price}원", { price: price.toLocaleString("ko-KR") });
+  return (
+    <section className="lean-section made-section" id="made-to-order" aria-labelledby="made-title">
+      <div className="wrap">
+        <p className="made-kicker">{t("셀업랩스 주문제작")}</p>
+        <h2 className="lean-title is-small" id="made-title">
+          {t("만들 시간이 없다면, 맡기세요.")}
+        </h2>
+        <p className="lean-line made-lead">
+          {t("상품 사진만 보내 주시면 셀업랩스가 만들어 드려요. 시안을 먼저 확인하고, 승인 전에는 전액 환불돼요.")}
+        </p>
+        {LAUNCH && (
+          <p className="made-launch">
+            {t("런칭 특가 · 선착순 {orders}건 {rate}% 할인", {
+              orders: String(LAUNCH.orders),
+              rate: String(LAUNCH.rate * 100),
+            })}
           </p>
-          <p className="plan-images">
-            {t("원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고를 셀업랩스가 만들어 드립니다.")}
-          </p>
-          <a className="plan-button order-button" href="#custom">
-            {t("주문제작 보기")}
-          </a>
-        </div>
+        )}
+        <ul className="made-list">
+          {formats.map((format) => {
+            const from = Math.min(...format.packs.map((pack) => pack.price));
+            return (
+              <li key={format.id}>
+                <a className="made-card" href="#custom">
+                  <span className="made-visual">
+                    <img src={format.image} alt="" width="800" height="1000" loading="lazy" />
+                  </span>
+                  <span className="made-name">{t(format.name)}</span>
+                  <span className="made-summary">{t(format.summary)}</span>
+                  <span className="made-price">
+                    {LAUNCH && format.id !== "motion" ? (
+                      <>
+                        <s>
+                          <span className="sr-only">{t("정가")} </span>
+                          {won(from)}
+                        </s>{" "}
+                        <strong>
+                          <span className="sr-only">{t("런칭 특가")} </span>
+                          {t("{price}부터", { price: won(launchPrice(from)) })}
+                        </strong>
+                      </>
+                    ) : (
+                      <strong>{t("{price}부터", { price: won(from) })}</strong>
+                    )}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <a className="made-button" href="#custom">
+          {t("주문제작 가격 보기")}
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+        <p className="made-note">{t("모든 가격은 부가세 포함이에요.")}</p>
       </div>
     </section>
   );

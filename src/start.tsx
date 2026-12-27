@@ -198,7 +198,7 @@ export function StartLabel() {
   const { device } = useStart();
   if (device === "android") return t("앱에서 광고 만들기");
   if (device === "ios") return t("웹에서 광고 만들기");
-  return t("광고 만들기");
+  return t("앱으로 광고 만들기");
 }
 
 /* Right under the main buttons on an iPhone: how web credits work. */
