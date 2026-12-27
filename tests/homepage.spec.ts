@@ -359,7 +359,7 @@ test("comparison, steps and pricing state the confirmed figures", async ({
     "베이직곧 출시39,800원 / 월매월 100크레딧이미지 20장1장 1,990원",
     "비즈니스곧 출시89,500원 / 월매월 250크레딧이미지 50장1장 1,790원",
     "울트라곧 출시159,000원 / 월매월 500크레딧이미지 100장1장 1,590원",
-    "1회 결제41,900원100크레딧이미지 20장1장 2,095원",
+    "1회 결제44,000원100크레딧이미지 20장1장 2,200원",
   ]);
   // The plans are shown ahead of the app version that sells them.
   await expect(pricing).toContainText("곧 나올 새 앱 버전부터 살 수 있습니다");
