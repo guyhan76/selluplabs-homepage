@@ -61,7 +61,7 @@ export function CustomOrderPage({
         <ul className="custom-formats">
           {formats.map((format) => (
             <li className="custom-card" key={format.id} id={`custom-${format.id}`}>
-              <div className="custom-visual">
+              <div className={format.whole ? "custom-visual is-whole" : "custom-visual"}>
                 {format.clip && !reducedMotion ? (
                   <video
                     src={format.clip}

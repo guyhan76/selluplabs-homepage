@@ -1543,7 +1543,7 @@
 }
 .made-visual {
   display: block;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 9 / 16;
   overflow: hidden;
   border-radius: 16px;
   background: #e8e8ed;
@@ -1734,7 +1734,7 @@
   background: #f5f5f7;
 }
 .custom-visual {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 9 / 16;
   overflow: hidden;
   background: #e8e8ed;
 }
@@ -1746,9 +1746,35 @@
   object-fit: cover;
   object-position: top;
 }
-/* The motion clip has no headline to keep, so it centres on the scene. */
+/* The frame is 9:16, the shape of the one-page and motion ads, so they show
+   whole; the 4:5 carousel card is fitted inside it, and the long detail page
+   shows its top. */
 .custom-visual video {
   object-position: center;
+}
+.custom-visual.is-whole,
+.made-visual.is-whole {
+  display: flex;
+  align-items: center;
+  background: #f3efe9;
+}
+.custom-visual.is-whole img,
+.made-visual.is-whole img {
+  height: auto;
+}
+/* One card per row: each picture keeps its own shape, the detail page cut
+   at 9:16. */
+@media (max-width: 600px) {
+  .custom-visual,
+  .custom-visual.is-whole {
+    aspect-ratio: auto;
+    display: block;
+  }
+  .custom-visual img,
+  .custom-visual video {
+    height: auto;
+    max-height: calc((100vw - 40px) * 16 / 9);
+  }
 }
 .custom-body {
   display: flex;

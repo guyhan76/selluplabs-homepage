@@ -248,7 +248,7 @@ export function MadeToOrderSection() {
             return (
               <li key={format.id}>
                 <a className="made-card" href="#custom">
-                  <span className="made-visual">
+                  <span className={format.whole ? "made-visual is-whole" : "made-visual"}>
                     <img src={format.image} alt="" width="800" height="1000" loading="lazy" />
                   </span>
                   <span className="made-name">{t(format.name)}</span>

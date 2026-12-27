@@ -13,6 +13,8 @@ export const formats: {
   summary: string;
   uses: string;
   image: string;
+  // A picture of another shape than the 9:16 frame is shown whole, not cut.
+  whole?: boolean;
   clip?: string;
   packs: { name: string; price: number; detail: string }[];
 }[] = [
@@ -33,6 +35,7 @@ export const formats: {
     summary: "넘겨 보며 읽는 여러 장의 광고 이미지",
     uses: "인스타그램 게시물(캐러셀), 카드뉴스",
     image: "/images/campaigns/perfume/1.webp",
+    whole: true,
     packs: [
       { name: "5장 1세트", price: 99_000, detail: "기획·문구 포함 · 3영업일" },
       { name: "10장 1세트", price: 176_000, detail: "기획·문구 포함 · 5영업일" },
