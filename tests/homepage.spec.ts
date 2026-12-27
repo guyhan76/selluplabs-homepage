@@ -258,7 +258,7 @@ test("the first and last start buttons say and do the same thing on each device"
       await expect(button).toHaveText("앱에서 광고 만들기");
       await expect(button).toHaveAttribute("href", PLAY_APP);
     }
-    await expect(page.locator(".campaign-intro .start-hint")).toContainText("‘열기’");
+    await expect(page.locator(".campaign-intro .start-hint")).toHaveCount(0);
     await expect(page.locator(".header-login, .mobile-login")).toHaveCount(0);
     return;
   }
