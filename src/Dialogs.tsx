@@ -42,7 +42,7 @@ export function ContactDialog({
   preset = null,
 }: {
   dialogRef: RefObject<HTMLDialogElement | null>;
-  preset?: { type: string | null } | null;
+  preset?: { type: string | null; note?: string } | null;
 }) {
   const { t, language } = useI18n();
   // idle → sending → sent; "failed" keeps the draft and offers email.
@@ -65,7 +65,14 @@ export function ContactDialog({
      visitor picks the kind of work (short-form included) in it. */
   useEffect(() => {
     if (!preset?.type) return;
-    setForm((current) => ({ ...current, type: preset.type ?? current.type }));
+    // From the made-to-order page the format is noted at the top of an
+    // empty message, so the inquiry says which work it is about.
+    setForm((current) => ({
+      ...current,
+      type: preset.type ?? current.type,
+      message:
+        preset.note && !current.message.trim() ? preset.note : current.message,
+    }));
   }, [preset]);
   const inquiryTypes = {
     service: {

@@ -1264,3 +1264,34 @@ test("motion clips load and play only on screen, and pause", async ({ browser })
   }
   await context.close();
 });
+
+test("the made-to-order page lists four formats and opens the matching inquiry", async ({
+  page,
+  isMobile,
+}) => {
+  if (isMobile) await page.getByRole("button", { name: "메뉴 열기" }).click();
+  await page
+    .getByRole("navigation", { name: isMobile ? "모바일 메뉴" : "주 메뉴" })
+    .getByRole("link", { name: "주문제작" })
+    .click();
+  await expect(page).toHaveURL(/#custom$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("셀업랩스가 만들어 드립니다.");
+  const cards = page.locator(".custom-card");
+  await expect(cards.locator("h2")).toHaveText(["원페이지 이미지", "캐러셀", "상세페이지", "모션 8초 광고"]);
+  await expect(cards.nth(3)).toContainText("49,500원");
+  await expect(cards.nth(3).getByRole("link", { name: /바로 주문하기/ })).toHaveAttribute("href", "/order/");
+  await expect(page.locator("#campaigns, #faq")).toHaveCount(0);
+
+  await cards.nth(2).getByRole("button", { name: "상담 문의하기" }).click();
+  const form = page.getByRole("dialog");
+  await expect(form.getByRole("combobox")).toHaveValue("detail");
+  await expect(form.getByRole("textbox", { name: /문의 내용/ })).toHaveValue(/주문제작: 상세페이지/);
+  await page.keyboard.press("Escape");
+
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(result.violations).toEqual([]);
+
+  await page.goto("/#faq");
+  await expect(page.locator(".custom-page")).toHaveCount(0);
+  await expect(page.locator("#faq")).toBeVisible();
+});

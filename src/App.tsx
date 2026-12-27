@@ -6,6 +6,7 @@ import { LoginLink } from "./start";
 import { ContactDialog, AppPreview } from "./Dialogs";
 import { CampaignShowcase } from "./CampaignShowcase";
 import { ShortformSection } from "./ShortformSection";
+import { CustomOrderPage, type CustomFormat } from "./CustomOrderPage";
 import {
   CompanySection,
   CompareSection,
@@ -21,6 +22,7 @@ const navigationCopy = [
   { label: "캐러셀", href: "#carousel" },
   { label: "상세페이지", href: "#detail" },
   { label: "숏폼 대행", href: "#shortform" },
+  { label: "주문제작", href: "#custom" },
   { label: "요금", href: "#pricing" },
   { label: "자주 묻는 질문", href: "#faq" },
   { label: "회사 소개", href: "#about" },
@@ -28,9 +30,9 @@ const navigationCopy = [
 // Only the doubts the sections above do not already settle.
 const faqCopy = [
   {
-    question: "직접 만들기와 제작 맡기기는 무엇이 다른가요?",
+    question: "직접 만들기와 주문제작은 무엇이 다른가요?",
     answer:
-      "직접 만들기는 aiadcast에서 손님이 크레딧을 사서 광고 이미지를 만드는 방식이에요. 제작 맡기기는 사진을 보내 주시면 셀업랩스가 8초 광고 영상을 만들어 드리는 주문이고, 1편 49,500원이에요. 매달 릴스를 맡기는 숏폼 대행은 별도 상품이에요.",
+      "직접 만들기는 aiadcast에서 손님이 크레딧을 사서 광고 이미지를 만드는 방식이에요. 주문제작은 셀업랩스가 원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고를 대신 만들어 드리는 주문이에요. 모션 8초 광고는 1편 49,500원이고, 다른 형식은 상담 후 견적을 안내해 드려요. 매달 릴스를 맡기는 숏폼 대행은 별도 상품이에요.",
   },
   {
     question: "AI가 만든 티가 나거나 내 상품과 다르게 나오지 않나요?",
@@ -82,6 +84,39 @@ function useRevealOnScroll() {
     return () => observer.disconnect();
   }, []);
 }
+/* The made-to-order page is its own view: /custom on the site, or #custom
+   (which also works in previews). Any other hash returns to the homepage
+   and scrolls to that section once it has rendered. */
+const customFormatNames: Record<CustomFormat, string> = {
+  onepage: "원페이지 이미지",
+  carousel: "캐러셀",
+  detail: "상세페이지",
+  motion: "모션 8초 광고",
+};
+const onCustomPath = () => /^\/custom\/?$/.test(window.location.pathname);
+const isCustomView = () => onCustomPath() || window.location.hash === "#custom";
+function useCustomView() {
+  const [custom, setCustom] = useState(isCustomView);
+  useEffect(() => {
+    const update = () => setCustom(isCustomView());
+    window.addEventListener("hashchange", update);
+    window.addEventListener("popstate", update);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("popstate", update);
+    };
+  }, []);
+  useEffect(() => {
+    if (custom) {
+      window.scrollTo({ top: 0 });
+      document.title = "주문제작 | 셀업랩스";
+      return;
+    }
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, [custom]);
+  return custom;
+}
 /* On the dark footer the mark is the white cut-out version, so the
    square does not disappear into the background. */
 function Brand({ light = false }: { light?: boolean }) {
@@ -102,7 +137,13 @@ function Brand({ light = false }: { light?: boolean }) {
 }
 export default function App() {
   const { t, language, setLanguage, localize } = useI18n();
-  const navigation = localize(navigationCopy);
+  const custom = useCustomView();
+  // On /custom a bare #section would stay on this page; send it home.
+  const home = (href: string) => (custom && onCustomPath() ? `/${href}` : href);
+  const navigation = localize(navigationCopy).map((item) => ({
+    ...item,
+    href: item.href === "#custom" ? item.href : home(item.href),
+  }));
   const faqs = localize(faqCopy);
   const address =
     language === "en" ? company.englishLocation : company.location;
@@ -115,10 +156,11 @@ export default function App() {
   // time, so it applies again); the plain contact buttons keep the draft.
   const [contactPreset, setContactPreset] = useState<{
     type: string | null;
+    note?: string;
   } | null>(null);
-  const openContact = (type?: string) => {
+  const openContact = (type?: string, note?: string) => {
     setMenuOpen(false);
-    setContactPreset({ type: type ?? null });
+    setContactPreset({ type: type ?? null, note });
     contactRef.current?.showModal();
   };
   useEffect(() => {
@@ -135,12 +177,17 @@ export default function App() {
       </a>
       <header className="site-header">
         <div className="header-inner wrap">
-          <a className="brand-link" href="#home" aria-label={t("셀업랩스 홈")}>
+          <a className="brand-link" href={home("#home")} aria-label={t("셀업랩스 홈")}>
             <Brand />
           </a>
           <nav className="desktop-nav" aria-label={t("주 메뉴")}>
             {navigation.map((item) => (
-              <a href={item.href} key={item.href}>
+              <a
+                href={item.href}
+                key={item.href}
+                className={item.href === "#custom" ? "nav-custom" : undefined}
+                aria-current={custom && item.href === "#custom" ? "page" : undefined}
+              >
                 {item.label}
               </a>
             ))}
@@ -221,6 +268,17 @@ export default function App() {
         </nav>
       </header>
       <main id="main">
+        {custom ? (
+          <CustomOrderPage
+            onContact={(type, format) =>
+              openContact(
+                type,
+                format && `[${t("주문제작")}: ${t(customFormatNames[format])}]\n`,
+              )
+            }
+          />
+        ) : (
+          <>
         <CampaignShowcase onPreview={() => previewRef.current?.showModal()} />
         <CompareSection />
         <HowSection />
@@ -265,14 +323,16 @@ export default function App() {
         <CompanySection
           onContact={() => openContact()}
         />
+          </>
+        )}
       </main>
       <footer className="site-footer">
         <div className="wrap">
           <div className="footer-top">
-            <a href="#home" aria-label={t("셀업랩스 홈")}>
+            <a href={home("#home")} aria-label={t("셀업랩스 홈")}>
               <Brand light />
             </a>
-            <a href="#home" className="back-top">
+            <a href={custom ? "#custom" : "#home"} className="back-top">
               {t("맨 위로 ")}
               <ArrowUpRight size={15} />
             </a>
