@@ -426,7 +426,7 @@ export function AppPreview({
         <h2 id="app-dialog-title">{t("aiadcast 모바일 앱")}</h2>
         <p>
           {t(
-            "상품이나 서비스 사진에 소개할 내용과 브랜드 정보를 더해 원페이지 광고와 캐러셀을 만드세요.",
+            "상품이나 서비스 사진에 소개할 내용과 브랜드 정보를 더해 원페이지 광고, 캐러셀, 상세페이지를 만드세요.",
           )}
         </p>
         <ul>
@@ -436,7 +436,7 @@ export function AppPreview({
           </li>
           <li>
             <Check size={17} />
-            {t(" 원페이지 광고 이미지 · 캐러셀 광고 이미지")}
+            {t(" 원페이지 광고 · 캐러셀 · 상세페이지")}
           </li>
           <li>
             <Check size={17} />
@@ -474,12 +474,12 @@ export function AppPreview({
       </div>
       <div className="app-phone">
         <img
-          src="/images/aiadcast-mvp.jpg"
+          src="/images/aiadcast-app-home.jpg"
           alt={t(
-            "aiadcast 앱 홈 화면. 피드 광고, 캐러셀 광고, 릴스·숏츠 광고 만들기 버튼과 원페이지 광고 예시가 표시되어 있습니다.",
+            "aiadcast 앱 홈 화면. 원페이지 광고 만들기, 캐러셀 광고 이미지 만들기, 상세페이지 만들기 버튼이 표시되어 있습니다.",
           )}
           width="992"
-          height="2118"
+          height="1617"
         />
       </div>
     </dialog>
