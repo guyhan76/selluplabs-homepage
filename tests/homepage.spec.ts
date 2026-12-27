@@ -1278,10 +1278,16 @@ test("the made-to-order page lists four formats and opens the matching inquiry",
   await expect(page.getByRole("heading", { level: 1 })).toContainText("셀업랩스가 만들어 드립니다.");
   const cards = page.locator(".custom-card");
   await expect(cards.locator("h2")).toHaveText(["원페이지 이미지", "캐러셀", "상세페이지", "모션 8초 광고"]);
-  await expect(cards.nth(0)).toContainText("33,000원");
-  await expect(cards.nth(2)).toContainText("495,000원");
+  // Launch offer: 20% off the three consultation formats, not the motion ad.
+  await expect(page.locator(".custom-launch")).toContainText("선착순 10건 20% 할인");
+  await expect(cards.nth(0).locator(".custom-now").first()).toHaveText(/26,400원/);
+  await expect(cards.nth(0).locator(".custom-was").first()).toHaveText(/33,000원/);
+  await expect(cards.nth(2).locator(".custom-now").last()).toHaveText(/396,000원/);
+  await expect(cards.nth(3).locator(".custom-now")).toHaveCount(0);
+  await expect(page.locator(".custom-promises li")).toHaveCount(3);
+  await expect(page.locator(".custom-promises")).toContainText("시안 승인 전에는 전액 환불");
   await expect(cards.nth(3)).toContainText("49,500원");
-  await expect(cards.locator(".custom-vat")).toHaveText(Array(4).fill("부가세 포함"));
+  await expect(cards.locator(".custom-vat")).toHaveText(Array(4).fill(/^부가세 포함/));
   await expect(cards.nth(3).getByRole("link", { name: /바로 주문하기/ })).toHaveAttribute("href", "/order/");
   await expect(page.locator("#campaigns, #faq")).toHaveCount(0);
 

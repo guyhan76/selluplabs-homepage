@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { useI18n } from "./i18n";
 
 /* The made-to-order page (#custom, or /custom on the site): the four things
@@ -19,18 +19,18 @@ const formats: {
   image: string;
   clip?: string;
   inquiry: "service" | "detail";
-  packs: { name: string; price: string; detail: string }[];
+  packs: { name: string; price: number; detail: string }[];
 }[] = [
   {
     id: "onepage",
     name: "원페이지 이미지",
     summary: "상품 하나를 한 장에 담은 광고 이미지",
     uses: "SNS 피드, 광고, 스토어 대표 이미지",
-    image: "/images/campaigns/single/down-coat.webp",
+    image: "/images/campaigns/single/smart-tv.webp",
     inquiry: "service",
     packs: [
-      { name: "1장", price: "33,000원", detail: "상품 1개 · 문구 포함 · 2영업일" },
-      { name: "5장", price: "150,000원", detail: "장당 30,000원 · 상품 5개까지 · 4영업일" },
+      { name: "1장", price: 33_000, detail: "상품 1개 · 문구 포함 · 2영업일" },
+      { name: "5장", price: 150_000, detail: "상품 5개까지 · 문구 포함 · 4영업일" },
     ],
   },
   {
@@ -38,11 +38,11 @@ const formats: {
     name: "캐러셀",
     summary: "넘겨 보며 읽는 여러 장의 광고 이미지",
     uses: "인스타그램 게시물(캐러셀), 카드뉴스",
-    image: "/images/campaigns/running/1.webp",
+    image: "/images/campaigns/perfume/1.webp",
     inquiry: "service",
     packs: [
-      { name: "5장 1세트", price: "99,000원", detail: "기획·문구 포함 · 3영업일" },
-      { name: "10장 1세트", price: "176,000원", detail: "장당 17,600원 · 5영업일" },
+      { name: "5장 1세트", price: 99_000, detail: "기획·문구 포함 · 3영업일" },
+      { name: "10장 1세트", price: 176_000, detail: "기획·문구 포함 · 5영업일" },
     ],
   },
   {
@@ -50,12 +50,12 @@ const formats: {
     name: "상세페이지",
     summary: "구매를 결정하게 하는 긴 상품 설명 페이지",
     uses: "쿠팡, 스마트스토어, 자사몰",
-    image: "/images/detail/carvelone.webp",
+    image: "/images/detail/ariel-mask.webp",
     inquiry: "detail",
     packs: [
-      { name: "6섹션", price: "198,000원", detail: "기획·문구 포함 · 5영업일" },
-      { name: "10섹션", price: "330,000원", detail: "기획·문구 포함 · 7영업일" },
-      { name: "10섹션 + 모션 2개", price: "495,000원", detail: "움직이는 장면 2개 포함 · 10영업일" },
+      { name: "6섹션", price: 198_000, detail: "기획·문구 포함 · 5영업일" },
+      { name: "10섹션", price: 330_000, detail: "기획·문구 포함 · 7영업일" },
+      { name: "10섹션 + 모션 2개", price: 495_000, detail: "움직이는 장면 2개 포함 · 10영업일" },
     ],
   },
   {
@@ -63,15 +63,29 @@ const formats: {
     name: "모션 8초 광고",
     summary: "상품 사진 1장으로 만드는 8초 세로 광고 영상",
     uses: "릴스, 쇼츠, 스토리 광고",
-    image: "/images/motion/car-wash.webp",
-    clip: "/images/motion/car-wash.mp4",
+    image: "/images/detail/earphone/05-motion.webp",
+    clip: "/images/detail/earphone/05-motion.mp4",
     inquiry: "service",
     packs: [
-      { name: "1편", price: "49,500원", detail: "8초 · 상품 1개 · 3영업일" },
-      { name: "4편 + 광고 이미지 4장", price: "196,000원", detail: "1편당 49,000원 · 5영업일" },
-      { name: "8편 + 광고 이미지 8장", price: "380,000원", detail: "1편당 47,500원 · 10영업일" },
+      { name: "1편", price: 49_500, detail: "8초 · 상품 1개 · 3영업일" },
+      { name: "4편 + 광고 이미지 4장", price: 196_000, detail: "1편당 49,000원 · 5영업일" },
+      { name: "8편 + 광고 이미지 8장", price: 380_000, detail: "1편당 47,500원 · 10영업일" },
     ],
   },
+];
+
+/* Launch offer: the first ten orders of the three consultation formats get
+   20% off, for agreeing to be shown as a case with a short review. The
+   motion ad is paid on the /order page at its own prices, so it is left out.
+   Set LAUNCH to null to end the offer. */
+const LAUNCH: { rate: number; orders: number } | null = { rate: 0.2, orders: 10 };
+const launchPrice = (price: number) =>
+  LAUNCH ? Math.round((price * (1 - LAUNCH.rate)) / 100) * 100 : price;
+
+const promises = [
+  "시안 승인 전에는 전액 환불해 드려요.",
+  "상품과 다르게 나오면 무료로 고쳐 드려요.",
+  "완성 파일은 JPG·PNG(영상은 MP4)로 드려요. 원본 디자인 파일은 포함되지 않아요.",
 ];
 
 const steps = [
@@ -87,6 +101,8 @@ export function CustomOrderPage({
   onContact: (type: "service" | "detail", format?: CustomFormat) => void;
 }) {
   const { t } = useI18n();
+  const won = (price: number) =>
+    t("{price}원", { price: price.toLocaleString("ko-KR") });
   const reducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -103,6 +119,19 @@ export function CustomOrderPage({
           <p className="custom-lead">
             {t("원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고. 상품 사진만 보내 주세요.")}
           </p>
+          {LAUNCH && (
+            <p className="custom-launch">
+              <strong>
+                {t("런칭 특가 · 선착순 {orders}건 {rate}% 할인", {
+                  orders: String(LAUNCH.orders),
+                  rate: String(LAUNCH.rate * 100),
+                })}
+              </strong>
+              <span>
+                {t("원페이지 이미지, 캐러셀, 상세페이지 주문에 적용돼요. 완성물을 셀업랩스 작업 사례로 소개하고 짧은 후기를 남겨 주시는 조건이에요.")}
+              </span>
+            </p>
+          )}
         </header>
 
         <ul className="custom-formats">
@@ -128,12 +157,32 @@ export function CustomOrderPage({
                 <h2>{t(format.name)}</h2>
                 <p className="custom-summary">{t(format.summary)}</p>
                 <p className="custom-uses">{t(format.uses)}</p>
-                <p className="custom-vat">{t("부가세 포함")}</p>
+                <p className="custom-vat">
+                  {t("부가세 포함")}
+                  {LAUNCH && format.id !== "motion" && (
+                    <span className="custom-badge">
+                      {t("런칭 특가 {rate}%", { rate: String(LAUNCH.rate * 100) })}
+                    </span>
+                  )}
+                </p>
                 <dl className="custom-prices">
                   {format.packs.map((pack) => (
                     <div key={pack.name}>
                       <dt>{t(pack.name)}</dt>
-                      <dd>{t(pack.price)}</dd>
+                      {LAUNCH && format.id !== "motion" ? (
+                        <dd>
+                          <span className="custom-was">
+                            <span className="sr-only">{t("정가")} </span>
+                            {won(pack.price)}
+                          </span>{" "}
+                          <span className="custom-now">
+                            <span className="sr-only">{t("런칭 특가")} </span>
+                            {won(launchPrice(pack.price))}
+                          </span>
+                        </dd>
+                      ) : (
+                        <dd>{won(pack.price)}</dd>
+                      )}
                       <dd className="custom-pack-detail">{t(pack.detail)}</dd>
                     </div>
                   ))}
@@ -154,6 +203,14 @@ export function CustomOrderPage({
                   </button>
                 </div>
               </div>
+            </li>
+          ))}
+        </ul>
+        <ul className="custom-promises">
+          {promises.map((promise) => (
+            <li key={promise}>
+              <Check size={18} aria-hidden="true" />
+              {t(promise)}
             </li>
           ))}
         </ul>
