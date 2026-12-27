@@ -596,7 +596,7 @@ test("company contact information is accurate and actionable in both languages",
   const footer = page.locator("footer");
   await expect(footer).toContainText(address);
   await expect(footer).toContainText("통신판매업신고 2026-서울마포-2946");
-  await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
+  await expect(footer.locator("a[href='tel:010-5635-6211']")).toHaveText(
     "☎️ 010-5635-6211",
   );
   await expect(

@@ -375,7 +375,7 @@ export default function App() {
                   {t("카톡 문의")}
                 </a>
               )}
-              <a className="contact-line" href={company.phoneHref}>
+              <a className="contact-line" href={language === "en" ? company.englishPhoneHref : company.phoneHref}>
                 <span className="contact-line-icon" aria-hidden="true">☎️ </span>
                 {language === "en" ? company.phone : company.domesticPhone}
               </a>

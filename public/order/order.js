@@ -63,39 +63,6 @@
   let requestId = crypto.randomUUID();
   let replaces = "";
 
-  // Clips: play only on screen; stay still for reduced motion or data saver.
-  const clips = [...document.querySelectorAll("video")];
-  const still =
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    navigator.connection?.saveData === true;
-  if (still) {
-    for (const clip of clips) clip.poster = clip.dataset.still;
-    $("pause").hidden = true;
-  } else {
-    let paused = false;
-    const visible = new Set();
-    const sync = () => {
-      for (const clip of clips) {
-        if (!paused && visible.has(clip)) clip.play().catch(() => {});
-        else clip.pause();
-      }
-    };
-    const watch = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
-        sync();
-      },
-      { threshold: 0.5 },
-    );
-    clips.forEach((clip) => watch.observe(clip));
-    $("pause").addEventListener("click", () => {
-      paused = !paused;
-      $("pause").setAttribute("aria-pressed", String(paused));
-      $("pause").textContent = paused ? "영상 재생" : "영상 멈추기";
-      sync();
-    });
-  }
-
   const format = () => fields.plan.value.split("-")[0];
   const launchOn = () => format() !== "motion" && launchLeft > 0 && fields.launch.checked;
   const price = () => {

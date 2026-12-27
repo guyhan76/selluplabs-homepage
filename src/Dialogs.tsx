@@ -380,15 +380,15 @@ export function ContactDialog({
         </a>
       )}
       <div className="dialog-contact-details">
+        <a className="contact-line" href={language === "en" ? company.englishPhoneHref : company.phoneHref}>
+          <span className="contact-line-icon" aria-hidden="true">☎️ </span>
+          {language === "en" ? company.phone : company.domesticPhone}
+        </a>
         <a className="contact-line" href={`mailto:${company.email}`}>
           <span className="contact-line-icon" aria-hidden="true">
             <Mail size={16} />
           </span>
           {company.email}
-        </a>
-        <a className="contact-line" href={company.phoneHref}>
-          <span className="contact-line-icon" aria-hidden="true">☎️ </span>
-          {language === "en" ? company.phone : company.domesticPhone}
         </a>
         <address>
           {language === "en" ? company.englishLocation : company.location}
