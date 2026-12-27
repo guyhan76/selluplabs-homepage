@@ -22,7 +22,7 @@ const offers = [
   { name: "베이직", monthly: true, credits: 100, price: 39800 },
   { name: "비즈니스", monthly: true, credits: 250, price: 89500 },
   { name: "울트라", monthly: true, credits: 500, price: 159000 },
-  { name: "1회 결제", monthly: false, credits: 100, price: 41900 },
+  { name: "1회 결제", monthly: false, credits: 100, price: 44000 },
 ] as const;
 const basic = offers[0];
 
