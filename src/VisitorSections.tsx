@@ -192,7 +192,6 @@ export function PricingSection() {
             <li className="plan-card" key={offer.name}>
               <h3>
                 {t(offer.name)}
-                {offer.monthly && <small>{t("곧 출시")}</small>}
               </h3>
               <p className="plan-price">
                 <strong>{won(offer.price)}</strong>
@@ -236,7 +235,7 @@ export function MadeToOrderSection() {
           {t("만들 시간이 없다면, 맡기세요.")}
         </h2>
         <p className="lean-line made-lead">
-          {t("상품 사진만 보내 주시면 셀업랩스가 만들어 드려요. 시안을 먼저 확인하고, 승인 전에는 전액 환불돼요.")}
+          {t("상품/서비스 사진과 설명을 보내 주시면 셀업랩스가 만들어 드려요.")}
         </p>
         {LAUNCH && (
           <p className="made-launch">
@@ -282,7 +281,6 @@ export function MadeToOrderSection() {
           {t("주문제작 가격 보기")}
           <ArrowUpRight size={17} aria-hidden="true" />
         </a>
-        <p className="made-note">{t("모든 가격은 부가세 포함이에요.")}</p>
       </div>
     </section>
   );
