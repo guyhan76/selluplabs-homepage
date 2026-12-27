@@ -469,7 +469,7 @@ export function AppPreview({
         <img
           src="/images/aiadcast-mvp.jpg"
           alt={t(
-            "aiadcast 모바일 MVP 홈 화면. Marketing Package와 분석 요청하기 버튼이 표시되어 있습니다.",
+            "aiadcast 앱 홈 화면. 피드 광고, 캐러셀 광고, 릴스·숏츠 광고 만들기 버튼과 원페이지 광고 예시가 표시되어 있습니다.",
           )}
           width="992"
           height="2118"

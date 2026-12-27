@@ -1,19 +1,19 @@
 [
   {
     "id": "perfume",
-    "title": ["샤넬 N°5 오 드 빠르펭", "Chanel N°5 Eau de Parfum"],
+    "title": ["셀레반 오 드 퍼퓸", "Celevanne Eau de Parfum"],
     "category": ["뷰티", "Beauty"],
     "cards": 4
   },
   {
     "id": "hanok",
-    "title": ["서울 한옥호텔 담", "DAAM Hanok Hotel"],
+    "title": ["한옥호텔 달머문뜰", "Dalmeomuntteul Hanok Hotel"],
     "category": ["여행·숙박", "Travel"],
     "cards": 4
   },
   {
     "id": "running",
-    "title": ["나이키 보메로 18 GORE-TEX", "Nike Vomero 18 GORE-TEX"],
+    "title": ["벨타로 레인런 18 GORE-TEX", "Veltaro Rainrun 18 GORE-TEX"],
     "category": ["스포츠", "Sport"],
     "cards": 5
   },
@@ -25,7 +25,7 @@
   },
   {
     "id": "down-coat",
-    "title": ["노스페이스 롱 다운 코트", "The North Face long down coat"],
+    "title": ["노르베인 롱 다운 코트", "Norbaine long down coat"],
     "category": ["패션", "Fashion"],
     "cards": 4
   },
@@ -37,19 +37,19 @@
   },
   {
     "id": "television",
-    "title": ["LG 86인치 UHD TV", "LG 86-inch UHD TV"],
+    "title": ["루미케인 86인치 UHD TV", "Lumicain 86-inch UHD TV"],
     "category": ["가전", "Electronics"],
     "cards": 4
   },
   {
     "id": "petfood",
-    "title": ["오가앤리프 골든리트리버 사료", "Orga & Leaf retriever food"],
+    "title": ["도그벨로 골든리트리버 사료", "Dogvelo retriever food"],
     "category": ["반려동물", "Pets"],
     "cards": 4
   },
   {
     "id": "watch",
-    "title": ["베르사체 메두사 투톤 시계", "Versace Medusa two-tone watch"],
+    "title": ["오르디엘 투톤 시계", "Ordielle two-tone watch"],
     "category": ["패션", "Fashion"],
     "cards": 4
   },
@@ -61,7 +61,7 @@
   },
   {
     "id": "golf",
-    "title": ["테일러메이드 RBZ 골프 풀세트", "TaylorMade RBZ golf full set"],
+    "title": ["티바록 TVK 골프 풀세트", "Tivarok TVK golf full set"],
     "category": ["골프", "Golf"],
     "cards": 6
   },
