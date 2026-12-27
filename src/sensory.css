@@ -1472,6 +1472,7 @@
   margin-top: 32px;
 }
 .order-card {
+  word-break: keep-all;
   max-width: 440px;
   margin: 56px auto 0;
 }
@@ -1524,10 +1525,6 @@
 /* ---------- Made-to-order page (#custom) ----------
    Four formats side by side on a computer, two on a tablet, one on a
    phone; each card ends with its price and the consultation button. */
-.site-header .desktop-nav a.nav-custom {
-  color: #191917;
-  font-weight: 700;
-}
 .site-header .desktop-nav a[aria-current="page"] {
   color: #b3471a; /* the accent, darkened to read on the white header */
 }

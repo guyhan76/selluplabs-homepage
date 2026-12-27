@@ -22,8 +22,8 @@ async function fill(page: Page) {
 }
 
 test("the homepage leads to the order page, whose prices match the server", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("link", { name: "제작 맡기기", exact: true })).toHaveAttribute("href", "/order/");
+  await page.goto("/#custom");
+  await expect(page.getByRole("link", { name: /바로 주문하기/ }).first()).toHaveAttribute("href", "/order/?type=onepage");
   await open(page);
   for (const [id, plan] of Object.entries(PLANS)) {
     await page.locator(`input[name=format][value=${plan.format}]`).check({ force: true });

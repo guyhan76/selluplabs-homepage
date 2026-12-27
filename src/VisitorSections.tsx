@@ -201,14 +201,14 @@ export function PricingSection() {
         <div className="plan-card order-card">
           <h3>{t("제작이 필요하면, 맡기세요.")}</h3>
           <p className="plan-price">
-            <strong>49,500</strong>
-            {t("원 / 1편")}
+            <strong>33,000</strong>
+            {t("원부터")}
           </p>
           <p className="plan-images">
-            {t("8초 광고 영상을 셀업랩스가 만들어 드립니다.")}
+            {t("원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고를 셀업랩스가 만들어 드립니다.")}
           </p>
-          <a className="plan-button order-button" href="/order/">
-            {t("제작 맡기기")}
+          <a className="plan-button order-button" href="#custom">
+            {t("주문제작 보기")}
           </a>
         </div>
       </div>

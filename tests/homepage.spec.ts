@@ -350,8 +350,9 @@ test("comparison, steps and pricing state the confirmed figures", async ({
   await expect(pricing.locator(".plan-list .plan-card")).toHaveCount(4);
   await expect(pricing).toContainText("aiadcast로 직접 만들 때 요금");
   await expect(
-    pricing.getByRole("link", { name: "제작 맡기기", exact: true }),
-  ).toHaveAttribute("href", "/order/");
+    pricing.getByRole("link", { name: "주문제작 보기", exact: true }),
+  ).toHaveAttribute("href", "#custom");
+  await expect(pricing.locator(".order-card")).toContainText("33,000원부터");
   await expect(pricing.locator(".credit-rates")).toHaveText(
     "이미지 1장5크레딧모션 8초16크레딧",
   );
