@@ -1278,7 +1278,10 @@ test("the made-to-order page lists four formats and opens the matching inquiry",
   await expect(page.getByRole("heading", { level: 1 })).toContainText("셀업랩스가 만들어 드립니다.");
   const cards = page.locator(".custom-card");
   await expect(cards.locator("h2")).toHaveText(["원페이지 이미지", "캐러셀", "상세페이지", "모션 8초 광고"]);
+  await expect(cards.nth(0)).toContainText("33,000원");
+  await expect(cards.nth(2)).toContainText("495,000원");
   await expect(cards.nth(3)).toContainText("49,500원");
+  await expect(cards.locator(".custom-vat")).toHaveText(Array(4).fill("부가세 포함"));
   await expect(cards.nth(3).getByRole("link", { name: /바로 주문하기/ })).toHaveAttribute("href", "/order/");
   await expect(page.locator("#campaigns, #faq")).toHaveCount(0);
 

@@ -1610,45 +1610,47 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.custom-quote,
-.custom-prices {
+.custom-vat {
   margin: 20px 0 0;
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid #dcdce0;
-}
-.custom-quote strong {
-  display: block;
-  font-size: 22px;
-  letter-spacing: -0.02em;
-}
-.custom-quote span {
-  display: block;
-  margin-top: 6px;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 13px;
+  font-weight: 600;
+}
+.custom-prices {
+  margin: 8px 0 0;
 }
 .custom-prices div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
-  font-size: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 8px 0;
+}
+.custom-prices div + div {
+  border-top: 1px dashed #dcdce0;
 }
 .custom-prices dt {
-  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
 }
 .custom-prices dd {
   margin: 0;
+  font-size: 18px;
   font-weight: 800;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.custom-prices div:first-child dd {
-  font-size: 22px;
-  letter-spacing: -0.02em;
-}
-.custom-prices div:first-child {
-  align-items: baseline;
+.custom-prices .custom-pack-detail {
+  grid-column: 1 / -1;
+  margin: 3px 0 0;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: normal;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
 }
 .custom-actions {
   display: flex;

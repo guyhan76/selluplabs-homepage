@@ -3,9 +3,12 @@ import { useI18n } from "./i18n";
 
 /* The made-to-order page (#custom, or /custom on the site): the four things
    SellUp Labs makes for a client, with what each costs and one button that
-   opens the consultation form already set to that kind of work. Only the
-   8-second motion ad has a fixed price (the /order page); the other three
-   are quoted after a consultation until fixed prices are decided. */
+   opens the consultation form already set to that kind of work. Prices
+   include VAT. They were set against Korean freelance-market rates in
+   December 2026 (Kmong, Soomgo, agency price lists): one ad image KRW
+   20-50k, card news KRW 11-25k a slide, a detail page KRW 200k on average
+   for design alone and KRW 500k-1M with planning. The motion ad prices are
+   those of the /order page. */
 export type CustomFormat = "onepage" | "carousel" | "detail" | "motion";
 
 const formats: {
@@ -16,6 +19,7 @@ const formats: {
   image: string;
   clip?: string;
   inquiry: "service" | "detail";
+  packs: { name: string; price: string; detail: string }[];
 }[] = [
   {
     id: "onepage",
@@ -24,6 +28,10 @@ const formats: {
     uses: "SNS 피드, 광고, 스토어 대표 이미지",
     image: "/images/campaigns/single/down-coat.webp",
     inquiry: "service",
+    packs: [
+      { name: "1장", price: "33,000원", detail: "상품 1개 · 문구 포함 · 2영업일" },
+      { name: "5장", price: "150,000원", detail: "장당 30,000원 · 상품 5개까지 · 4영업일" },
+    ],
   },
   {
     id: "carousel",
@@ -32,6 +40,10 @@ const formats: {
     uses: "인스타그램 게시물(캐러셀), 카드뉴스",
     image: "/images/campaigns/running/1.webp",
     inquiry: "service",
+    packs: [
+      { name: "5장 1세트", price: "99,000원", detail: "기획·문구 포함 · 3영업일" },
+      { name: "10장 1세트", price: "176,000원", detail: "장당 17,600원 · 5영업일" },
+    ],
   },
   {
     id: "detail",
@@ -40,6 +52,11 @@ const formats: {
     uses: "쿠팡, 스마트스토어, 자사몰",
     image: "/images/detail/carvelone.webp",
     inquiry: "detail",
+    packs: [
+      { name: "6섹션", price: "198,000원", detail: "기획·문구 포함 · 5영업일" },
+      { name: "10섹션", price: "330,000원", detail: "기획·문구 포함 · 7영업일" },
+      { name: "10섹션 + 모션 2개", price: "495,000원", detail: "움직이는 장면 2개 포함 · 10영업일" },
+    ],
   },
   {
     id: "motion",
@@ -49,18 +66,17 @@ const formats: {
     image: "/images/motion/car-wash.webp",
     clip: "/images/motion/car-wash.mp4",
     inquiry: "service",
+    packs: [
+      { name: "1편", price: "49,500원", detail: "8초 · 상품 1개 · 3영업일" },
+      { name: "4편 + 광고 이미지 4장", price: "196,000원", detail: "1편당 49,000원 · 5영업일" },
+      { name: "8편 + 광고 이미지 8장", price: "380,000원", detail: "1편당 47,500원 · 10영업일" },
+    ],
   },
-];
-
-const motionPacks = [
-  { name: "1편", price: "49,500원" },
-  { name: "4편 + 광고 이미지 4장", price: "196,000원" },
-  { name: "8편 + 광고 이미지 8장", price: "380,000원" },
 ];
 
 const steps = [
   { title: "상담 문의", text: "만들 상품과 쓰실 곳을 남겨 주세요." },
-  { title: "견적 안내", text: "확인 후 연락드려 가격과 일정을 알려 드려요." },
+  { title: "주문 확정", text: "연락드려 구성과 일정을 정하고 결제해요." },
   { title: "시안 확인", text: "시안을 먼저 보여 드리고 의견을 반영해요." },
   { title: "완성 파일", text: "바로 쓸 수 있는 파일로 보내 드려요." },
 ];
@@ -112,21 +128,16 @@ export function CustomOrderPage({
                 <h2>{t(format.name)}</h2>
                 <p className="custom-summary">{t(format.summary)}</p>
                 <p className="custom-uses">{t(format.uses)}</p>
-                {format.id === "motion" ? (
-                  <dl className="custom-prices">
-                    {motionPacks.map((pack) => (
-                      <div key={pack.name}>
-                        <dt>{t(pack.name)}</dt>
-                        <dd>{t(pack.price)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  <p className="custom-quote">
-                    <strong>{t("상담 후 견적")}</strong>
-                    <span>{t("상품 수와 분량에 맞춰 안내해 드려요.")}</span>
-                  </p>
-                )}
+                <p className="custom-vat">{t("부가세 포함")}</p>
+                <dl className="custom-prices">
+                  {format.packs.map((pack) => (
+                    <div key={pack.name}>
+                      <dt>{t(pack.name)}</dt>
+                      <dd>{t(pack.price)}</dd>
+                      <dd className="custom-pack-detail">{t(pack.detail)}</dd>
+                    </div>
+                  ))}
+                </dl>
                 <div className="custom-actions">
                   {format.id === "motion" && (
                     <a className="custom-button" href="/order/">
@@ -147,7 +158,7 @@ export function CustomOrderPage({
           ))}
         </ul>
         <p className="custom-note">
-          {t("모션 8초 광고는 부가세 포함 가격이에요. 다른 형식은 상담에서 정확한 가격과 일정을 안내해 드려요.")}
+          {t("모든 가격은 부가세 포함이에요. 한 건에 2번까지 무료로 고쳐 드리고, 제작 기간은 사진과 결제를 확인한 다음 영업일부터 계산해요.")}
         </p>
 
         <div className="custom-flow">
