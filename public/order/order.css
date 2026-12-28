@@ -64,6 +64,7 @@ h2 { margin-bottom: 20px; font-size: 27px; font-weight: 780; line-height: 1.25; 
 .is-9x16 { width: 20px; aspect-ratio: 9 / 16; }
 .is-wide { width: 36px; aspect-ratio: 1.91; }
 .is-1x1 { aspect-ratio: 1; }
+.is-long { width: 20px; height: 38px; border-bottom-style: dashed; }
 .is-other { aspect-ratio: 1; border-style: dashed; }
 #size-other { margin: 16px 0 0; }
 #sum-size { display: block; font-size: 13px; font-weight: 400; color: #6e6e73; }

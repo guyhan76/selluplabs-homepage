@@ -371,11 +371,11 @@ test("every format is priced by the server, and the launch offer is limited to t
   const env = base();
   const prices = { "onepage-1": 33_000, "carousel-5": 99_000, "detail-10m": 495_000 };
   for (const [plan, amount] of Object.entries(prices)) {
-    const { number } = await (await place(env, { plan, size: plan.split("-")[0] + "-feed" })).json();
+    const { number } = await (await place(env, { plan, size: { onepage: "onepage-feed", carousel: "carousel-feed", detail: "detail-both" }[PLANS[plan].format] })).json();
     assert.equal(row(env, number).amount, amount, plan);
   }
   // The launch price is 20% off, rounded to 100 won, and the owner sees it.
-  const first = await (await place(env, { plan: "detail-6", launch: "yes" })).json();
+  const first = await (await place(env, { plan: "detail-6", size: "detail-store", launch: "yes" })).json();
   assert.equal(row(env, first.number).amount, 158_400);
   const cookie = await admin(env);
   const list = await (await send(env, "/api/admin/orders", {}, NOW, cookie)).json();
@@ -406,6 +406,7 @@ test("picture orders keep their size, also in a table made before sizes existed"
   const saved = async (patch) => row(old, (await (await place(old, patch)).json()).number).size;
   assert.equal(await saved({ plan: "onepage-1", size: "onepage-story" }), "인스타 스토리·릴스 광고 (9:16, 1080×1920)");
   assert.equal(await saved({ plan: "carousel-5", size: "carousel-other", sizeNote: "카페24 배너" }), "기타: 카페24 배너");
+  assert.deepEqual(await fields({ plan: "detail-6" }), ["size"]);
   assert.equal(await saved({ plan: "motion-1", size: "onepage-feed" }), "");
   const list = await (await send(old, "/api/admin/orders", {}, NOW, await admin(old))).json();
   assert.equal(list.orders.length, 4);

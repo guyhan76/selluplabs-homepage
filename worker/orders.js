@@ -30,8 +30,8 @@ export const PLANS = {
   "motion-4": { format: "motion", name: "모션 광고 영상 4편 + 이미지 4장", amount: 196_000, units: 4 },
   "motion-8": { format: "motion", name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000, units: 8 },
 };
-// Where the pictures will be used, which decides their size. Detail pages and
-// motion ads have one fixed size, so they carry none. The page lists the same.
+// Where the pictures will be used, which decides their size (for a
+// detail page, its width). Motion ads have one fixed size, so they carry none. The page lists the same.
 export const SIZES = {
   "onepage-feed": "인스타 게시물·피드 광고 (4:5, 1080×1350)",
   "onepage-story": "인스타 스토리·릴스 광고 (9:16, 1080×1920)",
@@ -42,8 +42,12 @@ export const SIZES = {
   "carousel-square": "인스타 정사각형 (1:1, 1080×1080)",
   "carousel-youtube": "유튜브 광고 (1:1, 1200×1200)",
   "carousel-other": "기타",
+  "detail-store": "스마트스토어·G마켓·옥션 (가로 860px)",
+  "detail-coupang": "쿠팡·11번가 (가로 780px)",
+  "detail-both": "여러 채널에 함께 (가로 860px·780px 파일 두 가지)",
+  "detail-other": "기타",
 };
-const sized = (plan) => ["onepage", "carousel"].includes(PLANS[plan]?.format);
+const sized = (plan) => PLANS[plan].format !== "motion";
 /* Launch offer: 20% off the first ten image orders (not motion ads) whose
    customer agrees to be shown as a case with a short review. An order counts
    once it is placed by transfer or paid by card, and stops counting if it is
@@ -204,7 +208,7 @@ export function validateOrder(form) {
   if (order.launch && !launchPlan(order.plan)) errors.push("launch");
   // Saved as the words the owner reads; "other" comes with the customer's own.
   order.size = "";
-  if (sized(order.plan)) {
+  if (Object.hasOwn(PLANS, order.plan) && sized(order.plan)) {
     const size = text("size", 20);
     const note = text("sizeNote", 100);
     const other = size.endsWith("-other");

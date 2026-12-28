@@ -196,7 +196,7 @@ test("each kind opens with its own packages, and the launch price is sent only w
   await expect(page.locator("#sum-price")).toHaveText("49,500원");
   await page.locator("input[name=format][value=detail]").check({ force: true });
   await expect(page.locator("#sum-price")).toHaveText("158,400원");
-  await expect(page.getByLabel(/상품 특징과 판매 채널/)).toBeVisible();
+  await expect(page.getByLabel(/상품 특징/)).toBeVisible();
   let sent = "";
   await page.route("**/api/orders", (route) => {
     sent = route.request().postDataBuffer()?.toString("utf8") ?? "";
@@ -228,7 +228,7 @@ test("a picture order carries the size of the place it is for", async ({ page })
   for (const [id, name, detail] of shown) {
     const size = SIZES[id as keyof typeof SIZES];
     expect(size.startsWith(name)).toBe(true);
-    if (!id.endsWith("-other")) expect(size).toContain(detail.split(" · ")[1]);
+    if (!id.endsWith("-other")) expect(size).toContain(detail.split(" · ").at(-1)!);
   }
   let sent = "";
   await page.route("**/api/orders", (route) => {
@@ -240,10 +240,13 @@ test("a picture order carries the size of the place it is for", async ({ page })
   await page.getByRole("button", { name: "주문 신청하기" }).click();
   await expect(page.getByLabel("올릴 곳 또는 규격")).toBeFocused();
   expect(sent).toBe("");
-  // Another kind has its own places; motion ads and detail pages have one size.
+  // Another kind has its own places; motion ads have one size.
   await page.locator("input[name=format][value=motion]").check({ force: true });
   await expect(page.locator("#sizes")).toBeHidden();
   await expect(page.locator("#sum-size")).toHaveText("");
+  await page.locator("input[name=format][value=detail]").check({ force: true });
+  await expect(page.locator("#sum-size")).toHaveText("스마트스토어·G마켓·옥션 · 가로 860px");
+  await expect(page.locator("#size-note")).toHaveText("세로 길이는 내용에 맞춰 정해요.");
   await page.locator("input[name=format][value=carousel]").check({ force: true });
   await expect(page.locator(".size:visible")).toHaveCount(4);
   await expect(page.locator("#size-other")).toBeHidden();

@@ -37,7 +37,7 @@
       lead: "쿠팡·스마트스토어에 바로 올리는 상품 상세페이지예요. 기획과 문구까지 함께 만들어요.",
       first: "detail-6",
       piece: "상세페이지",
-      points: ["상품 특징과 판매 채널", "예: 핵심 특징 3가지, 쿠팡·스마트스토어 판매"],
+      points: ["상품 특징", "예: 핵심 특징 3가지, 구성품, 인증 내용"],
       taste: "취향 수정: 문구, 색, 배치를 2번까지 고쳐 드립니다. 승인 뒤 상품이나 섹션 구성을 바꾸면 새 주문입니다.",
     },
     motion: {
@@ -81,7 +81,11 @@
   }
   // Pictures come in the size of the place they are for; the first is chosen.
   const sizeInput = () => document.querySelector(`.size[data-format="${format()}"] input:checked`);
+  const SIZE_NOTE = "한 주문은 한 가지 규격으로 만들어요. 여러 규격이 필요하면 주문 전에 문의해 주세요.";
+  const DETAIL_NOTE = "세로 길이는 내용에 맞춰 정해요.";
   function showSize() {
+    $("size-note").textContent = format() === "detail" ? DETAIL_NOTE : SIZE_NOTE;
+    fields.sizeNote.placeholder = format() === "detail" ? "예: 자사몰, 가로 1000px" : "예: 네이버 배너 1250×560";
     const nodes = [...document.querySelectorAll(".size")];
     nodes.forEach((node) => (node.hidden = node.dataset.format !== format()));
     const own = nodes.filter((node) => !node.hidden);
