@@ -256,7 +256,7 @@
     button.disabled = true;
     button.textContent = "보내는 중…";
     const data = new FormData();
-    for (const name of ["plan", "method", "product", "points", "name", "phone", "email", "website"])
+    for (const name of ["plan", "method", "product", "points", "name", "phone", "email"])
       data.set(name, fields[name].value);
     if (sizeInput()) data.set("size", fields.size.value);
     if (!$("size-other").hidden) data.set("sizeNote", fields.sizeNote.value);

@@ -115,8 +115,6 @@ async function createInquiry(request, env, now, later) {
   if (!fromThisSite(request)) return json({ error: "forbidden" }, 403);
   const input = await readJson(request);
   if (!input) return json({ error: "invalid" }, 400);
-  // A field people never see; bots that fill it get a quiet success.
-  if (clean(input.website, 200)) return json({ ok: true }, 201);
   const { inquiry, errors } = validateInquiry(input);
   if (errors.length) return json({ error: "invalid", fields: errors }, 400);
 

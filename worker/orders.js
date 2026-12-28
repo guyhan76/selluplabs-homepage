@@ -273,8 +273,6 @@ async function createOrder(request, env, now, later) {
   } catch {
     return json({ error: "invalid" }, 400);
   }
-  // A field people never see; bots that fill it get a quiet success.
-  if (clean(form.get("website"), 200)) return json({ number: orderNumber(now), method: "transfer" }, 201);
   const { order, errors } = validateOrder(form);
   const photos = await readPhotos(form);
   if (!photos) errors.push("photos");

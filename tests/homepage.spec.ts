@@ -452,7 +452,6 @@ test("contact form saves the inquiry to the site and confirms it", async ({
     phone: "010-1234-5678",
     type: "detail",
     language: "ko",
-    website: "",
   });
   await dialog.getByRole("button", { name: "닫기", exact: true }).click();
   await expect(dialog).not.toBeVisible();

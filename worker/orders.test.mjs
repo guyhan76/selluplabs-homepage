@@ -36,7 +36,7 @@ function orderForm(patch = {}, photos = [JPEG]) {
   const form = new FormData();
   const values = {
     requestId: crypto.randomUUID(), plan: "motion-4", method: "transfer", name: "테스트 상회", phone: "010-1234-5678",
-    email: "a@example.com", product: "소금빵", points: "6개 9,900원", agree: "yes", rights: "yes", website: "", ...patch,
+    email: "a@example.com", product: "소금빵", points: "6개 9,900원", agree: "yes", rights: "yes", ...patch,
   };
   for (const [k, v] of Object.entries(values)) form.set(k, v);
   photos.forEach((bytes, i) => form.append("photos", new Blob([bytes], { type: "image/jpeg" }), `${i}.jpg`));
@@ -111,7 +111,7 @@ test("keeps up to ten photos and shows each one to the owner", async () => {
   assert.equal((await send(env, `/api/admin/orders/${number}/photos/10`, {}, NOW, cookie)).status, 200);
 });
 
-test("checks input, photos, other sites, bots, repeats and floods", async () => {
+test("checks input, photos, other sites, repeats and floods", async () => {
   const env = base();
   const fields = async (patch, photos) => (await (await place(env, patch, photos)).json()).fields;
   assert.deepEqual(await fields({ plan: "free" }), ["plan"]);
@@ -125,7 +125,6 @@ test("checks input, photos, other sites, bots, repeats and floods", async () => 
   assert.deepEqual(await fields({}, Array(11).fill(JPEG)), ["photos"]);
   assert.equal((await place(env, {}, [], NOW, { origin: "https://evil.example" })).status, 403);
   assert.equal((await place(env, { method: "card" })).status, 409, "card is off without settings");
-  assert.equal((await place(env, { website: "spam" })).status, 201);
   const requestId = crypto.randomUUID();
   const first = await (await place(env, { requestId }, [])).json();
   assert.equal((await (await place(env, { requestId }, [])).json()).number, first.number);
@@ -411,4 +410,12 @@ test("picture orders keep their size, also in a table made before sizes existed"
   const list = await (await send(old, "/api/admin/orders", {}, NOW, await admin(old))).json();
   assert.equal(list.orders.length, 4);
   assert.ok(list.orders.some((order) => order.size === "기타: 카페24 배너"));
+});
+
+test("a customer who is given an order number always has a saved order", async () => {
+  const env = base();
+  // Browsers once filled a hidden field here, and those orders were thrown away.
+  const response = await place(env, { website: "filled by the browser" });
+  assert.equal(response.status, 201);
+  assert.equal(row(env, (await response.json()).number)?.status, "new");
 });

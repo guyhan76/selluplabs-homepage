@@ -59,7 +59,6 @@ export function ContactDialog({
     email: "",
     type: "service",
     message: "",
-    website: "",
   });
   /* One door: every button opens the same "상담 문의하기" form, and the
      visitor picks the kind of work (short-form included) in it. */
@@ -204,7 +203,6 @@ export function ContactDialog({
             email: "",
             type: "service",
             message: "",
-            website: "",
           });
         } else if (state !== "idle") {
           setState("idle");
@@ -326,16 +324,6 @@ export function ContactDialog({
             </label>
             {fieldError("message")}
           </div>
-          {/* Hidden from people; bots that fill it are ignored. */}
-          <input
-            className="inquiry-trap"
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            value={form.website}
-            onChange={(e) => setForm({ ...form, website: e.target.value })}
-          />
           <p className="form-note">
             {t(
               "연락처나 이메일 중 하나는 꼭 적어주세요. 문의 응대를 위해 입력한 내용을 접수 후 1년간 보관합니다.",
