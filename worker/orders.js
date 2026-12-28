@@ -44,7 +44,7 @@ export const SIZES = {
   "carousel-other": "기타",
   "detail-store": "스마트스토어·G마켓·옥션 (가로 860px)",
   "detail-coupang": "쿠팡·11번가 (가로 780px)",
-  "detail-both": "여러 채널에 함께 (가로 860px·780px 파일 두 가지)",
+  "detail-both": "여러 채널에 함께 (같은 디자인을 860px·780px로 저장해 드려요)",
   "detail-other": "기타",
 };
 const sized = (plan) => PLANS[plan].format !== "motion";
