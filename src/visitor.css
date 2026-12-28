@@ -438,13 +438,6 @@
 }
 
 /* Contact form: saved to the site's inquiry inbox. */
-.inquiry-trap {
-  position: absolute !important;
-  left: -10000px;
-  width: 1px !important;
-  height: 1px;
-  opacity: 0;
-}
 .form-note a {
   color: inherit;
   text-decoration: underline;

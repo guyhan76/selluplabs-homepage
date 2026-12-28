@@ -93,11 +93,11 @@ test("rejects invalid input and needs a phone number or an email", async () => {
   assert.equal((await call(env, "/api/inquiries", { method: "POST", body: { ...good, message: "가격?" } })).status, 201, "a short question is a real inquiry");
 });
 
-test("ignores bots, other sites and floods", async () => {
+test("keeps every accepted inquiry, and refuses other sites and floods", async () => {
   const env = { DB: fakeD1(), ADMIN_PASSWORD: "x" };
   assert.equal((await call(env, "/api/inquiries", { method: "POST", body: good, ip: "192.0.2.9" })).status, 201);
-  assert.equal((await call(env, "/api/inquiries", { method: "POST", body: { ...good, website: "http://spam" } })).status, 201);
-  assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM inquiries").get().n, 1, "honeypot is not stored");
+  assert.equal((await call(env, "/api/inquiries", { method: "POST", body: { ...good, website: "filled by the browser" }, ip: "192.0.2.9" })).status, 201);
+  assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM inquiries").get().n, 2, "an extra field never drops an inquiry");
   assert.equal((await call(env, "/api/inquiries", { method: "POST", body: good, origin: "https://evil.example" })).status, 403);
   for (let i = 0; i < 5; i += 1)
     assert.equal((await call(env, "/api/inquiries", { method: "POST", body: good, now: NOW + i })).status, 201);

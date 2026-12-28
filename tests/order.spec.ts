@@ -258,3 +258,11 @@ test("a picture order carries the size of the place it is for", async ({ page })
   expect(sent).toContain('name="size"\r\n\r\ncarousel-square');
   expect(sent).not.toContain('name="sizeNote"');
 });
+
+test("the form has no hidden text field for a browser to fill in", async ({ page }) => {
+  await open(page);
+  const hidden = await page.locator("#order input:not([type=radio]):not([type=checkbox]):not([type=file])").evaluateAll((inputs) =>
+    inputs.filter((input) => input.getBoundingClientRect().right < 0 || input.getAttribute("aria-hidden") === "true").length,
+  );
+  expect(hidden).toBe(0);
+});
