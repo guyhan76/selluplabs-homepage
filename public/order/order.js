@@ -272,7 +272,7 @@
       if (response.ok) {
         const order = await response.json();
         if (order.payment) return await openCard(order.payment);
-        return finish("transfer", order.number, photos.length > 0);
+        return finish("transfer", order.number, photos.length > 0, order);
       }
       if (response.status === 400) message = "입력한 내용과 사진을 다시 확인해 주세요.";
       if (response.status === 429) message = "짧은 시간에 주문이 많이 들어왔어요. 잠시 후 다시 눌러 주세요.";
@@ -354,18 +354,33 @@
       ? ["광고 이미지를 먼저 보여 드려요.", "승인하신 이미지로 영상을 만들어 이메일로 보내 드려요."]
       : ["시안을 먼저 보여 드려요.", "승인하시면 완성 파일을 이메일로 보내 드려요."];
   const outcomes = {
-    transfer: ["주문을 받았어요.", (sent) => ["확인한 뒤 입금 계좌를 문자로 보내 드려요.", ...later(sent), "입금이 확인되면 " + making()[0]]],
+    transfer: ["주문을 받았어요.", (sent, bank) => [bank ? "위 계좌로 입금해 주세요." : "확인한 뒤 입금 계좌를 문자로 보내 드려요.", ...later(sent), "입금이 확인되면 " + making()[0]]],
     paid: ["결제가 끝났어요.", (sent) => [...later(sent), ...making()]],
     check: ["결제를 확인하고 있어요.", () => ["카드사 답이 늦어지고 있어요. 다시 결제하지 마세요.", "결과를 확인해 문자로 알려 드려요."]],
   };
   const later = (sent) => (sent ? [] : ["상품 사진은 help@selluplabs.com으로 주문번호와 함께 보내 주세요."]);
-  function finish(kind, number, sent) {
+  function finish(kind, number, sent, { bank, amount } = {}) {
     const [title, steps] = outcomes[kind];
     $("done-title").textContent = title;
     $("done-id").textContent = number;
     $("done-steps").replaceChildren(
-      ...steps(sent).map((text) => Object.assign(document.createElement("li"), { textContent: text })),
+      ...steps(sent, bank).map((text) => Object.assign(document.createElement("li"), { textContent: text })),
     );
+    $("bank").hidden = !bank;
+    if (bank) {
+      $("bank-amount").textContent = won(amount);
+      $("bank-name").textContent = bank.name;
+      $("bank-account").textContent = bank.account;
+      $("bank-holder").textContent = bank.holder;
+      $("bank-copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(bank.account);
+          $("bank-copy").textContent = "복사했어요";
+        } catch {
+          $("bank-copy").textContent = "번호를 길게 눌러 복사해 주세요";
+        }
+      };
+    }
     form.hidden = true;
     document.querySelector(".hero").hidden = true;
     $("bar").classList.add("is-hidden");
@@ -401,7 +416,8 @@
   // only at /order/?card=test.
   fetch("/api/orders/options")
     .then((response) => response.json())
-    .then(({ card, kakao, launchLeft: left }) => {
+    .then(({ card, kakao, bank, launchLeft: left }) => {
+      if (bank) $("transfer-note").textContent = "주문하면 입금 계좌가 바로 나와요.";
       launchLeft = Number.isInteger(left) ? left : 0;
       $("launch-left").textContent = launchLeft > 0 ? ` · 남은 ${launchLeft}건` : "";
       showPlan();

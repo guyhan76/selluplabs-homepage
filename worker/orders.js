@@ -241,9 +241,14 @@ async function readPhotos(form) {
   return photos;
 }
 
+// Where to transfer (contact.json), shown once an order is saved. While it is
+// empty the page says the account follows by text message.
+const bank = Object.values(contact.bank).every(Boolean) ? contact.bank : null;
+
 const receipt = (row, card, origin) => ({
   number: row.number,
   method: row.method,
+  ...(bank && row.method === "transfer" ? { bank, amount: row.amount } : {}),
   ...(card && row.method === "card" && row.status === "awaiting"
     ? {
         payment: {
@@ -502,7 +507,7 @@ export async function handleOrders(request, env, path, now, later) {
     } catch (error) {
       console.error("launch count failed", String(error));
     }
-    return json({ card: cardSettings(env)?.mode ?? "off", kakao: contact.kakaoChatUrl, launchLeft: left });
+    return json({ card: cardSettings(env)?.mode ?? "off", kakao: contact.kakaoChatUrl, bank: Boolean(bank), launchLeft: left });
   }
   const routes = {
     "/api/orders": createOrder,
