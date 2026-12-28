@@ -1,87 +1,11 @@
 import { ArrowUpRight, Check } from "lucide-react";
 import { useI18n } from "./i18n";
+import { formats, LAUNCH, launchPrice } from "./customFormats";
 
 /* The made-to-order page (#custom, or /custom on the site): the four things
-   SellUp Labs makes for a client, with what each costs and one button that
-   opens the consultation form already set to that kind of work. Prices
-   include VAT. They were set against Korean freelance-market rates in
-   December 2026 (Kmong, Soomgo, agency price lists): one ad image KRW
-   20-50k, card news KRW 11-25k a slide, a detail page KRW 200k on average
-   for design alone and KRW 500k-1M with planning. The motion ad prices are
-   those of the /order page. */
-export type CustomFormat = "onepage" | "carousel" | "detail" | "motion";
-
-const formats: {
-  id: CustomFormat;
-  name: string;
-  summary: string;
-  uses: string;
-  image: string;
-  clip?: string;
-  inquiry: "service" | "detail";
-  packs: { name: string; price: number; detail: string }[];
-}[] = [
-  {
-    id: "onepage",
-    name: "원페이지 이미지",
-    summary: "상품 하나를 한 장에 담은 광고 이미지",
-    uses: "SNS 피드, 광고, 스토어 대표 이미지",
-    image: "/images/campaigns/single/smart-tv.webp",
-    inquiry: "service",
-    packs: [
-      { name: "1장", price: 33_000, detail: "상품 1개 · 문구 포함 · 2영업일" },
-      { name: "5장", price: 150_000, detail: "상품 5개까지 · 문구 포함 · 4영업일" },
-    ],
-  },
-  {
-    id: "carousel",
-    name: "캐러셀",
-    summary: "넘겨 보며 읽는 여러 장의 광고 이미지",
-    uses: "인스타그램 게시물(캐러셀), 카드뉴스",
-    image: "/images/campaigns/perfume/1.webp",
-    inquiry: "service",
-    packs: [
-      { name: "5장 1세트", price: 99_000, detail: "기획·문구 포함 · 3영업일" },
-      { name: "10장 1세트", price: 176_000, detail: "기획·문구 포함 · 5영업일" },
-    ],
-  },
-  {
-    id: "detail",
-    name: "상세페이지",
-    summary: "구매를 결정하게 하는 긴 상품 설명 페이지",
-    uses: "쿠팡, 스마트스토어, 자사몰",
-    image: "/images/detail/ariel-mask.webp",
-    inquiry: "detail",
-    packs: [
-      { name: "6섹션", price: 198_000, detail: "기획·문구 포함 · 5영업일" },
-      { name: "10섹션", price: 330_000, detail: "기획·문구 포함 · 7영업일" },
-      { name: "10섹션 + 모션 2개", price: 495_000, detail: "움직이는 장면 2개 포함 · 10영업일" },
-    ],
-  },
-  {
-    id: "motion",
-    name: "모션 8초 광고",
-    summary: "상품 사진 1장으로 만드는 8초 세로 광고 영상",
-    uses: "릴스, 쇼츠, 스토리 광고",
-    image: "/images/detail/earphone/05-motion.webp",
-    clip: "/images/detail/earphone/05-motion.mp4",
-    inquiry: "service",
-    packs: [
-      { name: "1편", price: 49_500, detail: "8초 · 상품 1개 · 3영업일" },
-      { name: "4편 + 광고 이미지 4장", price: 196_000, detail: "1편당 49,000원 · 5영업일" },
-      { name: "8편 + 광고 이미지 8장", price: 380_000, detail: "1편당 47,500원 · 10영업일" },
-    ],
-  },
-];
-
-/* Launch offer: the first ten orders of the three consultation formats get
-   20% off, for agreeing to be shown as a case with a short review. The
-   motion ad is paid on the /order page at its own prices, so it is left out.
-   Set LAUNCH to null to end the offer. */
-const LAUNCH: { rate: number; orders: number } | null = { rate: 0.2, orders: 10 };
-const launchPrice = (price: number) =>
-  LAUNCH ? Math.round((price * (1 - LAUNCH.rate)) / 100) * 100 : price;
-
+   SellUp Labs makes for a client, with what each costs, a button to order
+   each one and one that opens the consultation form set to that kind of
+   work. The formats and prices are in customFormats.ts. */
 const promises = [
   "시안 승인 전에는 전액 환불해 드려요.",
   "상품과 다르게 나오면 무료로 고쳐 드려요.",
@@ -89,8 +13,8 @@ const promises = [
 ];
 
 const steps = [
-  { title: "상담 문의", text: "만들 상품과 쓰실 곳을 남겨 주세요." },
-  { title: "주문 확정", text: "연락드려 구성과 일정을 정하고 결제해요." },
+  { title: "주문", text: "바로 주문하거나, 상담으로 구성을 먼저 정해요." },
+  { title: "사진·결제", text: "상품 사진을 보내고 카드나 계좌이체로 결제해요." },
   { title: "시안 확인", text: "시안을 먼저 보여 드리고 의견을 반영해요." },
   { title: "완성 파일", text: "바로 쓸 수 있는 파일로 보내 드려요." },
 ];
@@ -98,7 +22,7 @@ const steps = [
 export function CustomOrderPage({
   onContact,
 }: {
-  onContact: (type: "service" | "detail", format?: CustomFormat) => void;
+  onContact: (type: "service") => void;
 }) {
   const { t } = useI18n();
   const won = (price: number) =>
@@ -117,7 +41,7 @@ export function CustomOrderPage({
             <span>{t("셀업랩스가 만들어 드립니다.")}</span>
           </h1>
           <p className="custom-lead">
-            {t("원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고. 상품 사진만 보내 주세요.")}
+            {t("원페이지 이미지, 캐러셀, 상세페이지, 모션 8초 광고. 상품/서비스 사진과 설명을 보내 주세요.")}
           </p>
           {LAUNCH && (
             <p className="custom-launch">
@@ -137,7 +61,7 @@ export function CustomOrderPage({
         <ul className="custom-formats">
           {formats.map((format) => (
             <li className="custom-card" key={format.id} id={`custom-${format.id}`}>
-              <div className="custom-visual">
+              <div className={format.whole ? "custom-visual is-whole" : "custom-visual"}>
                 {format.clip && !reducedMotion ? (
                   <video
                     src={format.clip}
@@ -188,19 +112,10 @@ export function CustomOrderPage({
                   ))}
                 </dl>
                 <div className="custom-actions">
-                  {format.id === "motion" && (
-                    <a className="custom-button" href="/order/">
-                      {t("바로 주문하기")}
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    className={format.id === "motion" ? "custom-button is-quiet" : "custom-button"}
-                    onClick={() => onContact(format.inquiry, format.id)}
-                  >
-                    {t("상담 문의하기")}
-                  </button>
+                  <a className="custom-button" href={`/order/?type=${format.id}`}>
+                    {t("바로 주문하기")}
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
                 </div>
               </div>
             </li>

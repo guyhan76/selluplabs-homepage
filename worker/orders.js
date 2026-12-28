@@ -1,4 +1,5 @@
-// Motion ad orders from /order/. An order is saved first, then paid by bank
+// Made-to-order ads from /order/: one-page images, carousels, detail pages and
+// 8-second motion ads. An order is saved first, then paid by bank
 // transfer (the owner texts the account and marks it paid at /admin) or by card
 // through NICEPAY's "server approval" window.
 //
@@ -14,14 +15,60 @@ import contact from "../contact.json" with { type: "json" };
 import { alertOwner } from "./alerts.js";
 import { clean, clientKey, fromThisSite, json, minutesAgo, sameText, sha256 } from "./shared.js";
 
-// The price list. The page shows the same amounts (public/order/).
+// The price list, VAT included. The page shows the same amounts
+// (public/order/) and so does the made-to-order page (src/CustomOrderPage.tsx).
+// units: how many separately made pieces an order holds, for partial refunds.
 export const PLANS = {
-  "motion-1": { name: "모션 광고 영상 1편", amount: 49_500 },
-  "motion-4": { name: "모션 광고 영상 4편 + 이미지 4장", amount: 196_000 },
-  "motion-8": { name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000 },
+  "onepage-1": { format: "onepage", name: "원페이지 이미지 1장", amount: 33_000, units: 1 },
+  "onepage-5": { format: "onepage", name: "원페이지 이미지 5장", amount: 150_000, units: 5 },
+  "carousel-5": { format: "carousel", name: "캐러셀 5장 1세트", amount: 99_000, units: 1 },
+  "carousel-10": { format: "carousel", name: "캐러셀 10장 1세트", amount: 176_000, units: 1 },
+  "detail-6": { format: "detail", name: "상세페이지 6섹션", amount: 198_000, units: 1 },
+  "detail-10": { format: "detail", name: "상세페이지 10섹션", amount: 330_000, units: 1 },
+  "detail-10m": { format: "detail", name: "상세페이지 10섹션 + 모션 2개", amount: 495_000, units: 1 },
+  "motion-1": { format: "motion", name: "모션 광고 영상 1편", amount: 49_500, units: 1 },
+  "motion-4": { format: "motion", name: "모션 광고 영상 4편 + 이미지 4장", amount: 196_000, units: 4 },
+  "motion-8": { format: "motion", name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000, units: 8 },
 };
+// Where the pictures will be used, which decides their size (for a
+// detail page, its width). Motion ads have one fixed size, so they carry none. The page lists the same.
+export const SIZES = {
+  "onepage-feed": "인스타 게시물·피드 광고 (4:5, 1080×1350)",
+  "onepage-story": "인스타 스토리·릴스 광고 (9:16, 1080×1920)",
+  "onepage-youtube": "유튜브 광고 (1.91:1, 1200×628)",
+  "onepage-store": "스마트스토어·쿠팡 대표 이미지 (1:1, 1000×1000)",
+  "onepage-other": "기타",
+  "carousel-feed": "인스타 게시물·피드 광고 (4:5, 1080×1350)",
+  "carousel-square": "인스타 정사각형 (1:1, 1080×1080)",
+  "carousel-youtube": "유튜브 광고 (1:1, 1200×1200)",
+  "carousel-other": "기타",
+  "detail-store": "스마트스토어·G마켓·옥션 (가로 860px)",
+  "detail-coupang": "쿠팡·11번가 (가로 780px)",
+  "detail-both": "여러 채널에 함께 (같은 디자인을 860px·780px로 저장해 드려요)",
+  "detail-other": "기타",
+};
+const sized = (plan) => PLANS[plan].format !== "motion";
+/* Launch offer: 20% off the first ten image orders (not motion ads) whose
+   customer agrees to be shown as a case with a short review. An order counts
+   once it is placed by transfer or paid by card, and stops counting if it is
+   cancelled. Set LAUNCH to null to end the offer. */
+export const LAUNCH = { rate: 0.2, orders: 10 };
+export const launchAmount = (plan) =>
+  Math.round((PLANS[plan].amount * (1 - LAUNCH.rate)) / 100) * 100;
+const launchPlan = (plan) => Boolean(LAUNCH) && PLANS[plan]?.format !== "motion";
+const isLaunchOrder = (row) =>
+  launchPlan(row.plan) && row.amount === launchAmount(row.plan) && row.amount !== PLANS[row.plan].amount;
+const planName = (row) =>
+  (PLANS[row.plan]?.name ?? row.plan) + (isLaunchOrder(row) ? " (런칭 특가)" : "");
+async function launchLeft(db) {
+  if (!LAUNCH) return 0;
+  const rows = await db
+    .prepare("SELECT plan, amount FROM orders WHERE mode = 'live' AND status NOT IN ('awaiting', 'cancelled')")
+    .all();
+  return Math.max(0, LAUNCH.orders - (rows.results || []).filter(isLaunchOrder).length);
+}
 // Effective date of the terms the customer agreed to (public/terms).
-export const TERMS_VERSION = "2026-12-25";
+export const TERMS_VERSION = "2026-12-28";
 
 const DAY = 86_400_000;
 export const KEEP = {
@@ -45,6 +92,17 @@ const DAILY_LIMIT = 200; // all visitors together, protects the storage
    paid · done · cancelled */
 const OPEN = ["new", "paid", "check", "approving"];
 
+// Tables made before sizes existed get the column once.
+async function addSizeColumn(db) {
+  const has = () => db.prepare("SELECT 1 AS n FROM pragma_table_info('orders') WHERE name = 'size'").first();
+  if (await has()) return;
+  try {
+    await db.prepare("ALTER TABLE orders ADD COLUMN size TEXT NOT NULL DEFAULT ''").run();
+  } catch (error) {
+    if (!(await has())) throw error; // another request may have added it first
+  }
+}
+
 const schemaReady = new WeakMap();
 function ensureSchema(db) {
   if (!schemaReady.has(db)) {
@@ -65,6 +123,7 @@ function ensureSchema(db) {
           email TEXT NOT NULL,
           product TEXT NOT NULL,
           points TEXT NOT NULL DEFAULT '',
+          size TEXT NOT NULL DEFAULT '',
           terms TEXT NOT NULL,
           tid TEXT NOT NULL DEFAULT '',
           paid_at TEXT,
@@ -80,6 +139,7 @@ function ensureSchema(db) {
           PRIMARY KEY (number, position)
         )`),
       ])
+      .then(() => addSizeColumn(db))
       .catch((error) => {
         schemaReady.delete(db);
         throw error;
@@ -144,6 +204,18 @@ export function validateOrder(form) {
   const errors = [];
   if (!/^[0-9a-f-]{36}$/.test(order.requestId)) errors.push("requestId");
   if (!Object.hasOwn(PLANS, order.plan)) errors.push("plan");
+  order.launch = form.get("launch") === "yes";
+  if (order.launch && !launchPlan(order.plan)) errors.push("launch");
+  // Saved as the words the owner reads; "other" comes with the customer's own.
+  order.size = "";
+  if (Object.hasOwn(PLANS, order.plan) && sized(order.plan)) {
+    const size = text("size", 20);
+    const note = text("sizeNote", 100);
+    const other = size.endsWith("-other");
+    if (!Object.hasOwn(SIZES, size) || !size.startsWith(`${PLANS[order.plan].format}-`)) errors.push("size");
+    else if (other && (!note || note.length > 100)) errors.push("sizeNote");
+    else order.size = SIZES[size] + (other ? `: ${note}` : "");
+  }
   if (order.method !== "transfer" && order.method !== "card") errors.push("method");
   if (!order.name || order.name.length > 100) errors.push("name");
   if (!/^(01\d{8,9}|821\d{8,9})$/.test(order.phone.replace(/\D/g, ""))) errors.push("phone");
@@ -246,24 +318,26 @@ async function createOrder(request, env, now, later) {
     if (settled && settled.status !== "cancelled") return json({ error: "in_payment" }, 409);
   }
 
+  if (order.launch && (await launchLeft(db)) <= 0) return json({ error: "launch_full" }, 409);
+
   const at = new Date(now).toISOString();
   const row = {
     number: orderNumber(now),
     ...order,
-    amount: PLANS[order.plan].amount,
+    amount: order.launch ? launchAmount(order.plan) : PLANS[order.plan].amount,
     status: order.method === "card" ? "awaiting" : "new",
   };
   await db.batch([
     db
       .prepare(
         `INSERT INTO orders (number, request_id, created_at, updated_at, plan, amount, method, mode,
-           status, name, phone, email, product, points, terms, client_key)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           status, name, phone, email, product, points, size, terms, client_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         row.number, row.requestId, at, at, row.plan, row.amount, row.method,
         row.method === "card" ? card.mode : "live",
-        row.status, row.name, row.phone, row.email, row.product, row.points, TERMS_VERSION, key,
+        row.status, row.name, row.phone, row.email, row.product, row.points, row.size, TERMS_VERSION, key,
       ),
     ...photos.map((bytes, index) =>
       db
@@ -423,7 +497,14 @@ async function cardWebhook(request, env, now) {
 export async function handleOrders(request, env, path, now, later) {
   if (path === "/api/orders/options") {
     if (request.method !== "GET") return json({ error: "method" }, 405, { allow: "GET" });
-    return json({ card: cardSettings(env)?.mode ?? "off", kakao: contact.kakaoChatUrl });
+    let left = 0;
+    try {
+      await ensureSchema(env.DB);
+      left = await launchLeft(env.DB);
+    } catch (error) {
+      console.error("launch count failed", String(error));
+    }
+    return json({ card: cardSettings(env)?.mode ?? "off", kakao: contact.kakaoChatUrl, launchLeft: left });
   }
   const routes = {
     "/api/orders": createOrder,
@@ -448,7 +529,7 @@ async function listOrders(url, env, now) {
   const filter = filters[url.searchParams.get("status")] ?? filters.open;
   const rows = await db
     .prepare(
-      `SELECT number, created_at, plan, amount, method, mode, status, name, phone, email, product, points,
+      `SELECT number, created_at, plan, amount, method, mode, status, name, phone, email, product, points, size,
          tid, paid_at, refunded,
          (SELECT COUNT(*) FROM order_photos p WHERE p.number = orders.number) AS photos
        FROM orders ${filter} ORDER BY created_at DESC LIMIT 300`,
@@ -456,7 +537,7 @@ async function listOrders(url, env, now) {
     .all();
   const open = await db.prepare(`SELECT COUNT(*) AS n FROM orders ${filters.open}`).first();
   return json({
-    orders: (rows.results || []).map((row) => ({ ...row, planName: PLANS[row.plan]?.name ?? row.plan })),
+    orders: (rows.results || []).map((row) => ({ ...row, planName: planName(row) })),
     open: open?.n ?? 0,
   });
 }

@@ -62,7 +62,7 @@
       element("h2", "name", order.name),
       contacts,
       element("p", "text", `${order.planName}\n${money.join(" · ")}\n주문번호 ${order.number}`),
-      element("p", "text", `상품: ${order.product}${order.points ? `\n넣을 문구: ${order.points}` : ""}`),
+      element("p", "text", `상품: ${order.product}${order.size ? `\n규격: ${order.size}` : ""}${order.points ? `\n넣을 문구: ${order.points}` : ""}`),
     );
     if (order.status === "check" || order.status === "approving")
       item.append(element("p", "message", "나이스페이 관리자에서 이 주문번호로 결제됐는지 먼저 확인해 주세요."));

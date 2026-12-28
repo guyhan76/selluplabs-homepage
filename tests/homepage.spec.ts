@@ -248,13 +248,14 @@ test("lightbox navigates all filtered results beyond the first page and restores
   await expect(trigger).toBeFocused();
 });
 
-test("the first and last start buttons say and do the same thing on each device", async ({
+test("the start button says and does the right thing on each device", async ({
   page,
 }, info) => {
   const first = page.locator(".campaign-intro .studio-button");
-  const last = page.locator("#get-app .final-button");
+  // One start button only: the closing "next ad" section with a second one is gone.
+  await expect(page.locator("#get-app")).toHaveCount(0);
   if (isAndroid(info.project.name)) {
-    for (const button of [first, last]) {
+    for (const button of [first]) {
       await expect(button).toHaveText("앱에서 광고 만들기");
       await expect(button).toHaveAttribute("href", PLAY_APP);
     }
@@ -266,8 +267,8 @@ test("the first and last start buttons say and do the same thing on each device"
     "href",
     `${WEB_STUDIO}?lang=ko`,
   );
-  for (const button of [first, last]) {
-    await expect(button).toHaveText("광고 만들기");
+  for (const button of [first]) {
+    await expect(button).toHaveText("앱으로 광고 만들기");
     await button.click();
     const start = page.getByRole("dialog", { name: "어디서 만드시겠어요?" });
     await expect(start.getByRole("link", { name: "웹에서 시작하기" })).toHaveAttribute(
@@ -348,21 +349,26 @@ test("comparison, steps and pricing state the confirmed figures", async ({
   await expect(page.locator("#how li")).toHaveCount(3);
   const pricing = page.locator("#pricing");
   await expect(pricing.locator(".plan-list .plan-card")).toHaveCount(4);
-  await expect(pricing).toContainText("aiadcast로 직접 만들 때 요금");
-  await expect(
-    pricing.getByRole("link", { name: "제작 맡기기", exact: true }),
-  ).toHaveAttribute("href", "/order/");
+  await expect(pricing.locator(".price-kind")).toHaveText("로 직접 만들 때 요금");
+  await expect(pricing.locator(".price-kind img")).toHaveAttribute("alt", "aiadcast");
+  // Made to order has its own section right under the prices.
+  const made = page.locator("#pricing + #made-to-order");
+  await expect(made.locator(".made-card")).toHaveCount(4);
+  await expect(made.locator(".made-name")).toHaveText(["원페이지 이미지", "캐러셀", "상세페이지", "모션 8초 광고"]);
+  await expect(made.locator(".made-card").first()).toContainText("26,400원부터");
+  await expect(made.locator(".made-card").last()).toContainText("49,500원부터");
+  await expect(made.getByRole("link", { name: /주문제작 가격 보기/ })).toHaveAttribute("href", "#custom");
   await expect(pricing.locator(".credit-rates")).toHaveText(
     "이미지 1장5크레딧모션 8초16크레딧",
   );
   await expect(pricing.locator(".plan-list .plan-card")).toHaveText([
-    "베이직곧 출시39,800원 / 월매월 100크레딧이미지 20장1장 1,990원",
-    "비즈니스곧 출시89,500원 / 월매월 250크레딧이미지 50장1장 1,790원",
-    "울트라곧 출시159,000원 / 월매월 500크레딧이미지 100장1장 1,590원",
+    "베이직39,800원 / 월매월 100크레딧이미지 20장1장 1,990원",
+    "비즈니스89,500원 / 월매월 250크레딧이미지 50장1장 1,790원",
+    "울트라159,000원 / 월매월 500크레딧이미지 100장1장 1,590원",
     "1회 결제44,000원100크레딧이미지 20장1장 2,200원",
   ]);
-  // The plans are shown ahead of the app version that sells them.
-  await expect(pricing).toContainText("곧 나올 새 앱 버전부터 살 수 있습니다");
+  // Nothing is written under the button.
+  await expect(pricing.locator(".lean-footnote, .start-hint")).toHaveCount(0);
   if (isAndroid(info.project.name)) {
     await expect(
       pricing.getByRole("link", { name: "앱에서 크레딧 충전" }),
@@ -590,7 +596,7 @@ test("company contact information is accurate and actionable in both languages",
   const footer = page.locator("footer");
   await expect(footer).toContainText(address);
   await expect(footer).toContainText("통신판매업신고 2026-서울마포-2946");
-  await expect(footer.locator("a[href='tel:+821056356211']")).toHaveText(
+  await expect(footer.locator("a[href='tel:010-5635-6211']")).toHaveText(
     "☎️ 010-5635-6211",
   );
   await expect(
@@ -1288,13 +1294,16 @@ test("the made-to-order page lists four formats and opens the matching inquiry",
   await expect(page.locator(".custom-promises")).toContainText("시안 승인 전에는 전액 환불");
   await expect(cards.nth(3)).toContainText("49,500원");
   await expect(cards.locator(".custom-vat")).toHaveText(Array(4).fill(/^부가세 포함/));
-  await expect(cards.nth(3).getByRole("link", { name: /바로 주문하기/ })).toHaveAttribute("href", "/order/");
+  for (const [index, type] of ["onepage", "carousel", "detail", "motion"].entries())
+    await expect(cards.nth(index).getByRole("link", { name: /바로 주문하기/ })).toHaveAttribute("href", `/order/?type=${type}`);
   await expect(page.locator("#campaigns, #faq")).toHaveCount(0);
 
-  await cards.nth(2).getByRole("button", { name: "상담 문의하기" }).click();
+  // One consultation button, at the end of the page.
+  await expect(cards.getByRole("button", { name: "상담 문의하기" })).toHaveCount(0);
+  await page.locator(".custom-end").getByRole("button", { name: "상담 문의하기" }).click();
   const form = page.getByRole("dialog");
-  await expect(form.getByRole("combobox")).toHaveValue("detail");
-  await expect(form.getByRole("textbox", { name: /문의 내용/ })).toHaveValue(/주문제작: 상세페이지/);
+  await expect(form.getByRole("combobox")).toHaveValue("service");
+  await expect(form.getByRole("textbox", { name: /문의 내용/ })).toHaveValue(/^\[주문제작\]/);
   await page.keyboard.press("Escape");
 
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();

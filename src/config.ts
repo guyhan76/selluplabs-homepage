@@ -12,7 +12,9 @@ export const company = {
     "B2001-30, 176 Yanghwa-ro, Mapo-gu, Seoul, Republic of Korea",
   phone: "+82 10-5635-6211",
   domesticPhone: "010-5635-6211",
-  phoneHref: "tel:+821056356211",
+  // Korean visitors' phones show and dial the number as written here.
+  phoneHref: "tel:010-5635-6211",
+  englishPhoneHref: "tel:+821056356211",
   businessNumber: "849-81-03487",
   mailOrderNumber: "2026-서울마포-2946",
   // The Fair Trade Commission's public record of this business.

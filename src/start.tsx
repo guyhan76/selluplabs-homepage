@@ -198,7 +198,7 @@ export function StartLabel() {
   const { device } = useStart();
   if (device === "android") return t("앱에서 광고 만들기");
   if (device === "ios") return t("웹에서 광고 만들기");
-  return t("광고 만들기");
+  return t("앱으로 광고 만들기");
 }
 
 /* Right under the main buttons on an iPhone: how web credits work. */
@@ -222,14 +222,9 @@ export function BuyCredits({ className }: { className: string }) {
     );
   if (device === "android")
     return (
-      <>
-        <a className={className} href={company.playUrl}>
-          {t("앱에서 크레딧 충전")}
-        </a>
-        <p className="start-hint">
-          {t("앱에 로그인한 뒤 ‘크레딧 충전’에서 구매하세요.")}
-        </p>
-      </>
+      <a className={className} href={company.playUrl}>
+        {t("앱에서 크레딧 충전")}
+      </a>
     );
   return (
     <button
