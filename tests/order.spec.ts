@@ -67,8 +67,12 @@ test("a transfer order is sent with its photo and confirmed", async ({ page }) =
   await expect(page.locator("#done")).toContainText(NUMBER);
   await expect(page.locator("#done")).toContainText("입금 계좌를 문자로");
   await expect(page.locator("#done")).not.toContainText("상품 사진은");
+  await expect(page.getByRole("link", { name: "홈으로 가기" })).toBeVisible();
   expect(sent).toContain("image/jpeg");
   expect(sent).toContain("\xff\xd8\xff");
+  await page.getByRole("link", { name: "홈으로 가기" }).click();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.locator("#hero-title")).toBeVisible();
 });
 
 test("card payment opens the card window, and a failed payment keeps what was typed", async ({ page }) => {
@@ -103,10 +107,13 @@ test("questions go to KakaoTalk or a call placed to the Korean number, not the h
   await expect(page.locator("header a")).toHaveCount(1);
   const ask = page.locator(".ask");
   await expect(ask.getByRole("link", { name: "카톡으로 상담하기" })).toHaveAttribute("href", "https://pf.kakao.com/_test/chat");
-  await expect(ask.getByRole("link", { name: /전화 문의/ })).toHaveAttribute("href", "tel:010-5635-6211");
+  await expect(ask.getByRole("link", { name: "전화 문의", exact: true })).toHaveAttribute("href", "tel:010-5635-6211");
   await expect(page.locator("footer a[href='tel:010-5635-6211']")).toContainText("010-5635-6211");
   await expect(page.locator("h1")).toHaveText("광고 이미지,셀업랩스에 맡기세요.");
   await expect(page.locator("video")).toHaveCount(0);
+  // The headline has no order button of its own; the summary has the one.
+  await expect(page.locator(".hero a")).toHaveCount(0);
+  await expect(page.locator(".pay")).toContainText("부가세 포함");
 });
 
 test("a computer shows the order summary beside the form with its button in view", async ({ page }, info) => {
