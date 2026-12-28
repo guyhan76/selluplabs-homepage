@@ -98,6 +98,37 @@ test("opening the admin page puts this device back on the server's list, without
   await expect.poll(() => saved.at(0)).toMatchObject({ method: "POST", quiet: true });
 });
 
+// The browser itself can refuse to register for alerts, for a moment or for good.
+async function refuse(page: Page, name: string, times: number) {
+  await page.evaluate(
+    ([name, times]) => {
+      const real = PushManager.prototype.subscribe;
+      let left = times as number;
+      PushManager.prototype.subscribe = function (options) {
+        return left-- > 0 ? Promise.reject(new DOMException("refused", name as string)) : real.call(this, options);
+      };
+    },
+    [name, times] as const,
+  );
+}
+
+test("a browser that is not ready at first is asked again", async ({ page }) => {
+  await open(page, [OK]);
+  await refuse(page, "AbortError", 1);
+  await toggle(page).click();
+  await expect(note(page)).toContainText("이 기기에 도착했습니다");
+});
+
+test("a browser that keeps refusing says why", async ({ page }) => {
+  await open(page, []);
+  await refuse(page, "AbortError", 2);
+  await toggle(page).click();
+  await expect(note(page)).toContainText("구글 알림 서버에 연결하지 못했습니다");
+  await expect(note(page)).toContainText("(AbortError)");
+  await expect(toggle(page)).toContainText("알림 받기");
+  await expect(toggle(page)).toBeEnabled();
+});
+
 test("the admin header carries the homepage logo on one line", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 700 });
   await page.goto("/admin/");

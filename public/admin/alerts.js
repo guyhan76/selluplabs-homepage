@@ -42,12 +42,24 @@
     return registration;
   }
   async function subscribe(registration) {
-    const { publicKey } = await (await fetch("/api/admin/alerts")).json();
+    const reply = await fetch("/api/admin/alerts");
+    if (!reply.ok) throw Object.assign(new Error("no key"), { name: `Server${reply.status}` });
+    const { publicKey } = await reply.json();
     const text = atob(publicKey.replace(/-/g, "+").replace(/_/g, "/"));
-    return registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: Uint8Array.from(text, (c) => c.charCodeAt(0)),
-    });
+    const ask = () =>
+      registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: Uint8Array.from(text, (c) => c.charCodeAt(0)),
+      });
+    try {
+      return await ask();
+    } catch {
+      // Left over from an older key, or the phone's push service was not ready:
+      // clear what is there and ask once more.
+      await (await registration.pushManager.getSubscription().catch(() => null))?.unsubscribe().catch(() => {});
+      await wait(2000);
+      return ask();
+    }
   }
   async function send() {
     const response = await save("POST", subscription.endpoint);
@@ -95,6 +107,7 @@
   }
 
   async function turnOn() {
+    say("알림을 켜고 있습니다.");
     if ((await Notification.requestPermission()) !== "granted")
       return say("알림이 막혀 있습니다. 이 사이트의 알림을 허용한 뒤 다시 눌러 주세요.");
     const registration = await worker();
@@ -114,13 +127,21 @@
     say("이 기기의 알림을 껐습니다.");
   }
 
+  // What to do about the failures a phone can cause; the name is shown as well.
+  const reasons = {
+    AbortError:
+      "휴대폰이나 PC가 구글 알림 서버에 연결하지 못했습니다. 와이파이를 끄거나 바꾸고, 크롬을 완전히 닫았다가 열어 다시 눌러 주세요.",
+    NotAllowedError: "이 창에서는 알림을 켤 수 없습니다. 크롬 앱에서 직접 이 주소를 열고, 시크릿 창이 아닌지 확인해 주세요.",
+    Server401: "로그인이 끝났습니다. 다시 로그인한 뒤 눌러 주세요.",
+  };
   const onClick = (target, action, failed) =>
     target.addEventListener("click", async () => {
       button.disabled = testButton.disabled = true;
       try {
         await action();
-      } catch {
-        say(failed);
+      } catch (error) {
+        console.error(error);
+        say(`${reasons[error?.name] ?? failed} (${error?.name ?? "오류"})`);
       }
       button.disabled = testButton.disabled = false;
       show();
