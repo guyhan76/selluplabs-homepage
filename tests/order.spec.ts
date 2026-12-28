@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { PLANS } from "../worker/orders.js";
+import { PLANS, SIZES } from "../worker/orders.js";
 
 const NUMBER = "S261228-7KQ2MD";
 const PHOTO = "public/images/motion/bakery-still.webp";
@@ -214,4 +214,44 @@ test("with no launch places left, the offer is not shown", async ({ page }) => {
   await expect(page.locator("input[value=onepage-5]")).toBeChecked();
   await expect(page.locator("#launch-box")).toBeHidden();
   await expect(page.locator("#sum-price")).toHaveText("150,000원");
+});
+
+test("a picture order carries the size of the place it is for", async ({ page }) => {
+  await open(page, "off", "/order/?type=onepage");
+  await expect(page.locator(".size:visible")).toHaveCount(5);
+  await expect(page.locator("#sum-size")).toHaveText("인스타 게시물·피드 광고 · 세로 4:5 · 1080×1350");
+  // The page and the server name the same places and sizes.
+  const shown = await page.locator(".size").evaluateAll((nodes) =>
+    nodes.map((node) => [node.querySelector("input")!.value, node.querySelector("strong")!.textContent!, node.querySelector(".size-detail")!.textContent!]),
+  );
+  expect(shown.map(([id]) => id)).toEqual(Object.keys(SIZES));
+  for (const [id, name, detail] of shown) {
+    const size = SIZES[id as keyof typeof SIZES];
+    expect(size.startsWith(name)).toBe(true);
+    if (!id.endsWith("-other")) expect(size).toContain(detail.split(" · ")[1]);
+  }
+  let sent = "";
+  await page.route("**/api/orders", (route) => {
+    sent = route.request().postDataBuffer()?.toString("utf8") ?? "";
+    return route.fulfill({ status: 201, json: { number: NUMBER, method: "transfer" } });
+  });
+  await fill(page);
+  await page.locator("input[name=size][value=onepage-other]").check({ force: true });
+  await page.getByRole("button", { name: "주문 신청하기" }).click();
+  await expect(page.getByLabel("올릴 곳 또는 규격")).toBeFocused();
+  expect(sent).toBe("");
+  // Another kind has its own places; motion ads and detail pages have one size.
+  await page.locator("input[name=format][value=motion]").check({ force: true });
+  await expect(page.locator("#sizes")).toBeHidden();
+  await expect(page.locator("#sum-size")).toHaveText("");
+  await page.locator("input[name=format][value=carousel]").check({ force: true });
+  await expect(page.locator(".size:visible")).toHaveCount(4);
+  await expect(page.locator("#size-other")).toBeHidden();
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(result.violations).toEqual([]);
+  await page.locator("input[name=size][value=carousel-square]").check({ force: true });
+  await page.getByRole("button", { name: "주문 신청하기" }).click();
+  await expect(page.locator("#done")).toBeVisible();
+  expect(sent).toContain('name="size"\r\n\r\ncarousel-square');
+  expect(sent).not.toContain('name="sizeNote"');
 });

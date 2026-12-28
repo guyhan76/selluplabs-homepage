@@ -371,7 +371,7 @@ test("every format is priced by the server, and the launch offer is limited to t
   const env = base();
   const prices = { "onepage-1": 33_000, "carousel-5": 99_000, "detail-10m": 495_000 };
   for (const [plan, amount] of Object.entries(prices)) {
-    const { number } = await (await place(env, { plan })).json();
+    const { number } = await (await place(env, { plan, size: plan.split("-")[0] + "-feed" })).json();
     assert.equal(row(env, number).amount, amount, plan);
   }
   // The launch price is 20% off, rounded to 100 won, and the owner sees it.
@@ -384,12 +384,30 @@ test("every format is priced by the server, and the launch offer is limited to t
   assert.equal((await place(env, { plan: "motion-1", launch: "yes" })).status, 400);
   // Ten in all, counted on the server; a cancelled one frees its place.
   for (let i = 1; i < LAUNCH.orders; i += 1)
-    assert.equal((await place(env, { plan: "onepage-1", launch: "yes" }, [JPEG], NOW + i * 3_600_000)).status, 201);
+    assert.equal((await place(env, { plan: "onepage-1", size: "onepage-feed", launch: "yes" }, [JPEG], NOW + i * 3_600_000)).status, 201);
   assert.equal((await (await send(env, "/api/orders/options")).json()).launchLeft, 0);
-  const full = await place(env, { plan: "carousel-5", launch: "yes" }, [JPEG], NOW + 20 * 3_600_000);
+  const full = await place(env, { plan: "carousel-5", size: "carousel-feed", launch: "yes" }, [JPEG], NOW + 20 * 3_600_000);
   assert.equal(full.status, 409);
   assert.equal((await full.json()).error, "launch_full");
   assert.equal((await patchOrder(env, cookie, first.number, "cancelled")).status, 200);
   assert.equal((await (await send(env, "/api/orders/options")).json()).launchLeft, 1);
   assert.equal(PLANS["onepage-1"].format, "onepage");
+});
+
+test("picture orders keep their size, also in a table made before sizes existed", async () => {
+  const env = base();
+  await place(env, {});
+  env.DB.sqlite.exec("ALTER TABLE orders DROP COLUMN size");
+  const old = { ...env, DB: { ...env.DB } }; // a new connection to the same data
+  const fields = async (patch) => (await (await place(old, patch)).json()).fields;
+  assert.deepEqual(await fields({ plan: "onepage-1" }), ["size"]);
+  assert.deepEqual(await fields({ plan: "onepage-1", size: "carousel-feed" }), ["size"]);
+  assert.deepEqual(await fields({ plan: "carousel-5", size: "carousel-other", sizeNote: " " }), ["sizeNote"]);
+  const saved = async (patch) => row(old, (await (await place(old, patch)).json()).number).size;
+  assert.equal(await saved({ plan: "onepage-1", size: "onepage-story" }), "인스타 스토리·릴스 광고 (9:16, 1080×1920)");
+  assert.equal(await saved({ plan: "carousel-5", size: "carousel-other", sizeNote: "카페24 배너" }), "기타: 카페24 배너");
+  assert.equal(await saved({ plan: "motion-1", size: "onepage-feed" }), "");
+  const list = await (await send(old, "/api/admin/orders", {}, NOW, await admin(old))).json();
+  assert.equal(list.orders.length, 4);
+  assert.ok(list.orders.some((order) => order.size === "기타: 카페24 배너"));
 });

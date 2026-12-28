@@ -54,6 +54,22 @@
         <label class="plan" data-format="motion"><input type="radio" name="plan" value="motion-4"><span class="plan-box"><span class="plan-name">영상 4편 + 광고 이미지 4장</span><strong class="plan-price"></strong><span class="plan-detail">각 8초 · 상품 1개, 문구가 다른 4편 · 5영업일<br>1편당 49,000원, 이미지 파일도 드려요</span></span></label>
         <label class="plan" data-format="motion"><input type="radio" name="plan" value="motion-8"><span class="plan-box"><span class="plan-name">영상 8편 + 광고 이미지 8장</span><strong class="plan-price"></strong><span class="plan-detail">각 8초 · 상품 4개까지 · 10영업일<br>1편당 47,500원, 이미지 파일도 드려요</span></span></label>
         </div>
+        <div class="sizes" id="sizes" hidden>
+          <h3 id="sizes-title">어디에 올리시나요?</h3>
+          <div class="size-list" role="radiogroup" aria-labelledby="sizes-title">
+          <label class="size" data-format="onepage"><input type="radio" name="size" value="onepage-feed"><span class="size-box"><i class="shape is-4x5" aria-hidden="true"></i><span><strong>인스타 게시물·피드 광고</strong><span class="size-detail">세로 4:5 · 1080×1350</span></span></span></label>
+          <label class="size" data-format="onepage"><input type="radio" name="size" value="onepage-story"><span class="size-box"><i class="shape is-9x16" aria-hidden="true"></i><span><strong>인스타 스토리·릴스 광고</strong><span class="size-detail">세로 9:16 · 1080×1920</span></span></span></label>
+          <label class="size" data-format="onepage"><input type="radio" name="size" value="onepage-youtube"><span class="size-box"><i class="shape is-wide" aria-hidden="true"></i><span><strong>유튜브 광고</strong><span class="size-detail">가로 1.91:1 · 1200×628</span></span></span></label>
+          <label class="size" data-format="onepage"><input type="radio" name="size" value="onepage-store"><span class="size-box"><i class="shape is-1x1" aria-hidden="true"></i><span><strong>스마트스토어·쿠팡 대표 이미지</strong><span class="size-detail">정사각형 1:1 · 1000×1000</span></span></span></label>
+          <label class="size" data-format="onepage"><input type="radio" name="size" value="onepage-other"><span class="size-box"><i class="shape is-other" aria-hidden="true"></i><span><strong>기타</strong><span class="size-detail">올릴 곳이나 규격을 적어 주세요</span></span></span></label>
+          <label class="size" data-format="carousel"><input type="radio" name="size" value="carousel-feed"><span class="size-box"><i class="shape is-4x5" aria-hidden="true"></i><span><strong>인스타 게시물·피드 광고</strong><span class="size-detail">세로 4:5 · 1080×1350</span></span></span></label>
+          <label class="size" data-format="carousel"><input type="radio" name="size" value="carousel-square"><span class="size-box"><i class="shape is-1x1" aria-hidden="true"></i><span><strong>인스타 정사각형</strong><span class="size-detail">정사각형 1:1 · 1080×1080</span></span></span></label>
+          <label class="size" data-format="carousel"><input type="radio" name="size" value="carousel-youtube"><span class="size-box"><i class="shape is-1x1" aria-hidden="true"></i><span><strong>유튜브 광고</strong><span class="size-detail">정사각형 1:1 · 1200×1200</span></span></span></label>
+          <label class="size" data-format="carousel"><input type="radio" name="size" value="carousel-other"><span class="size-box"><i class="shape is-other" aria-hidden="true"></i><span><strong>기타</strong><span class="size-detail">올릴 곳이나 규격을 적어 주세요</span></span></span></label>
+          </div>
+          <label class="field" id="size-other" hidden><span class="label">올릴 곳 또는 규격</span><input name="sizeNote" maxlength="100" placeholder="예: 네이버 배너 1250×560"><span class="error" role="alert"></span></label>
+          <p class="note">한 주문은 한 가지 규격으로 만들어요. 여러 규격이 필요하면 주문 전에 문의해 주세요.</p>
+        </div>
         <label class="check launch" id="launch-box" hidden><input type="checkbox" name="launch"><span><strong>런칭 특가 20% 받기<em id="launch-left"></em></strong>완성물을 셀업랩스 작업 사례로 소개하고 짧은 후기를 남기는 데 동의해요.</span></label>
         <p class="note" id="plan-note"></p>
       </fieldset>
@@ -81,7 +97,7 @@
 
       <section class="block pay" aria-labelledby="pay-title">
         <h2 id="pay-title">주문 확인</h2>
-        <dl><div><dt id="sum-name">영상 1편</dt><dd id="sum-price">49,500원</dd></div></dl>
+        <dl><div><dt><span id="sum-name">영상 1편</span><small id="sum-size"></small></dt><dd id="sum-price">49,500원</dd></div></dl>
         <p class="vat-note">부가세 포함</p>
         <div class="methods" role="radiogroup" aria-label="결제 방법">
           <label class="method" id="method-card" hidden><input type="radio" name="method" value="card"><span><strong>카드 결제</strong><span id="card-note">결제창에서 바로 결제합니다.</span></span></label>

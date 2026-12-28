@@ -25,8 +25,8 @@
       taste: "취향 수정: 문구, 색, 배치를 2번까지 고쳐 드립니다. 승인 뒤 상품이나 구성을 바꾸면 새 주문입니다.",
     },
     carousel: {
-      note: "4:5 세로 JPG·PNG 파일로 드려요. 원본 디자인 파일은 포함되지 않아요. 문구, 색, 배치는 2번까지 고쳐 드려요. 제작 기간은 결제와 사진을 모두 확인한 다음 영업일부터 계산해요.",
-      lead: "인스타그램 게시물로 넘겨 보는 여러 장짜리 이미지예요. 4:5 세로(1080×1350)로 만들어요.",
+      note: "JPG·PNG 파일로 드려요. 원본 디자인 파일은 포함되지 않아요. 문구, 색, 배치는 2번까지 고쳐 드려요. 제작 기간은 결제와 사진을 모두 확인한 다음 영업일부터 계산해요.",
+      lead: "인스타그램 게시물로 넘겨 보는 여러 장짜리 이미지예요.",
       first: "carousel-5",
       piece: "세트",
       points: ["카드에 담을 내용", "예: 신제품 소개, 사용법 3단계, 이벤트 안내"],
@@ -79,7 +79,24 @@
     $("points").placeholder = kind.points[1];
     $("refund-taste").textContent = kind.taste;
   }
+  // Pictures come in the size of the place they are for; the first is chosen.
+  const sizeInput = () => document.querySelector(`.size[data-format="${format()}"] input:checked`);
+  function showSize() {
+    const nodes = [...document.querySelectorAll(".size")];
+    nodes.forEach((node) => (node.hidden = node.dataset.format !== format()));
+    const own = nodes.filter((node) => !node.hidden);
+    $("sizes").hidden = own.length === 0;
+    if (own.length && !sizeInput()) own[0].querySelector("input").checked = true;
+    const chosen = sizeInput();
+    $("size-other").hidden = !chosen?.value.endsWith("-other");
+    const box = chosen?.closest(".size");
+    $("sum-size").textContent = !box
+      ? ""
+      : box.querySelector("strong").textContent +
+        ($("size-other").hidden ? ` · ${box.querySelector(".size-detail").textContent}` : "");
+  }
   function showPlan() {
+    showSize();
     const [name, , units] = plans[fields.plan.value];
     const kind = formats[format()];
     const offer = format() !== "motion" && launchLeft > 0;
@@ -214,6 +231,8 @@
       input.closest(".field").querySelector(".error").textContent = message;
       if (message) first ??= input;
     };
+    const other = !$("size-other").hidden;
+    mark(fields.sizeNote, !other || fields.sizeNote.value.trim() ? "" : "올릴 곳이나 규격을 적어 주세요.");
     mark(fields.product, fields.product.value.trim() ? "" : "상품이나 서비스 이름을 적어 주세요.");
     mark(fields.name, fields.name.value.trim() ? "" : "이름이나 회사명을 적어 주세요.");
     const digits = fields.phone.value.replace(/\D/g, "");
@@ -235,6 +254,8 @@
     const data = new FormData();
     for (const name of ["plan", "method", "product", "points", "name", "phone", "email", "website"])
       data.set(name, fields[name].value);
+    if (sizeInput()) data.set("size", fields.size.value);
+    if (!$("size-other").hidden) data.set("sizeNote", fields.sizeNote.value);
     if (launchOn()) data.set("launch", "yes");
     data.set("agree", "yes");
     data.set("rights", "yes");
@@ -278,7 +299,7 @@
   // What the visitor typed survives the trip to the card window and back.
   // Photos are not kept; they are already saved with the order.
   const DRAFT = "sellup-order";
-  const DRAFT_FIELDS = ["plan", "product", "points", "name", "phone", "email"];
+  const DRAFT_FIELDS = ["plan", "size", "sizeNote", "product", "points", "name", "phone", "email"];
   const DRAFT_CHECKS = ["launch"];
   const store = (work) => {
     try {

@@ -30,6 +30,20 @@ export const PLANS = {
   "motion-4": { format: "motion", name: "모션 광고 영상 4편 + 이미지 4장", amount: 196_000, units: 4 },
   "motion-8": { format: "motion", name: "모션 광고 영상 8편 + 이미지 8장", amount: 380_000, units: 8 },
 };
+// Where the pictures will be used, which decides their size. Detail pages and
+// motion ads have one fixed size, so they carry none. The page lists the same.
+export const SIZES = {
+  "onepage-feed": "인스타 게시물·피드 광고 (4:5, 1080×1350)",
+  "onepage-story": "인스타 스토리·릴스 광고 (9:16, 1080×1920)",
+  "onepage-youtube": "유튜브 광고 (1.91:1, 1200×628)",
+  "onepage-store": "스마트스토어·쿠팡 대표 이미지 (1:1, 1000×1000)",
+  "onepage-other": "기타",
+  "carousel-feed": "인스타 게시물·피드 광고 (4:5, 1080×1350)",
+  "carousel-square": "인스타 정사각형 (1:1, 1080×1080)",
+  "carousel-youtube": "유튜브 광고 (1:1, 1200×1200)",
+  "carousel-other": "기타",
+};
+const sized = (plan) => ["onepage", "carousel"].includes(PLANS[plan]?.format);
 /* Launch offer: 20% off the first ten image orders (not motion ads) whose
    customer agrees to be shown as a case with a short review. An order counts
    once it is placed by transfer or paid by card, and stops counting if it is
@@ -74,6 +88,17 @@ const DAILY_LIMIT = 200; // all visitors together, protects the storage
    paid · done · cancelled */
 const OPEN = ["new", "paid", "check", "approving"];
 
+// Tables made before sizes existed get the column once.
+async function addSizeColumn(db) {
+  const has = () => db.prepare("SELECT 1 AS n FROM pragma_table_info('orders') WHERE name = 'size'").first();
+  if (await has()) return;
+  try {
+    await db.prepare("ALTER TABLE orders ADD COLUMN size TEXT NOT NULL DEFAULT ''").run();
+  } catch (error) {
+    if (!(await has())) throw error; // another request may have added it first
+  }
+}
+
 const schemaReady = new WeakMap();
 function ensureSchema(db) {
   if (!schemaReady.has(db)) {
@@ -94,6 +119,7 @@ function ensureSchema(db) {
           email TEXT NOT NULL,
           product TEXT NOT NULL,
           points TEXT NOT NULL DEFAULT '',
+          size TEXT NOT NULL DEFAULT '',
           terms TEXT NOT NULL,
           tid TEXT NOT NULL DEFAULT '',
           paid_at TEXT,
@@ -109,6 +135,7 @@ function ensureSchema(db) {
           PRIMARY KEY (number, position)
         )`),
       ])
+      .then(() => addSizeColumn(db))
       .catch((error) => {
         schemaReady.delete(db);
         throw error;
@@ -175,6 +202,16 @@ export function validateOrder(form) {
   if (!Object.hasOwn(PLANS, order.plan)) errors.push("plan");
   order.launch = form.get("launch") === "yes";
   if (order.launch && !launchPlan(order.plan)) errors.push("launch");
+  // Saved as the words the owner reads; "other" comes with the customer's own.
+  order.size = "";
+  if (sized(order.plan)) {
+    const size = text("size", 20);
+    const note = text("sizeNote", 100);
+    const other = size.endsWith("-other");
+    if (!Object.hasOwn(SIZES, size) || !size.startsWith(`${PLANS[order.plan].format}-`)) errors.push("size");
+    else if (other && (!note || note.length > 100)) errors.push("sizeNote");
+    else order.size = SIZES[size] + (other ? `: ${note}` : "");
+  }
   if (order.method !== "transfer" && order.method !== "card") errors.push("method");
   if (!order.name || order.name.length > 100) errors.push("name");
   if (!/^(01\d{8,9}|821\d{8,9})$/.test(order.phone.replace(/\D/g, ""))) errors.push("phone");
@@ -290,13 +327,13 @@ async function createOrder(request, env, now, later) {
     db
       .prepare(
         `INSERT INTO orders (number, request_id, created_at, updated_at, plan, amount, method, mode,
-           status, name, phone, email, product, points, terms, client_key)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           status, name, phone, email, product, points, size, terms, client_key)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         row.number, row.requestId, at, at, row.plan, row.amount, row.method,
         row.method === "card" ? card.mode : "live",
-        row.status, row.name, row.phone, row.email, row.product, row.points, TERMS_VERSION, key,
+        row.status, row.name, row.phone, row.email, row.product, row.points, row.size, TERMS_VERSION, key,
       ),
     ...photos.map((bytes, index) =>
       db
@@ -488,7 +525,7 @@ async function listOrders(url, env, now) {
   const filter = filters[url.searchParams.get("status")] ?? filters.open;
   const rows = await db
     .prepare(
-      `SELECT number, created_at, plan, amount, method, mode, status, name, phone, email, product, points,
+      `SELECT number, created_at, plan, amount, method, mode, status, name, phone, email, product, points, size,
          tid, paid_at, refunded,
          (SELECT COUNT(*) FROM order_photos p WHERE p.number = orders.number) AS photos
        FROM orders ${filter} ORDER BY created_at DESC LIMIT 300`,
