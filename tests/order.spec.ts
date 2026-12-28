@@ -266,3 +266,28 @@ test("the form has no hidden text field for a browser to fill in", async ({ page
   );
   expect(hidden).toBe(0);
 });
+
+test("a transfer order shows where to pay as soon as it is saved", async ({ page }) => {
+  await page.route("**/api/orders/options", (route) => route.fulfill({ json: { card: "off", kakao: "", bank: true, launchLeft: 0 } }));
+  await page.goto("/order/?type=onepage");
+  await expect(page.locator("#transfer-note")).toHaveText("주문하면 입금 계좌가 바로 나와요.");
+  await expect(page.locator("#bank")).toBeHidden();
+  await page.route("**/api/orders", (route) =>
+    route.fulfill({
+      status: 201,
+      json: { number: NUMBER, method: "transfer", amount: 33000, bank: { name: "시험은행", account: "000-0000-0000", holder: "시험 예금주" } },
+    }),
+  );
+  await fill(page);
+  await page.getByRole("button", { name: "주문 신청하기" }).click();
+  await expect(page.locator("#bank")).toContainText("33,000원");
+  await expect(page.locator("#bank")).toContainText("시험은행 000-0000-0000");
+  await expect(page.locator("#bank")).toContainText("시험 예금주");
+  await expect(page.locator("#done-steps")).not.toContainText("문자로");
+  await page.getByRole("button", { name: "계좌번호 복사" }).click();
+  await expect(page.locator("#bank-copy")).not.toHaveText("계좌번호 복사");
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(result.violations).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

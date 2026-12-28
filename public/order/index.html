@@ -104,7 +104,7 @@
         <p class="vat-note">부가세 포함</p>
         <div class="methods" role="radiogroup" aria-label="결제 방법">
           <label class="method" id="method-card" hidden><input type="radio" name="method" value="card"><span><strong>카드 결제</strong><span id="card-note">결제창에서 바로 결제합니다.</span></span></label>
-          <label class="method"><input type="radio" name="method" value="transfer" checked><span><strong>계좌이체</strong><span>주문 확인 뒤 입금 계좌를 문자로 보내 드립니다.</span></span></label>
+          <label class="method"><input type="radio" name="method" value="transfer" checked><span><strong>계좌이체</strong><span id="transfer-note">주문 확인 뒤 입금 계좌를 문자로 보내 드립니다.</span></span></label>
         </div>
         <div class="refund" id="refund">
           <h3>환불 규정</h3>
@@ -140,6 +140,16 @@
     <section class="block done" id="done" hidden tabindex="-1" aria-labelledby="done-title">
       <h2 id="done-title">주문을 받았어요.</h2>
       <p class="done-number">주문번호 <strong id="done-id"></strong></p>
+      <div class="bank" id="bank" hidden>
+        <p>주문해 주셔서 감사합니다. 아래 계좌로 입금해 주시면 확인하고 바로 시작할게요.</p>
+        <dl>
+          <div><dt>입금 금액</dt><dd id="bank-amount"></dd></div>
+          <div><dt>계좌번호</dt><dd><span id="bank-name"></span> <strong id="bank-account"></strong></dd></div>
+          <div><dt>예금주</dt><dd id="bank-holder"></dd></div>
+        </dl>
+        <button type="button" class="ask-button" id="bank-copy">계좌번호 복사</button>
+        <p class="note" role="status" id="bank-note">입금자 이름이 주문한 이름과 다르면 문자로 알려 주세요. 이 화면은 다시 열 수 없으니 캡처해 두세요.</p>
+      </div>
       <ol id="done-steps"></ol>
       <a class="submit" href="/">홈으로 가기</a>
     </section>

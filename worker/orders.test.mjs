@@ -252,8 +252,8 @@ test("the KakaoTalk address is empty or a channel chat", () => {
 
 test("test keys use the sandbox and are marked as test orders", async () => {
   const env = withCard("test");
-  assert.deepEqual(await (await send(env, "/api/orders/options")).json(), { card: "test", kakao: contact.kakaoChatUrl, launchLeft: LAUNCH.orders });
-  assert.deepEqual(await (await send(base(), "/api/orders/options")).json(), { card: "off", kakao: contact.kakaoChatUrl, launchLeft: LAUNCH.orders });
+  assert.deepEqual(await (await send(env, "/api/orders/options")).json(), { card: "test", kakao: contact.kakaoChatUrl, bank: Boolean(contact.bank.account), launchLeft: LAUNCH.orders });
+  assert.deepEqual(await (await send(base(), "/api/orders/options")).json(), { card: "off", kakao: contact.kakaoChatUrl, bank: Boolean(contact.bank.account), launchLeft: LAUNCH.orders });
   const { number } = await (await place(env, { method: "card", plan: "motion-1" })).json();
   const calls = nicepay(approved(number, 49_500));
   await comeBack(env, number, 49_500);
@@ -418,4 +418,10 @@ test("a customer who is given an order number always has a saved order", async (
   const response = await place(env, { website: "filled by the browser" });
   assert.equal(response.status, 201);
   assert.equal(row(env, (await response.json()).number)?.status, "new");
+});
+
+test("a transfer order is answered with the bank account once one is set", async () => {
+  const answer = await (await place(base(), { plan: "motion-1" })).json();
+  assert.deepEqual(answer.bank, contact.bank.account ? contact.bank : undefined);
+  assert.equal(answer.amount, contact.bank.account ? 49_500 : undefined);
 });

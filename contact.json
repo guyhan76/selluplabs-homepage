@@ -1,3 +1,4 @@
 {
-  "kakaoChatUrl": "https://pf.kakao.com/_xdrVkX/chat"
+  "kakaoChatUrl": "https://pf.kakao.com/_xdrVkX/chat",
+  "bank": { "name": "", "account": "", "holder": "" }
 }
