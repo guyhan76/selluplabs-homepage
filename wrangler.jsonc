@@ -13,6 +13,9 @@
   // creates the database on the first deploy and keeps it linked after.
   // The admin password is the ADMIN_PASSWORD secret, set in the dashboard.
   "d1_databases": [{ "binding": "DB", "database_name": "selluplabs-inquiries" }],
+  // Card payment settings (NICEPAY_*) are set in the dashboard. A deploy
+  // removes dashboard variables that are plain text unless this is on.
+  "keep_vars": true,
   // Branch builds run `wrangler preview`, which requires this block.
   // Previews reuse the top-level assets and compatibility settings.
   "previews": {}
