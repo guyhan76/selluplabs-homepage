@@ -1,7 +1,8 @@
 // Made-to-order ads from /order/: one-page images, carousels, detail pages and
 // 8-second motion ads. An order is saved first, then paid by bank
 // transfer (the owner texts the account and marks it paid at /admin) or by card
-// through NICEPAY's "server approval" window.
+// through NICEPAY's "server approval" window. The owner records the customer's
+// approval of the draft; refundQuote() then works out what a refund comes to.
 //
 // Card settings live in the Cloudflare dashboard, never in this repository:
 //   NICEPAY_MODE        "test" (sandbox) or "live"; card payment is off without it
@@ -47,6 +48,40 @@ export const SIZES = {
   "detail-both": "여러 채널에 함께 (같은 디자인을 860px·780px로 저장해 드려요)",
   "detail-other": "기타",
 };
+/* What a refund comes to under article 6-2 of the terms (public/terms).
+   reason "change":  the customer changed their mind. Everything back before the
+                     draft is approved; after that, all but the pieces already
+                     started (count). A carousel or a detail page is made as one
+                     piece, so nothing is left to refund once it is approved.
+   reason "company": we could not make it, or could not put a fault right.
+                     Everything but the pieces delivered as agreed (count).
+   Parts of a won go to the customer. `due` leaves out what was refunded before. */
+const REFUND_REASONS = ["change", "company"];
+export function refundQuote(order, reason, count) {
+  const plan = PLANS[order.plan];
+  if (!plan || !REFUND_REASONS.includes(reason) || !Number.isInteger(count) || count < 0 || count > plan.units)
+    return null;
+  // Nothing is delivered before its draft is approved, so a delivered order was.
+  const approved = Boolean(order.approved_at) || order.status === "done";
+  let kept = count;
+  if (reason === "change") {
+    if (!approved) kept = 0;
+    else if (order.status === "done" || plan.format === "carousel" || plan.format === "detail") kept = plan.units;
+  }
+  const keptAmount = Math.floor((order.amount * kept) / plan.units);
+  const total = order.amount - keptAmount;
+  return {
+    reason,
+    approved,
+    amount: order.amount,
+    units: plan.units,
+    kept,
+    keptAmount,
+    total,
+    refunded: order.refunded,
+    due: Math.max(0, total - order.refunded),
+  };
+}
 const sized = (plan) => PLANS[plan].format !== "motion";
 /* Launch offer: 20% off the first ten image orders (not motion ads) whose
    customer agrees to be shown as a case with a short review. An order counts
@@ -92,14 +127,21 @@ const DAILY_LIMIT = 200; // all visitors together, protects the storage
    paid · done · cancelled */
 const OPEN = ["new", "paid", "check", "approving"];
 
-// Tables made before sizes existed get the column once.
-async function addSizeColumn(db) {
-  const has = () => db.prepare("SELECT 1 AS n FROM pragma_table_info('orders') WHERE name = 'size'").first();
-  if (await has()) return;
-  try {
-    await db.prepare("ALTER TABLE orders ADD COLUMN size TEXT NOT NULL DEFAULT ''").run();
-  } catch (error) {
-    if (!(await has())) throw error; // another request may have added it first
+// Tables made before these columns existed get each of them once.
+const ADDED_COLUMNS = {
+  size: "TEXT NOT NULL DEFAULT ''",
+  approved_at: "TEXT", // the customer approved the draft
+  refund_note: "TEXT NOT NULL DEFAULT ''", // how the latest recorded refund was worked out (JSON)
+};
+async function addColumns(db) {
+  for (const [name, type] of Object.entries(ADDED_COLUMNS)) {
+    const has = () => db.prepare("SELECT 1 AS n FROM pragma_table_info('orders') WHERE name = ?").bind(name).first();
+    if (await has()) continue;
+    try {
+      await db.prepare(`ALTER TABLE orders ADD COLUMN ${name} ${type}`).run();
+    } catch (error) {
+      if (!(await has())) throw error; // another request may have added it first
+    }
   }
 }
 
@@ -128,6 +170,8 @@ function ensureSchema(db) {
           tid TEXT NOT NULL DEFAULT '',
           paid_at TEXT,
           refunded INTEGER NOT NULL DEFAULT 0,
+          approved_at TEXT,
+          refund_note TEXT NOT NULL DEFAULT '',
           client_key TEXT NOT NULL DEFAULT ''
         )`),
         db.prepare("CREATE INDEX IF NOT EXISTS orders_created ON orders (created_at)"),
@@ -139,7 +183,7 @@ function ensureSchema(db) {
           PRIMARY KEY (number, position)
         )`),
       ])
-      .then(() => addSizeColumn(db))
+      .then(() => addColumns(db))
       .catch((error) => {
         schemaReady.delete(db);
         throw error;
@@ -491,7 +535,8 @@ async function cardWebhook(request, env, now) {
   const balance = Number(balanceAmt ?? NaN);
   if (status === "partialCancelled" && Number.isInteger(balance) && balance >= 0)
     await db
-      .prepare("UPDATE orders SET refunded = ?, updated_at = ? WHERE number = ?")
+      // Messages can arrive late or twice; the refunded total only ever grows.
+      .prepare("UPDATE orders SET refunded = MAX(refunded, ?), updated_at = ? WHERE number = ?")
       .bind(Math.max(0, order.amount - balance), at, orderId)
       .run();
   return ok();
@@ -533,14 +578,19 @@ async function listOrders(url, env, now) {
   const rows = await db
     .prepare(
       `SELECT number, created_at, plan, amount, method, mode, status, name, phone, email, product, points, size,
-         tid, paid_at, refunded,
+         tid, paid_at, refunded, approved_at, refund_note,
          (SELECT COUNT(*) FROM order_photos p WHERE p.number = orders.number) AS photos
        FROM orders ${filter} ORDER BY created_at DESC LIMIT 300`,
     )
     .all();
   const open = await db.prepare(`SELECT COUNT(*) AS n FROM orders ${filters.open}`).first();
   return json({
-    orders: (rows.results || []).map((row) => ({ ...row, planName: planName(row) })),
+    orders: (rows.results || []).map((row) => ({
+      ...row,
+      planName: planName(row),
+      units: PLANS[row.plan]?.units ?? 1,
+      format: PLANS[row.plan]?.format ?? "",
+    })),
     open: open?.n ?? 0,
   });
 }
@@ -549,7 +599,7 @@ async function listOrders(url, env, now) {
 // NICEPAY, so for those only "delivered" and the unclear cases are manual.
 const APPROVAL_MINUTES = 2; // longer than the approval and undo calls can take
 const MANUAL = {
-  transfer: { paid: ["new"], done: ["paid"], cancelled: ["new", "paid"] },
+  transfer: { paid: ["new"], done: ["paid"], cancelled: ["new"] },
   card: { paid: ["check", "approving"], done: ["paid"], cancelled: ["check", "approving"] },
 };
 async function updateOrder(request, env, number, now) {
@@ -572,6 +622,60 @@ async function updateOrder(request, env, number, now) {
     : json({ error: "conflict" }, 409);
 }
 
+// The customer approved the draft. Pressed by mistake, it can be taken back
+// while the order is still being made.
+async function recordApproval(db, number, approved, now) {
+  const at = new Date(now).toISOString();
+  const result = await db
+    .prepare(
+      `UPDATE orders SET approved_at = ?, updated_at = ?
+       WHERE number = ? AND status = 'paid' AND approved_at IS ${approved ? "" : "NOT "}NULL`,
+    )
+    .bind(approved ? at : null, at, number)
+    .run();
+  return result.meta?.changes ? json({ ok: true }) : json({ error: "conflict" }, 409);
+}
+
+// GET works the refund out; POST records a bank transfer the owner has sent.
+// The owner sends back what they saw, so an order that changed in between, or a
+// second press, records nothing. No money moves here: card refunds are made in
+// the NICEPAY admin and its webhook records them, so for those POST only keeps
+// how the amount was worked out.
+async function refundOrder(request, url, db, number, now) {
+  const order = await db.prepare("SELECT * FROM orders WHERE number = ?").bind(number).first();
+  if (!order) return json({ error: "not_found" }, 404);
+  if (!["paid", "done"].includes(order.status)) return json({ error: "conflict" }, 409);
+  if (request.method === "GET") {
+    const count = url.searchParams.get("count") ?? "";
+    const quote = /^\d{1,2}$/.test(count) ? refundQuote(order, url.searchParams.get("reason"), Number(count)) : null;
+    return quote ? json(quote) : json({ error: "invalid" }, 400);
+  }
+  let input;
+  try {
+    input = await request.json();
+  } catch {
+    return json({ error: "invalid" }, 400);
+  }
+  const quote = refundQuote(order, input?.reason, input?.count);
+  if (!quote) return json({ error: "invalid" }, 400);
+  if (!quote.due || quote.due !== input.due || quote.refunded !== input.refunded || quote.approved !== input.approved)
+    return json({ error: "conflict" }, 409);
+  const sent = order.method === "transfer";
+  const at = new Date(now).toISOString();
+  const result = await db
+    .prepare(
+      `UPDATE orders SET refunded = ?, refund_note = ?, status = ?, updated_at = ?
+       WHERE number = ? AND status = ? AND refunded = ? AND approved_at IS ?`,
+    )
+    .bind(
+      sent ? quote.total : order.refunded, JSON.stringify({ ...quote, at }),
+      sent && quote.total === order.amount ? "cancelled" : order.status, at,
+      number, order.status, order.refunded, order.approved_at,
+    )
+    .run();
+  return result.meta?.changes ? json({ ok: true, ...quote }) : json({ error: "conflict" }, 409);
+}
+
 export async function handleAdminOrders(request, env, path, now) {
   await ensureSchema(env.DB);
   if (path === "/api/admin/orders" && request.method === "GET")
@@ -592,6 +696,15 @@ export async function handleAdminOrders(request, env, path, now) {
         "cache-control": "no-store",
       },
     });
+  }
+  const step = path.match(/^\/api\/admin\/orders\/([\w-]+)\/(approval|refund)$/);
+  if (step) {
+    const [, number, kind] = step;
+    if (request.method !== "GET" && !fromThisSite(request)) return json({ error: "forbidden" }, 403);
+    if (kind === "approval" && (request.method === "POST" || request.method === "DELETE"))
+      return await recordApproval(env.DB, number, request.method === "POST", now);
+    if (kind === "refund" && (request.method === "GET" || request.method === "POST"))
+      return await refundOrder(request, new URL(request.url), env.DB, number, now);
   }
   const item = path.match(/^\/api\/admin\/orders\/([\w-]+)$/);
   if (item && request.method === "PATCH") {

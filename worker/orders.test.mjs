@@ -6,7 +6,7 @@ import { createHash, createPublicKey, verify } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { handleApi } from "./inquiries.js";
 import contact from "../contact.json" with { type: "json" };
-import { KEEP, LAUNCH, PLANS } from "./orders.js";
+import { KEEP, LAUNCH, PLANS, launchAmount, refundQuote } from "./orders.js";
 
 function fakeD1() {
   const sqlite = new DatabaseSync(":memory:");
@@ -218,6 +218,98 @@ test("signed webhooks settle payments and refunds; others change nothing", async
   assert.equal(await (await send(env, "/api/payments/nicepay/webhook", { method: "POST", body: "not json" })).text(), "OK");
 });
 
+test("late or repeated refund messages never lower what was refunded", async () => {
+  const env = withCard();
+  const { number } = await (await place(env, { method: "card", plan: "motion-4" })).json();
+  nicepay(approved(number, 196_000));
+  await comeBack(env, number, 196_000);
+  const event = { orderId: number, amount: 196_000 };
+  const part = () => webhook(env, { ...event, status: "partialCancelled", balanceAmt: 147_000 });
+  await part();
+  await part();
+  assert.equal(row(env, number).refunded, 49_000, "the same message twice is one refund");
+  for (let i = 0; i < 2; i += 1) await webhook(env, { ...event, status: "cancelled", balanceAmt: 0 });
+  await part();
+  assert.equal(row(env, number).refunded, 196_000);
+  assert.equal(row(env, number).status, "cancelled");
+});
+
+test("a refund follows the terms: all before approval, the rest after it", () => {
+  const due = (plan, approved, reason, count, patch = {}) =>
+    refundQuote({ plan, amount: PLANS[plan].amount, refunded: 0, approved_at: approved ? "x" : null, ...patch }, reason, count)?.due;
+  for (const plan of Object.keys(PLANS)) {
+    const { amount, units, format } = PLANS[plan];
+    assert.equal(due(plan, false, "change", units), amount, `${plan}: before approval`);
+    assert.equal(due(plan, true, "change", units), 0, `${plan}: everything started`);
+    assert.equal(due(plan, true, "change", 0), ["carousel", "detail"].includes(format) ? 0 : amount, `${plan}: nothing started`);
+    assert.equal(due(plan, true, "company", 0), amount, `${plan}: we could not make it`);
+  }
+  assert.equal(due("motion-4", true, "change", 1), 147_000);
+  assert.equal(due("motion-8", true, "change", 3), 237_500);
+  assert.equal(due("onepage-5", true, "change", 2, { amount: launchAmount("onepage-5") }), 72_000, "from the price actually paid");
+  assert.equal(due("onepage-5", true, "change", 2, { amount: 100_001 }), 60_001, "parts of a won go to the customer");
+  assert.equal(due("motion-4", true, "change", 1, { refunded: 49_000 }), 98_000, "less what was refunded before");
+  assert.equal(due("motion-4", false, "change", 0, { status: "done" }), 0, "a delivered order was approved and made");
+  assert.equal(due("motion-4", false, "company", 3, { status: "done" }), 49_000, "but a faulty piece is refunded");
+  for (const [reason, count] of [["other", 0], ["change", -1], ["change", 5], ["change", 1.5], ["change", "1"]])
+    assert.equal(due("motion-4", true, reason, count), undefined);
+});
+
+test("the owner records an approval and one refund, with how it was worked out", async () => {
+  const env = base();
+  const cookie = await admin(env);
+  const { number } = await (await place(env)).json(); // motion-4, 196,000 won
+  const call = (path, method = "GET", body, headers = cookie) =>
+    send(env, `/api/admin/orders/${number}${path}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) }, NOW, headers);
+  assert.equal((await call("/approval", "POST")).status, 409, "not before it is paid");
+  assert.equal((await call("/refund?reason=change&count=0")).status, 409);
+  await patchOrder(env, cookie, number, "paid");
+  assert.equal((await call("/refund?reason=change&count=0", "GET", null, {})).status, 401);
+  assert.equal((await call("/refund", "POST", {}, { ...cookie, origin: "https://evil.example" })).status, 403);
+  assert.equal((await patchOrder(env, cookie, number, "cancelled")).status, 409, "a paid order is cancelled by its refund");
+  const before = await (await call("/refund?reason=change&count=0")).json();
+  assert.equal(before.due, 196_000);
+  assert.equal((await call("/approval", "POST")).status, 200);
+  assert.equal((await call("/approval", "POST")).status, 409);
+  const ask = (quote, count) => call("/refund", "POST", { reason: "change", count, due: quote.due, refunded: quote.refunded, approved: quote.approved });
+  assert.equal((await ask(before, 0)).status, 409, "even when the amount is the same");
+  assert.equal((await ask(before, 1)).status, 409, "the amount seen before the approval no longer holds");
+  assert.equal((await call("/refund?reason=change&count=")).status, 400);
+  const quote = await (await call("/refund?reason=change&count=1")).json();
+  assert.deepEqual([quote.keptAmount, quote.due], [49_000, 147_000]);
+  const answers = await Promise.all([ask(quote, 1), ask(quote, 1)]);
+  assert.deepEqual(answers.map((a) => a.status).sort(), [200, 409], "two presses are one refund");
+  assert.equal(row(env, number).refunded, 147_000);
+  assert.equal(row(env, number).status, "paid", "the piece already started is still delivered");
+  const [listed] = (await (await send(env, "/api/admin/orders", {}, NOW, cookie)).json()).orders;
+  assert.deepEqual([JSON.parse(listed.refund_note).keptAmount, listed.units, listed.format], [49_000, 4, "motion"]);
+  assert.equal((await patchOrder(env, cookie, number, "done")).status, 200);
+  // That last piece turned out faulty: the rest goes back and the order closes.
+  const rest = await (await call("/refund?reason=company&count=0")).json();
+  assert.equal(rest.due, 49_000);
+  assert.equal((await call("/refund", "POST", { reason: "company", count: 0, due: 49_000, refunded: 147_000, approved: true })).status, 200);
+  assert.equal(row(env, number).status, "cancelled");
+  assert.equal(row(env, number).refunded, 196_000);
+});
+
+test("card refunds are worked out here but recorded only by NICEPAY", async () => {
+  const env = withCard();
+  const { number } = await (await place(env, { method: "card", plan: "motion-4" })).json();
+  nicepay(approved(number, 196_000));
+  await comeBack(env, number, 196_000);
+  const cookie = await admin(env);
+  const path = `/api/admin/orders/${number}/refund`;
+  assert.equal((await (await send(env, `${path}?reason=change&count=0`, {}, NOW, cookie)).json()).due, 196_000);
+  const body = JSON.stringify({ reason: "change", count: 0, due: 196_000, refunded: 0, approved: false });
+  assert.equal((await send(env, path, { method: "POST", body }, NOW, cookie)).status, 200);
+  assert.equal(JSON.parse(row(env, number).refund_note).due, 196_000);
+  assert.equal(row(env, number).refunded, 0, "only how it was worked out is kept");
+  assert.equal(row(env, number).status, "paid");
+  await webhook(env, { orderId: number, amount: 196_000, status: "cancelled", balanceAmt: 0 });
+  assert.equal(row(env, number).refunded, 196_000);
+  assert.equal((await send(env, path, { method: "POST", body }, NOW, cookie)).status, 409);
+});
+
 test("paying again replaces the first card window, never a payment under way", async () => {
   const env = withCard();
   const requestId = crypto.randomUUID();
@@ -396,7 +488,7 @@ test("every format is priced by the server, and the launch offer is limited to t
 test("picture orders keep their size, also in a table made before sizes existed", async () => {
   const env = base();
   await place(env, {});
-  env.DB.sqlite.exec("ALTER TABLE orders DROP COLUMN size");
+  for (const name of ["size", "approved_at", "refund_note"]) env.DB.sqlite.exec(`ALTER TABLE orders DROP COLUMN ${name}`);
   const old = { ...env, DB: { ...env.DB } }; // a new connection to the same data
   const fields = async (patch) => (await (await place(old, patch)).json()).fields;
   assert.deepEqual(await fields({ plan: "onepage-1" }), ["size"]);
